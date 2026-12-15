@@ -1,12 +1,10 @@
 {
-  "version": "1.0.3",
+  "version": "1.0.4",
   "gameVersion": "0.70k",
   "updatedAt": "2026-12-15",
   "changelog": [
-    "零卡顿优化：移除 2.5 秒全堆扫描，新增 O(1) 译文双缓存与数值快速放行",
-    "逻辑零侵入：不篡改区域/模式底层 Key，彻底修复跨大区过渡楼层跳过问题",
-    "联机深度兼容：保护控制台输入框、兼容联机创建大厅与大厅房间名实时刷新",
-    "词库补全与润色：补齐 106 张手写纸条、33 条局内结算统计，修正 Pipe Organ -> 管道群"
+    "润色死因提示与蟑螂商人彩蛋台词，还原原版攀岩游戏梗（共 56 处修订）",
+    "修复多处明显机翻（束缚、[数据删除]、神秘盲盒罐头、带绳钢筋等）并统一道具与术语译名"
   ],
   "files": [
     {
@@ -18,14 +16,14 @@
     {
       "name": "zh_ui.json",
       "path": "payload/WhiteKnuckleCN/zh_ui.json",
-      "size": 391702,
-      "sha256": "399A5731A48D0D424A100D7C183C7264CC9FD629C0D8EBEF45893CB0874CB3BB"
+      "size": 391709,
+      "sha256": "921E22D41D6D3722DC3133A8CF8374E57F0B47C366BE69535BB442C956D7CCE6"
     },
     {
       "name": "zh_loc.json",
       "path": "payload/WhiteKnuckleCN/zh_loc.json",
-      "size": 113975,
-      "sha256": "9B3B712D1B85C1644452DA58682189C34AAF8C8DDD39ECB1BF2A4B5F53DE0A92"
+      "size": 114078,
+      "sha256": "022EA479B63DE55367128C4955BAE8C639149DF32E318F1EE067878479B74575"
     },
     {
       "name": "zh_lore.json",
