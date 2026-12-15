@@ -1,10 +1,10 @@
 {
-  "version": "1.0.6",
+  "version": "1.0.7",
   "gameVersion": "0.70k",
   "updatedAt": "2026-12-15",
   "changelog": [
-    "润色加载小贴士、过关/残血/买不起弹窗提示与蟑螂商人受威胁台词（共 12 处修订）",
-    "修正联机 Mod 房主权限提示语病，补齐“圣物”术语统一"
+    "批量润色模式名、设置项、枪械/道具说明、特质彩蛋与联机提示（共 39 处修订）",
+    "统一“铁人关节”“间章”“原住民”等术语译名，清理残留翻译腔"
   ],
   "files": [
     {
@@ -16,14 +16,14 @@
     {
       "name": "zh_ui.json",
       "path": "payload/WhiteKnuckleCN/zh_ui.json",
-      "size": 391689,
-      "sha256": "F28FD7E1E7DC623BB35A596AC7CB396A484C67063B4C6245E59B8B22657D0AD6"
+      "size": 391731,
+      "sha256": "D44A024BECE52D402906A8FC3B354F72E408C7F9A157E73CF56AD147A9A2C57F"
     },
     {
       "name": "zh_loc.json",
       "path": "payload/WhiteKnuckleCN/zh_loc.json",
-      "size": 114123,
-      "sha256": "99F44E819983096C213EFC91BF2D1952AA5F00E99AE3EAF8FB5DC3329A872AEF"
+      "size": 114104,
+      "sha256": "9360F9968C84A53A932B444955B71B9D6CCEF61B7326CBFA7C6CADCD30687AC7"
     },
     {
       "name": "zh_lore.json",
