@@ -1,10 +1,9 @@
 {
-  "version": "1.0.14",
+  "version": "1.0.15",
   "gameVersion": "0.70k",
   "updatedAt": "2026-12-15",
   "changelog": [
-    "统一区域、捷径与挑战课程在横幅与列表中的两套译名（深层仓库、腐朽风道、超深渊潜者、破碎地带、助推课程、蟑螂冲刺）",
-    "修正状态栏“正在攀登：攀升区”叠字，同步解锁横幅中的“补货：瞬目之眼”与“补货：能量棒”"
+    "补全全部 19 个缺失的区域与间章大字横幅标题（Ascent 攀升、Lockdown 封锁、Evacuation 撤离、Symbiosis 共生、Solstice 冬至、Disposal 废弃物处理、Filtration 过滤区、The Bazaar 集市、The Shutter 快门等，共新增 27 条）"
   ],
   "files": [
     {
@@ -16,8 +15,8 @@
     {
       "name": "zh_ui.json",
       "path": "payload/WhiteKnuckleCN/zh_ui.json",
-      "size": 391637,
-      "sha256": "B6755766411BEB97B66BB1098D4A3A3078E1191AFBD98478213C621F8B8C793C"
+      "size": 392743,
+      "sha256": "038B1663EC20A1BC415C6C57DCFCDEBAB3C3C4F1E0F8D9BB09FD6F081DEE6E5D"
     },
     {
       "name": "zh_loc.json",
@@ -39,6 +38,13 @@
     }
   ],
   "history": [
+    {
+      "version": "1.0.15",
+      "date": "2026-12-15",
+      "notes": [
+        "补全全部 19 个缺失的区域与间章大字横幅标题（Ascent 攀升、Lockdown 封锁、Evacuation 撤离、Symbiosis 共生、Solstice 冬至、Disposal 废弃物处理、Filtration 过滤区、The Bazaar 集市、The Shutter 快门等，共新增 27 条）"
+      ]
+    },
     {
       "version": "1.0.14",
       "date": "2026-12-15",
