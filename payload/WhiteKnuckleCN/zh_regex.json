@@ -798,5 +798,9 @@
   {
     "pattern": "^Height At Death:\\s*(.+?)\\s*Meters?$",
     "replacement": "阵亡时高度: $1 米"
+  },
+  {
+    "pattern": "^Progress:\\s*(.+)$",
+    "replacement": "进度: $1"
   }
 ]

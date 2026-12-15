@@ -20,7 +20,7 @@ using Febucci.UI.Core;
 
 namespace WhiteKnuckleCN
 {
-    [BepInPlugin("com.kiminei.whiteknuckle.cn", "White Knuckle Simplified Chinese", "1.0.12")]
+    [BepInPlugin("com.kiminei.whiteknuckle.cn", "White Knuckle Simplified Chinese", "1.0.19")]
     public class Plugin : BaseUnityPlugin
     {
         public static Plugin Instance;
@@ -98,7 +98,7 @@ namespace WhiteKnuckleCN
 
             SceneManager.sceneLoaded += OnSceneLoaded;
 
-            Log.LogInfo("WhiteKnuckleCN v1.0.12 (QuietOS Icons + Trinkets + Unified CJK) loaded! Exact=" + ExactMap.Count +
+            Log.LogInfo("WhiteKnuckleCN v1.0.19 (Popups + QuietOS + Trinkets + Unified CJK) loaded! Exact=" + ExactMap.Count +
                         ", LocGroups=" + LocGroupMap.Count +
                         ", LoreDocs=" + LoreDocMap.Count +
                         ", Regex=" + RegexRules.Count +
@@ -140,6 +140,7 @@ namespace WhiteKnuckleCN
             TryPatchPrefix(harmony, typeof(OS_Tooltip_Manager), "ShowTip", new[] { typeof(string), typeof(Vector2), typeof(bool) }, typeof(Patches), "Prefix_SingleString");
             TryPatchPrefix(harmony, typeof(CL_UIManager), "SetDescription", new[] { typeof(string) }, typeof(Patches), "Prefix_SingleString");
             TryPatchPrefix(harmony, typeof(CL_AchievementManager), "ShowAchievement", new[] { typeof(string) }, typeof(Patches), "Prefix_SingleString");
+            TryPatchPrefix(harmony, typeof(UI_ProgressionPopup), "UpdateInformation", new[] { typeof(Sprite), typeof(string), typeof(string) }, typeof(Patches), "Prefix_ProgressionPopup_UpdateInfo");
             TryPatchPostfix(harmony, typeof(Trinket), "GetDescription", Type.EmptyTypes, typeof(Patches), "Postfix_Trinket_GetDescription");
             TryPatchPostfix(harmony, typeof(Trinket), "GetLockedDescription", Type.EmptyTypes, typeof(Patches), "Postfix_Trinket_GetDescription");
             // Ensure Play button translation happens AFTER multiplayer mod checks Play.text == "Play"
@@ -1212,6 +1213,13 @@ namespace WhiteKnuckleCN
             {
                 if (!TranslationEnabled || string.IsNullOrEmpty(__0)) return;
                 __0 = TranslateText(__0, true);
+            }
+
+            public static void Prefix_ProgressionPopup_UpdateInfo(ref string __1, ref string __2)
+            {
+                if (!TranslationEnabled) return;
+                if (!string.IsNullOrEmpty(__1)) __1 = TranslateText(__1, false);
+                if (!string.IsNullOrEmpty(__2)) __2 = TranslateText(__2, false);
             }
 
             public static void Postfix_Trinket_GetDescription(Trinket __instance, ref string __result)

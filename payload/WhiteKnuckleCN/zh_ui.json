@@ -1079,10 +1079,10 @@
   "Reject Mortality": "摒弃凡躯",
   "Restock 10mm Ammo": "补货：10mm 弹药",
   "Restock Autopitons": "补货：自动岩钉",
-  "Restock Blink Eyes": "补货：瞬移之眼",
+  "Restock Blink Eyes": "补货：瞬目之眼",
   "Restock Explosive Rebar": "补货：爆破钢筋",
   "Restock Flare Guns": "补货：信号枪",
-  "Restock Flares": "补货：照明弹",
+  "Restock Flares": "补货：信号弹",
   "Restock Food Bars": "补货：能量棒",
   "Restock Grapple Pitons": "补货：抓钩岩钉",
   "Restock Grubs": "补货：蛆虫",
@@ -2887,5 +2887,6 @@
   "Storage Log: Rho Artifact\n\n\nType: Rho spear\nThreat assessment: Harmful and destructive; use extreme caution.\nHandling precautions: Avoid contact with skin; avoid contact with surfaces; avoid extreme or rapid movement; just leave it alone.\n\n\nNotes: I didn't want to keep this one. I wanted to send it right back with the pilgrim who brought it. But I guess locking it up in here is the safest thing to do with it now.\n\n\n- Margaret Kleiner": "仓储记录：Rho 圣物\n\n\n类型：Rho 长矛\n威胁评估：兼具伤害性与破坏性；务必极度谨慎。\n操作注意事项：避免接触皮肤；避免碰触任何表面；避免剧烈或快速移动；干脆别碰它。\n\n\n备注：我本来根本不想收留这东西，真想让带它来的朝圣者原样带回去。但眼下把它锁在这里，大概是最稳妥的办法了。\n\n\n- 玛格丽特·克莱纳",
   "text:\nStorage Log: Rho Artifact\n\n\nType: Rho spear\nThreat assessment: Harmful and destructive; use extreme caution.\nHandling precautions: Avoid contact with skin; avoid contact with surfaces; avoid extreme or rapid movement; just leave it alone.\n\n\nNotes: I didn't want to keep this one. I wanted to send it right back with the pilgrim who brought it. But I guess locking it up in here is the safest thing to do with it now.\n\n\n- Margaret Kleiner": "text:\n仓储记录：Rho 圣物\n\n\n类型：Rho 长矛\n威胁评估：兼具伤害性与破坏性；务必极度谨慎。\n操作注意事项：避免接触皮肤；避免碰触任何表面；避免剧烈或快速移动；干脆别碰它。\n\n\n备注：我本来根本不想收留这东西，真想让带它来的朝圣者原样带回去。但眼下把它锁在这里，大概是最稳妥的办法了。\n\n\n- 玛格丽特·克莱纳",
   "Storage Log: Artifact Δ-0072\n\t\nType: Heavy scissors, rusty (At least, I hope that's just rust)\nThreat assessment: Unknown; presumed harmful \nHandling precautions: Avoid contact; avoid prolonged exposure\n\t\nNotes: Looking at these things makes my skin crawl. Something in me wants to pick them up and try them out, but I know better than to give in to that feeling. I don't want to end up like the guy who finally recovered them.\n\n- Margaret Kleiner": "仓储记录：圣物 Δ-0072\n\n类型：沉重的大剪刀，生了锈（至少我希望那只是锈）\n威胁评估：未知；推定具有危害性\n操作注意事项：避免接触；避免长时间暴露\n\n备注：光看着这玩意儿就让我浑身起鸡皮疙瘩。心底总有股冲动想拿起来试试手，但我很清楚绝不能顺从那种念头。我可不想落得跟最后把它回收回来那哥们一样的下场。\n\n- 玛格丽特·克莱纳",
-  "text:\nStorage Log: Artifact Δ-0072\n\t\nType: Heavy scissors, rusty (At least, I hope that's just rust)\nThreat assessment: Unknown; presumed harmful \nHandling precautions: Avoid contact; avoid prolonged exposure\n\t\nNotes: Looking at these things makes my skin crawl. Something in me wants to pick them up and try them out, but I know better than to give in to that feeling. I don't want to end up like the guy who finally recovered them.\n\n- Margaret Kleiner": "text:\n仓储记录：圣物 Δ-0072\n\n类型：沉重的大剪刀，生了锈（至少我希望那只是锈）\n威胁评估：未知；推定具有危害性\n操作注意事项：避免接触；避免长时间暴露\n\n备注：光看着这玩意儿就让我浑身起鸡皮疙瘩。心底总有股冲动想拿起来试试手，但我很清楚绝不能顺从那种念头。我可不想落得跟最后把它回收回来那哥们一样的下场。\n\n- 玛格丽特·克莱纳"
+  "text:\nStorage Log: Artifact Δ-0072\n\t\nType: Heavy scissors, rusty (At least, I hope that's just rust)\nThreat assessment: Unknown; presumed harmful \nHandling precautions: Avoid contact; avoid prolonged exposure\n\t\nNotes: Looking at these things makes my skin crawl. Something in me wants to pick them up and try them out, but I know better than to give in to that feeling. I don't want to end up like the guy who finally recovered them.\n\n- Margaret Kleiner": "text:\n仓储记录：圣物 Δ-0072\n\n类型：沉重的大剪刀，生了锈（至少我希望那只是锈）\n威胁评估：未知；推定具有危害性\n操作注意事项：避免接触；避免长时间暴露\n\n备注：光看着这玩意儿就让我浑身起鸡皮疙瘩。心底总有股冲动想拿起来试试手，但我很清楚绝不能顺从那种念头。我可不想落得跟最后把它回收回来那哥们一样的下场。\n\n- 玛格丽特·克莱纳",
+  "NEW RESEARCH FOUND": "发现新研究"
 }

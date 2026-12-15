@@ -1,22 +1,23 @@
 {
-  "version": "1.0.18",
+  "version": "1.0.19",
   "gameVersion": "0.70k",
   "updatedAt": "2026-12-15",
   "changelog": [
-    "补全最后 7 张漏翻的圣物仓储档案纸条（宇航服手套、细剑、电视遥控器、传送器、时计、Rho 长矛、生锈大剪刀），全游戏纯文本纸条 0 漏网"
+    "修复所有解锁与进度弹窗（如 NEW RESEARCH FOUND 等）上半行大字标题因与中文描述拼接而被跳过未汉化的问题",
+    "补齐进度弹窗正则（Progress: -> 进度:），并同步 Restock Blink Eyes / Flares 为“瞬目之眼 / 信号弹”"
   ],
   "files": [
     {
       "name": "WhiteKnuckleCN.dll",
       "path": "payload/WhiteKnuckleCN/WhiteKnuckleCN.dll",
-      "size": 31232,
-      "sha256": "F339D319D0B83FA7F47DF160D1653B7F5811EF7F1BE8A8741AC443B9ADEAE3D0"
+      "size": 31744,
+      "sha256": "15C523A6902C99EC171BBC9E4D9E296FAD3E9E86A4EA86490858DF1C559C3DB5"
     },
     {
       "name": "zh_ui.json",
       "path": "payload/WhiteKnuckleCN/zh_ui.json",
-      "size": 405354,
-      "sha256": "18B4B96403C2992F5CB73B8C74AE1E2335929E63FF450068D16FA01E8FDD1784"
+      "size": 405397,
+      "sha256": "EDCF7D5E309528706E40C7BDCED12905A15C2947AEB2F9E22515190D70BCAE4B"
     },
     {
       "name": "zh_loc.json",
@@ -33,11 +34,19 @@
     {
       "name": "zh_regex.json",
       "path": "payload/WhiteKnuckleCN/zh_regex.json",
-      "size": 31461,
-      "sha256": "597442640164E260A0AEAD5348502347D3164CCAC607DA530BAACE793097C003"
+      "size": 31540,
+      "sha256": "CDC74586254CBFC93954E683C00052AB2524DA5FAEF07C8DB52769AB3D0D63E7"
     }
   ],
   "history": [
+    {
+      "version": "1.0.19",
+      "date": "2026-12-15",
+      "notes": [
+        "修复所有解锁与进度弹窗（如 NEW RESEARCH FOUND 等）上半行大字标题因与中文描述拼接而被跳过未汉化的问题",
+        "补齐进度弹窗正则（Progress: -> 进度:），并同步 Restock Blink Eyes / Flares 为“瞬目之眼 / 信号弹”"
+      ]
+    },
     {
       "version": "1.0.18",
       "date": "2026-12-15",
