@@ -30,7 +30,7 @@
 
 ---
 
-## 使用方式（零环境依赖）
+## 使用方式
 
 无需安装 Node.js 或 Python，纯 Windows 自带 PowerShell 运行：
 

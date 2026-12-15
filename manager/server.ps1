@@ -79,14 +79,18 @@ function Is-RemoteConfigured($cfg) {
 }
 
 $script:ResolvedRef = $null
+$script:RefAttempted = $false
+$script:WorkingMirrorTpl = $null
 
 function Get-LatestRef($cfg) {
     if ($script:ResolvedRef) { return $script:ResolvedRef }
+    if ($script:RefAttempted) { return $cfg.branch }
+    $script:RefAttempted = $true
     try {
         $apiUrl = "https://api.github.com/repos/$($cfg.repo)/commits/$($cfg.branch)"
         $req = [System.Net.HttpWebRequest]::Create($apiUrl)
         $req.UserAgent = "WhiteKnuckleCN-Manager/1.0"
-        $req.Timeout = 5000
+        $req.Timeout = 3000
         $resp = $req.GetResponse()
         $sr = New-Object System.IO.StreamReader($resp.GetResponseStream(), [System.Text.Encoding]::UTF8)
         $obj = ($sr.ReadToEnd()) | ConvertFrom-Json
@@ -103,19 +107,26 @@ function Fetch-RemoteBytes($relPath) {
     $cfg = Get-UpdateConfig
     if (-not (Is-RemoteConfigured $cfg)) { return $null }
     $ref = Get-LatestRef $cfg
-    foreach ($tpl in $cfg.mirrors) {
+    $ordered = @()
+    if ($script:WorkingMirrorTpl) { $ordered += $script:WorkingMirrorTpl }
+    foreach ($m in $cfg.mirrors) {
+        if ($m -ne $script:WorkingMirrorTpl) { $ordered += $m }
+    }
+    foreach ($tpl in $ordered) {
         $url = $tpl.Replace("{repo}", $cfg.repo).Replace("{branch}", $ref).Replace("{path}", $relPath)
         try {
             $req = [System.Net.HttpWebRequest]::Create($url)
             $req.UserAgent = "WhiteKnuckleCN-Manager/1.0"
-            $req.Timeout = 8000
-            $req.ReadWriteTimeout = 12000
+            $req.Timeout = 6000
+            $req.ReadWriteTimeout = 10000
             $resp = $req.GetResponse()
             $ms = New-Object System.IO.MemoryStream
             $resp.GetResponseStream().CopyTo($ms)
             $resp.Close()
+            $script:WorkingMirrorTpl = $tpl
             return @{ bytes = $ms.ToArray(); url = $url }
         } catch {
+            if ($tpl -eq $script:WorkingMirrorTpl) { $script:WorkingMirrorTpl = $null }
             continue
         }
     }
@@ -240,8 +251,9 @@ function Ensure-BepInEx($gameDir) {
     # Download BepInEx if missing locally
     $tmpZip = Join-Path $env:TEMP "BepInEx_wk.zip"
     $urls = @(
-        "https://github.com/BepInEx/BepInEx/releases/download/v5.4.23.6/BepInEx_win_x64_5.4.23.6.zip",
-        "https://ghfast.top/https://github.com/BepInEx/BepInEx/releases/download/v5.4.23.6/BepInEx_win_x64_5.4.23.6.zip"
+        "https://ghfast.top/https://github.com/BepInEx/BepInEx/releases/download/v5.4.23.6/BepInEx_win_x64_5.4.23.6.zip",
+        "https://gh-proxy.com/https://github.com/BepInEx/BepInEx/releases/download/v5.4.23.6/BepInEx_win_x64_5.4.23.6.zip",
+        "https://github.com/BepInEx/BepInEx/releases/download/v5.4.23.6/BepInEx_win_x64_5.4.23.6.zip"
     )
     $ok = $false
     foreach ($u in $urls) {
@@ -271,6 +283,8 @@ function Invoke-InstallOrUpdateCN([bool]$preferRemote) {
     $usedSource = "本地内置包"
 
     if ($useRemote) {
+        $script:ResolvedRef = $null
+        $script:RefAttempted = $false
         $mRes = Fetch-RemoteBytes "manifest.json"
         if ($mRes) {
             $manifest = ([System.Text.Encoding]::UTF8.GetString($mRes.bytes)) | ConvertFrom-Json
@@ -512,6 +526,8 @@ try {
                 Send-Response $ctx ((Get-StatusObj) | ConvertTo-Json -Depth 6)
             }
             elseif ($path -eq "/api/check-update") {
+                $script:ResolvedRef = $null
+                $script:RefAttempted = $false
                 Send-Response $ctx ((Invoke-CheckUpdate) | ConvertTo-Json -Depth 6)
             }
             elseif ($path -eq "/api/update-cn" -and $req.HttpMethod -eq "POST") {

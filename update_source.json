@@ -2,8 +2,9 @@
   "repo": "COCMOD104/WhiteKnuckle-CN",
   "branch": "main",
   "mirrors": [
-    "https://raw.githubusercontent.com/{repo}/{branch}/{path}",
     "https://ghfast.top/https://raw.githubusercontent.com/{repo}/{branch}/{path}",
+    "https://gh-proxy.com/https://raw.githubusercontent.com/{repo}/{branch}/{path}",
+    "https://raw.githubusercontent.com/{repo}/{branch}/{path}",
     "https://cdn.jsdelivr.net/gh/{repo}@{branch}/{path}"
   ],
   "multiplayerModUrl": "https://thunderstore.io/package/download/WK_Simple_Multi/Simple_Multi_Player/1.8.8/",
