@@ -1,10 +1,11 @@
 {
-  "version": "1.0.12",
+  "version": "1.0.13",
   "gameVersion": "0.70k",
   "updatedAt": "2026-12-15",
   "changelog": [
-    "修复间章 QuietOS 电脑桌面图标（特质与升级、生物备份、设施升级、程序、数据恢复、未命名磁盘）因使用 InputField 被跳过未汉化及英文截断问题",
-    "补齐旧版 UnityEngine.UI.Text 的 OnEnable 汉化钩子（修复终端顶部 Exit 等静态按钮未汉化）"
+    "修复间章生物备份终端将 CONGRATULATIONS! 误翻为“恭喜通关！”及“当地底层结构当局”叠词绕口问题",
+    "修正 Won（改为“胜利”）、[CENSORED]（改为“[已屏蔽]”）以及 3 条商店花费模板的半角冒号",
+    "同步 zh_ui.json 中 12 条死因兜底副本，确保所有界面均显示最新润色版死因"
   ],
   "files": [
     {
@@ -16,8 +17,8 @@
     {
       "name": "zh_ui.json",
       "path": "payload/WhiteKnuckleCN/zh_ui.json",
-      "size": 391600,
-      "sha256": "96B30A2DC11DE4DAB9B81BD1F6F50E5C612A05BBCF547E042F4F8C23EC6E84E2"
+      "size": 391640,
+      "sha256": "F2F9B00EC47894E69E1EBD1CFA24D8E1AAD914000B91EC2DA94DFC71A540D9AC"
     },
     {
       "name": "zh_loc.json",
@@ -39,6 +40,15 @@
     }
   ],
   "history": [
+    {
+      "version": "1.0.13",
+      "date": "2026-12-15",
+      "notes": [
+        "修复间章生物备份终端将 CONGRATULATIONS! 误翻为“恭喜通关！”及“当地底层结构当局”叠词绕口问题",
+        "修正 Won（改为“胜利”）、[CENSORED]（改为“[已屏蔽]”）以及 3 条商店花费模板的半角冒号",
+        "同步 zh_ui.json 中 12 条死因兜底副本，确保所有界面均显示最新润色版死因"
+      ]
+    },
     {
       "version": "1.0.12",
       "date": "2026-12-15",
