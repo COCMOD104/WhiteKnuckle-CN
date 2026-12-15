@@ -1,23 +1,23 @@
 {
-  "version": "1.0.10",
+  "version": "1.0.11",
   "gameVersion": "0.70k",
   "updatedAt": "2026-12-15",
   "changelog": [
-    "修复安全帽“伤害抗性与击退抗性”断句歧义、思乡照片“步行速度”表述与特质重复正号",
-    "全库统一 Reach 属性为“抓取距离”，同步剩余“原住民”“药瓶”术语（共 24 处）"
+    "修复饰品与束缚选择界面中 Trinket / Binding 英文标题、未解锁提示与解锁条件未完全汉化的问题",
+    "同步补全动态正则与成就列表中的“圣物”“瞬目之眼”“信号弹”“安全帽”“原住民”“收纳袋”等术语统一"
   ],
   "files": [
     {
       "name": "WhiteKnuckleCN.dll",
       "path": "payload/WhiteKnuckleCN/WhiteKnuckleCN.dll",
-      "size": 28672,
-      "sha256": "363020193A73137E63073D4BE7785015E5F3A29B68FA69E70C75DB0E41D02CBF"
+      "size": 30208,
+      "sha256": "82311F6B74C67C0A4D23D9AA87A3C3B14027D1F07E27E1808D9FB563216D36A4"
     },
     {
       "name": "zh_ui.json",
       "path": "payload/WhiteKnuckleCN/zh_ui.json",
-      "size": 391603,
-      "sha256": "FF3E7FAD42DCB37E7BF5C9A54BE478EF3FC18CD36D21677D2446E8579ED6A98C"
+      "size": 391600,
+      "sha256": "96B30A2DC11DE4DAB9B81BD1F6F50E5C612A05BBCF547E042F4F8C23EC6E84E2"
     },
     {
       "name": "zh_loc.json",
@@ -35,7 +35,7 @@
       "name": "zh_regex.json",
       "path": "payload/WhiteKnuckleCN/zh_regex.json",
       "size": 31461,
-      "sha256": "E51EAD687640CAA7E8EE55AD66B97F117F4FAC955E9B2EB073D0EF2AE6646DEA"
+      "sha256": "597442640164E260A0AEAD5348502347D3164CCAC607DA530BAACE793097C003"
     }
   ]
 }

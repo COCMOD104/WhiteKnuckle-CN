@@ -20,7 +20,7 @@ using Febucci.UI.Core;
 
 namespace WhiteKnuckleCN
 {
-    [BepInPlugin("com.kiminei.whiteknuckle.cn", "White Knuckle Simplified Chinese", "1.0.9")]
+    [BepInPlugin("com.kiminei.whiteknuckle.cn", "White Knuckle Simplified Chinese", "1.0.11")]
     public class Plugin : BaseUnityPlugin
     {
         public static Plugin Instance;
@@ -98,7 +98,7 @@ namespace WhiteKnuckleCN
 
             SceneManager.sceneLoaded += OnSceneLoaded;
 
-            Log.LogInfo("WhiteKnuckleCN v1.0.9 (Unified CJK Fallback & Logic-Safe) loaded! Exact=" + ExactMap.Count +
+            Log.LogInfo("WhiteKnuckleCN v1.0.11 (Unified CJK Fallback & Full Trinket/Binding CN) loaded! Exact=" + ExactMap.Count +
                         ", LocGroups=" + LocGroupMap.Count +
                         ", LoreDocs=" + LoreDocMap.Count +
                         ", Regex=" + RegexRules.Count +
@@ -138,6 +138,8 @@ namespace WhiteKnuckleCN
             TryPatchPrefix(harmony, typeof(OS_Tooltip_Manager), "ShowTip", new[] { typeof(string), typeof(Vector2), typeof(bool) }, typeof(Patches), "Prefix_SingleString");
             TryPatchPrefix(harmony, typeof(CL_UIManager), "SetDescription", new[] { typeof(string) }, typeof(Patches), "Prefix_SingleString");
             TryPatchPrefix(harmony, typeof(CL_AchievementManager), "ShowAchievement", new[] { typeof(string) }, typeof(Patches), "Prefix_SingleString");
+            TryPatchPostfix(harmony, typeof(Trinket), "GetDescription", Type.EmptyTypes, typeof(Patches), "Postfix_Trinket_GetDescription");
+            TryPatchPostfix(harmony, typeof(Trinket), "GetLockedDescription", Type.EmptyTypes, typeof(Patches), "Postfix_Trinket_GetDescription");
             // Ensure Play button translation happens AFTER multiplayer mod checks Play.text == "Play"
             TryPatchPostfixLowPriority(harmony, typeof(UI_GamemodeScreen), "Initialize", new[] { typeof(M_Gamemode) }, typeof(Patches), "Postfix_GamemodeScreen_Init");
         }
@@ -1163,6 +1165,48 @@ namespace WhiteKnuckleCN
             {
                 if (!TranslationEnabled || string.IsNullOrEmpty(__0)) return;
                 __0 = TranslateText(__0, true);
+            }
+
+            public static void Postfix_Trinket_GetDescription(Trinket __instance, ref string __result)
+            {
+                if (!TranslationEnabled || string.IsNullOrEmpty(__result)) return;
+                string s = __result;
+                s = s.Replace("<color=grey>Trinket:</color>", "<color=grey>饰品：</color>");
+                s = s.Replace("<color=grey>Binding:</color>", "<color=grey>束缚：</color>");
+                s = s.Replace("<color=grey>Locked Trinket: </color>", "<color=grey>未解锁饰品：</color>");
+                s = s.Replace("<color=grey>Locked Binding: </color>", "<color=grey>未解锁束缚：</color>");
+                s = s.Replace("<color=grey>Unlock Requirement: ", "<color=grey>解锁条件：");
+
+                if (__instance != null && !string.IsNullOrEmpty(__instance.title))
+                {
+                    string cnTitle = TranslateText(__instance.title, false);
+                    if (!string.IsNullOrEmpty(cnTitle) && cnTitle != __instance.title)
+                    {
+                        s = s.Replace("<shimmer s=0.1>" + __instance.title + "</shimmer>", "<shimmer s=0.1>" + cnTitle + "</shimmer>");
+                    }
+                }
+
+                const string reqTag = "<color=grey>解锁条件：";
+                int rIdx = s.IndexOf(reqTag, StringComparison.Ordinal);
+                if (rIdx >= 0)
+                {
+                    int valStart = rIdx + reqTag.Length;
+                    int endTag = s.IndexOf("</color>", valStart, StringComparison.Ordinal);
+                    if (endTag > valStart)
+                    {
+                        string reqBody = s.Substring(valStart, endTag - valStart);
+                        int parenIdx = reqBody.LastIndexOf(" (", StringComparison.Ordinal);
+                        string mainReq = parenIdx > 0 ? reqBody.Substring(0, parenIdx) : reqBody;
+                        string suffix = parenIdx > 0 ? reqBody.Substring(parenIdx) : "";
+                        string cnReq = TranslateText(mainReq.Trim(), false);
+                        if (!string.IsNullOrEmpty(cnReq) && cnReq != mainReq.Trim())
+                        {
+                            s = s.Substring(0, valStart) + cnReq + suffix + s.Substring(endTag);
+                        }
+                    }
+                }
+
+                __result = s;
             }
         }
     }
