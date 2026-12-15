@@ -1,10 +1,10 @@
 {
-  "version": "1.0.9",
+  "version": "1.0.10",
   "gameVersion": "0.70k",
   "updatedAt": "2026-12-15",
   "changelog": [
-    "修复中文字体与游戏自带残缺日文字体混排导致个别字加粗高亮的问题（中文字体置顶到 fallback 首位）",
-    "将默认中文字体切换为 Windows 系统等线体（Deng.ttf），整屏粗细更均匀耐看"
+    "修复安全帽“伤害抗性与击退抗性”断句歧义、思乡照片“步行速度”表述与特质重复正号",
+    "全库统一 Reach 属性为“抓取距离”，同步剩余“原住民”“药瓶”术语（共 24 处）"
   ],
   "files": [
     {
@@ -16,14 +16,14 @@
     {
       "name": "zh_ui.json",
       "path": "payload/WhiteKnuckleCN/zh_ui.json",
-      "size": 391596,
-      "sha256": "1DF176252BC0774FD1170A85E61304E464C808955EB4FE53DF2320BBCBF02A7C"
+      "size": 391603,
+      "sha256": "FF3E7FAD42DCB37E7BF5C9A54BE478EF3FC18CD36D21677D2446E8579ED6A98C"
     },
     {
       "name": "zh_loc.json",
       "path": "payload/WhiteKnuckleCN/zh_loc.json",
-      "size": 114104,
-      "sha256": "9360F9968C84A53A932B444955B71B9D6CCEF61B7326CBFA7C6CADCD30687AC7"
+      "size": 114110,
+      "sha256": "38B9B795EBCA5141772DAE1DCDD027688E7883A06CF05998AD57BA7EA30D626B"
     },
     {
       "name": "zh_lore.json",
@@ -34,8 +34,8 @@
     {
       "name": "zh_regex.json",
       "path": "payload/WhiteKnuckleCN/zh_regex.json",
-      "size": 31463,
-      "sha256": "BAD8C7FB009AC7EA3EA9AC7E5791FB7C4CD3A0B539F6985FE6D5DA4EEA72FAA0"
+      "size": 31461,
+      "sha256": "E51EAD687640CAA7E8EE55AD66B97F117F4FAC955E9B2EB073D0EF2AE6646DEA"
     }
   ]
 }

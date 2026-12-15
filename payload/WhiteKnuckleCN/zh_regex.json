@@ -573,11 +573,11 @@
   },
   {
     "pattern": "^\\(\\+\\)Buffs\\ from\\ Consumables\\ last\\ \\+([^\\r\\n]+?)%\\ longer\\.$",
-    "replacement": "(+)消耗品提供的增益效果持续时间延长 +$1%。"
+    "replacement": "(+)消耗品提供的增益效果持续时间延长 $1%。"
   },
   {
     "pattern": "^\\(\\+\\)Cryogenic\\ tools\\ have\\ \\+([^\\r\\n]+?)%\\ more\\ ammo\\ when\\ recharged\\.$",
-    "replacement": "(+)低温工具充能后的弹药量增加 +$1%。"
+    "replacement": "(+)低温工具充能后的弹药量增加 $1%。"
   },
   {
     "pattern": "^\\(\\+\\)Decreases\\ gravity\\ by\\ ([^\\r\\n]+?)%$",
@@ -621,7 +621,7 @@
   },
   {
     "pattern": "^\\(\\+\\)Increases\\ Reach\\ by\\ ([^\\r\\n]+?)%$",
-    "replacement": "(+)触及距离增加 $1%"
+    "replacement": "(+)抓取距离增加 $1%"
   },
   {
     "pattern": "^\\(\\+\\)Increases\\ climbing\\ speed\\ by\\ ([^\\r\\n]+?)%$",
@@ -681,7 +681,7 @@
   },
   {
     "pattern": "^\\(\\+\\)Your\\ melee\\ weapons\\ deal\\ more\\ damage\\.\\\n\\(\\+\\)Gain\\ a\\ temporary\\ ([^\\r\\n]+?)%\\ movement\\ buff\\ when\\ you\\ kill\\ most\\ denizens\\.\\\n\\(\\+\\)Gain\\ a\\ ([^\\r\\n]+?)%\\ secondary\\ permanent\\ movement\\ buff\\ that\\ increases\\ for\\ each\\ denizen\\ you\\ kill\\.\\\n\\[\\$<color=red>Current:\\ \\+([^\\r\\n]+?)%\\ Kills:\\ ([^\\r\\n]+?)\\]$",
-    "replacement": "(+)近战武器造成更高伤害。\n(+)击杀大多数栖居体时，获得临时 $1% 移动增益。\n(+)每击杀一名栖居体，额外获得 $2% 永久移动增益（可叠加）。\n[$$<color=red>当前: +$3% 击杀: $4]"
+    "replacement": "(+)近战武器造成更高伤害。\n(+)击杀大多数原住民时，获得临时 $1% 移动增益。\n(+)每击杀一名原住民，额外获得 $2% 永久移动增益（可叠加）。\n[$$<color=red>当前: +$3% 击杀: $4]"
   },
   {
     "pattern": "^\\(\\-\\)\\ Reduces\\ your\\ height\\ in\\ half\\.\\\n\\(\\-\\)\\ Reduces\\ your\\ jump\\ height\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\+\\)\\ Crouch\\ jumping\\ provides\\ a\\ jump\\ boost\\.$",
@@ -689,7 +689,7 @@
   },
   {
     "pattern": "^<color=green>\\+([^\\r\\n]+?)%\\ Reach</color>\\\n<color=red>\\-([^\\r\\n]+?)%\\ Jump\\ Height$",
-    "replacement": "<color=green>+$1% 触及距离</color>\n<color=red>-$2% 跳跃高度"
+    "replacement": "<color=green>+$1% 抓取距离</color>\n<color=red>-$2% 跳跃高度"
   },
   {
     "pattern": "^<color=green>\\+([^\\r\\n]+?)%\\ Maximum\\ Stamina</color>\\\n<color=green>\\+([^\\r\\n]+?)%\\ Stamina\\ Regeneration</color>\\\n<color=red>Lasts\\ for\\ 10\\ Minutes$",
@@ -713,11 +713,11 @@
   },
   {
     "pattern": "^For\\ your\\ <color=yellow>Left\\ Hand</color>\\\n\\(\\+\\)Increases\\ reach\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\+\\)Increases\\ climb\\ speed\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\+\\)Decreases\\ stamina\\ usage\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\-\\)You\\ can\\ only\\ hold\\ <color=red>Artifacts</color>\\ with\\ this\\ hand\\.\\\n\\\n\\\nWhen\\ held\\ in\\ your\\ <color=yellow>Left\\ Hand</color>\\\n\\(\\+\\)The\\ <color=\\#54FFBD>Scissors</color>\\ can\\ be\\ thrown\\ with\\ this\\ hand\\.\\\n\\(\\+\\)The\\ <color=\\#54FFBD>Scissors</color>\\ deal\\ more\\ damage\\.\\\n\\(\\+\\)The\\ <color=\\#54FFBD>Scissors</color>\\ must\\ be\\ fed\\.$",
-    "replacement": "作用于你的<color=yellow>左手</color>\n(+)触及距离增加 $1%\n(+)攀爬速度提高 $2%\n(+)体力消耗降低 $3%\n(-)该手只能握持<color=red>遗物</color>。\n\n\n当用<color=yellow>左手</color>握持时\n(+)可用该手投掷<color=#54FFBD>剪刀</color>。\n(+)<color=#54FFBD>剪刀</color>造成更高伤害。\n(+)<color=#54FFBD>剪刀</color>必须进食。"
+    "replacement": "作用于你的<color=yellow>左手</color>\n(+)抓取距离增加 $1%\n(+)攀爬速度提高 $2%\n(+)体力消耗降低 $3%\n(-)该手只能握持<color=red>遗物</color>。\n\n\n当用<color=yellow>左手</color>握持时\n(+)可用该手投掷<color=#54FFBD>剪刀</color>。\n(+)<color=#54FFBD>剪刀</color>造成更高伤害。\n(+)<color=#54FFBD>剪刀</color>必须进食。"
   },
   {
     "pattern": "^For\\ your\\ <color=yellow>Right\\ Hand</color>\\\n\\(\\+\\)Increases\\ reach\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\+\\)Increases\\ climb\\ speed\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\+\\)Decreases\\ stamina\\ usage\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\-\\)You\\ can\\ only\\ hold\\ <color=red>Artifacts</color>\\ with\\ this\\ hand\\.\\\n\\\n\\\nWhen\\ held\\ in\\ your\\ <color=yellow>Right\\ Hand</color>\\\n\\(\\+\\)The\\ <color=\\#54FFBD>Scissors</color>\\ can\\ be\\ thrown\\ with\\ this\\ hand\\.\\\n\\(\\+\\)The\\ <color=\\#54FFBD>Scissors</color>\\ deal\\ more\\ damage\\.\\\n\\(\\+\\)The\\ <color=\\#54FFBD>Scissors</color>\\ must\\ be\\ fed\\.$",
-    "replacement": "作用于你的<color=yellow>右手</color>\n(+)触及距离增加 $1%\n(+)攀爬速度提高 $2%\n(+)体力消耗降低 $3%\n(-)该手只能握持<color=red>遗物</color>。\n\n\n当用<color=yellow>右手</color>握持时\n(+)可用该手投掷<color=#54FFBD>剪刀</color>。\n(+)<color=#54FFBD>剪刀</color>造成更高伤害。\n(+)<color=#54FFBD>剪刀</color>必须进食。"
+    "replacement": "作用于你的<color=yellow>右手</color>\n(+)抓取距离增加 $1%\n(+)攀爬速度提高 $2%\n(+)体力消耗降低 $3%\n(-)该手只能握持<color=red>遗物</color>。\n\n\n当用<color=yellow>右手</color>握持时\n(+)可用该手投掷<color=#54FFBD>剪刀</color>。\n(+)<color=#54FFBD>剪刀</color>造成更高伤害。\n(+)<color=#54FFBD>剪刀</color>必须进食。"
   },
   {
     "pattern": "^Reality\\ is\\ too\\ much,\\ time\\ slips\\ like\\ water\\.\\\n<b><u>When\\ grounded\\ you\\ build\\ up</u></b>\\\n\\(\\+\\)Walking/Running\\ speed\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\+\\)Jump\\ by\\ ([^\\r\\n]+?)%\\\n<b><u>When\\ fully\\ charged</u></b>\\\n\\(\\+\\)Gain\\ a\\ midair\\ jump\\.$",
@@ -741,7 +741,7 @@
   },
   {
     "pattern": "^You've\\ given\\ up\\ so\\ much,\\ but\\ still\\ have\\ so\\ much\\ more\\ to\\ give\\.\\\n\\(\\+\\)Increases\\ reach\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\+\\)The\\ <color=\\#54FFBD>Scissors</color>\\ deal\\ more\\ damage\\.\\\n\\(\\+\\)The\\ <color=\\#54FFBD>Scissors</color>\\ can\\ knock\\ you\\ back\\ more\\.$",
-    "replacement": "你已舍弃了太多，却仍有更多可以献出。\n(+)触及距离增加 $1%\n(+)<color=#54FFBD>剪刀</color>造成更高伤害。\n(+)<color=#54FFBD>剪刀</color>对你产生的反冲击退更强。"
+    "replacement": "你已舍弃了太多，却仍有更多可以献出。\n(+)抓取距离增加 $1%\n(+)<color=#54FFBD>剪刀</color>造成更高伤害。\n(+)<color=#54FFBD>剪刀</color>对你产生的反冲击退更强。"
   },
   {
     "pattern": "^When\\ you\\ would\\ ordinarily\\ run\\ out\\ of\\ stamina,\\ you\\ consume\\ a\\ food\\ item\\ in\\ your\\ inventory\\.\\\nImproves\\ maximum\\ stamina\\ by\\ ([^\\r\\n]+?)%$",
