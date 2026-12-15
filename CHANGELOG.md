@@ -2,6 +2,10 @@
 
 本文件与汉化控制中心前端实时同步。
 
+## v1.0.16 (2026-12-15)
+
+- 将间章副标题 Disposal 从“废弃物处理”润色为更具地名感的“废料处理区”
+
 ## v1.0.15 (2026-12-15)
 
 - 补全全部 19 个缺失的区域与间章大字横幅标题（Ascent 攀升、Lockdown 封锁、Evacuation 撤离、Symbiosis 共生、Solstice 冬至、Disposal 废弃物处理、Filtration 过滤区、The Bazaar 集市、The Shutter 快门等，共新增 27 条）

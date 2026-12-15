@@ -2852,7 +2852,7 @@
   "Evacuation": "撤离",
   "Symbiosis": "共生",
   "Solstice": "冬至",
-  "Disposal": "废弃物处理",
+  "Disposal": "废料处理区",
   "Filtration": "过滤区",
   "Analysis": "分析区",
   "Breath Extractor": "呼吸提取室",
@@ -2871,7 +2871,7 @@
   "Hotzone": "热区",
   "The Hotzone": "热区",
   "<size=40>Interlude</size>\n<color=grey>Ascent": "<size=40>间章</size>\n<color=grey>攀升",
-  "<size=40>Interlude</size>\n<color=grey>Disposal": "<size=40>间章</size>\n<color=grey>废弃物处理",
+  "<size=40>Interlude</size>\n<color=grey>Disposal": "<size=40>间章</size>\n<color=grey>废料处理区",
   "<size=40>Interlude</size>\n<color=grey>Filtration": "<size=40>间章</size>\n<color=grey>过滤区",
   "<size=40>The Shutter</size>\n<color=grey>Extrapolated Dimension": "<size=40>快门</size>\n<color=grey>推演维度"
 }

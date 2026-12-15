@@ -1,9 +1,9 @@
 {
-  "version": "1.0.15",
+  "version": "1.0.16",
   "gameVersion": "0.70k",
   "updatedAt": "2026-12-15",
   "changelog": [
-    "补全全部 19 个缺失的区域与间章大字横幅标题（Ascent 攀升、Lockdown 封锁、Evacuation 撤离、Symbiosis 共生、Solstice 冬至、Disposal 废弃物处理、Filtration 过滤区、The Bazaar 集市、The Shutter 快门等，共新增 27 条）"
+    "将间章副标题 Disposal 从“废弃物处理”润色为更具地名感的“废料处理区”"
   ],
   "files": [
     {
@@ -16,7 +16,7 @@
       "name": "zh_ui.json",
       "path": "payload/WhiteKnuckleCN/zh_ui.json",
       "size": 392743,
-      "sha256": "038B1663EC20A1BC415C6C57DCFCDEBAB3C3C4F1E0F8D9BB09FD6F081DEE6E5D"
+      "sha256": "1F79B7D12DBCFACCD753899916B3750FA0249B9A533452BAE950A557DDEF823D"
     },
     {
       "name": "zh_loc.json",
@@ -38,6 +38,13 @@
     }
   ],
   "history": [
+    {
+      "version": "1.0.16",
+      "date": "2026-12-15",
+      "notes": [
+        "将间章副标题 Disposal 从“废弃物处理”润色为更具地名感的“废料处理区”"
+      ]
+    },
     {
       "version": "1.0.15",
       "date": "2026-12-15",
