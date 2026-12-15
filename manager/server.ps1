@@ -191,6 +191,7 @@ function Get-StatusObj {
         conflicts        = $conflicts
         bundledVersion   = if ($localManifest) { $localManifest.version } else { "1.0.3" }
         bundledChangelog = if ($localManifest) { $localManifest.changelog } else { @() }
+        bundledHistory   = if ($localManifest -and $localManifest.history) { $localManifest.history } else { @() }
         remoteConfigured = (Is-RemoteConfigured $cfg)
         remoteRepo       = if ($cfg) { $cfg.repo } else { "" }
     }
@@ -209,6 +210,7 @@ function Invoke-CheckUpdate {
             hasUpdate = ($st.cnVersion -ne $localManifest.version)
             updatedAt = $localManifest.updatedAt
             changelog = $localManifest.changelog
+            history   = if ($localManifest.history) { $localManifest.history } else { @() }
             message   = "尚未配置 GitHub 远端仓库，当前对比本地内置包 v$($localManifest.version)。"
         }
     }
@@ -221,6 +223,7 @@ function Invoke-CheckUpdate {
             current   = $st.cnVersion
             hasUpdate = $false
             changelog = @()
+            history   = if ($localManifest -and $localManifest.history) { $localManifest.history } else { @() }
             message   = "无法连接 GitHub 及国内镜像线路，可先使用本地离线更新。"
         }
     }
@@ -235,6 +238,7 @@ function Invoke-CheckUpdate {
         hasUpdate = ($st.cnVersion -ne $remote.version)
         updatedAt = $remote.updatedAt
         changelog = $remote.changelog
+        history   = if ($remote.history) { $remote.history } else { @() }
         message   = if ($st.cnVersion -ne $remote.version) { "发现新版 v$($remote.version)（$($remote.updatedAt)）" } else { "当前已是最新版本 v$($remote.version)" }
     }
 }

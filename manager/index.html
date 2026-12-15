@@ -164,6 +164,75 @@
     color: #374151;
   }
   .changelog li { margin-bottom: 3px; }
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .history-item {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    background: var(--surface);
+  }
+  .history-item.is-latest {
+    background: var(--bg);
+    border-color: var(--border-strong);
+  }
+  .history-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .history-ver {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .history-date {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: Consolas, "Cascadia Mono", monospace;
+  }
+  .tag-mini {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 1px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+  }
+  .tag-mini.latest {
+    color: var(--text);
+    border-color: var(--text);
+  }
+  .tag-mini.installed {
+    color: var(--ok);
+    background: var(--ok-bg);
+    border-color: #bbf7d0;
+  }
+  .history-notes {
+    padding-left: 18px;
+    font-size: 12.5px;
+    color: #374151;
+    line-height: 1.6;
+  }
+  .history-notes li { margin-bottom: 2px; }
+  .link-muted {
+    font-size: 12px;
+    color: var(--muted);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+  }
+  .link-muted:hover {
+    color: var(--text);
+    border-bottom-color: var(--border-strong);
+  }
   details { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 14px; }
   summary {
     cursor: pointer;
@@ -267,6 +336,22 @@
     </details>
   </section>
 
+  <section class="card">
+    <div class="card-title">
+      <span>更新日志</span>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span id="historySource" style="font-size:12px;font-weight:400;color:var(--muted);">读取中...</span>
+        <a id="githubLink" class="link-muted" href="#" target="_blank" rel="noopener" style="display:none;">GitHub 仓库</a>
+      </div>
+    </div>
+    <div id="historyList" class="history-list">
+      <div style="font-size:13px;color:var(--muted);">正在读取版本记录...</div>
+    </div>
+    <div id="historyToggleWrap" style="margin-top:12px;display:none;">
+      <button class="sm" id="btnToggleHistory" onclick="toggleHistory()">展开全部历史版本</button>
+    </div>
+  </section>
+
   <footer>
     <span>本地离线服务仅监听 127.0.0.1，不修改游戏原始资产</span>
     <span id="bundledVer">内置版本：-</span>
@@ -275,6 +360,61 @@
 
 <script>
 const logLines = [];
+let currentInstalledVer = '';
+let cachedHistory = [];
+let historyExpanded = false;
+let historyFromRemote = false;
+
+function renderHistory() {
+  const box = document.getElementById('historyList');
+  const wrap = document.getElementById('historyToggleWrap');
+  const btn = document.getElementById('btnToggleHistory');
+  const srcEl = document.getElementById('historySource');
+
+  if (!cachedHistory || cachedHistory.length === 0) {
+    box.innerHTML = '<div style="font-size:13px;color:var(--muted);">暂无更新记录。</div>';
+    wrap.style.display = 'none';
+    srcEl.textContent = '';
+    return;
+  }
+
+  srcEl.textContent = historyFromRemote ? '已同步云端最新记录' : '当前显示本地内置记录';
+  const visible = historyExpanded ? cachedHistory : cachedHistory.slice(0, 4);
+  const curClean = (currentInstalledVer || '').replace(/^v/, '');
+
+  box.innerHTML = visible.map((item, idx) => {
+    const ver = String(item.version || '').replace(/^v/, '');
+    const isLatest = idx === 0;
+    const isInstalled = curClean && ver === curClean;
+    const tags = [];
+    if (isLatest) tags.push('<span class="tag-mini latest">最新</span>');
+    if (isInstalled) tags.push('<span class="tag-mini installed">当前已装</span>');
+    const notes = Array.isArray(item.notes) ? item.notes : [];
+    const notesHtml = notes.map(n => '<li>' + escapeHtml(n) + '</li>').join('');
+    return `<div class="history-item${isLatest ? ' is-latest' : ''}">` +
+      `<div class="history-head">` +
+        `<div class="history-ver">v${escapeHtml(ver)}${tags.join('')}</div>` +
+        `<div class="history-date">${escapeHtml(item.date || '')}</div>` +
+      `</div>` +
+      `<ul class="history-notes">${notesHtml}</ul>` +
+    `</div>`;
+  }).join('');
+
+  if (cachedHistory.length > 4) {
+    wrap.style.display = 'block';
+    btn.textContent = historyExpanded
+      ? '收起历史版本'
+      : `展开全部 ${cachedHistory.length} 个版本`;
+  } else {
+    wrap.style.display = 'none';
+  }
+}
+
+function toggleHistory() {
+  historyExpanded = !historyExpanded;
+  renderHistory();
+}
+
 function addLog(msg) {
   const t = new Date().toTimeString().slice(0, 8);
   logLines.push(`[${t}] ${msg}`);
@@ -303,10 +443,25 @@ async function refreshStatus() {
     document.getElementById('gameDirInput').value = s.gameDir || '';
     document.getElementById('repoInput').value = s.remoteRepo || '';
     document.getElementById('bepVal').textContent = s.bepInstalled ? '已安装 (BepInEx 5)' : '未安装';
+    currentInstalledVer = s.cnInstalled ? s.cnVersion : '';
     document.getElementById('cnVal').textContent = s.cnInstalled ? ('v' + s.cnVersion.replace(/^v/, '')) : '未安装';
     document.getElementById('mpVal').textContent = s.mpInstalled ? ('Simple Multi Player ' + s.mpVersion) : '未安装';
     document.getElementById('fontVal').textContent = s.fontMode || '-';
     document.getElementById('bundledVer').textContent = '内置版本：v' + (s.bundledVersion || '-');
+
+    const ghLink = document.getElementById('githubLink');
+    if (s.remoteConfigured && s.remoteRepo) {
+      ghLink.href = 'https://github.com/' + s.remoteRepo + '/blob/main/CHANGELOG.md';
+      ghLink.style.display = 'inline';
+    } else {
+      ghLink.style.display = 'none';
+    }
+    if (!historyFromRemote && Array.isArray(s.bundledHistory) && s.bundledHistory.length > 0) {
+      cachedHistory = s.bundledHistory;
+      renderHistory();
+    } else if (cachedHistory.length > 0) {
+      renderHistory();
+    }
 
     const runBadge = document.getElementById('runBadge');
     if (!s.gameFound) {
@@ -341,9 +496,11 @@ async function refreshStatus() {
   }
 }
 
-async function checkUpdate() {
-  setBusy(true);
-  addLog('正在检查最新版本...');
+async function checkUpdate(silent = false) {
+  if (!silent) {
+    setBusy(true);
+    addLog('正在检查最新版本...');
+  }
   try {
     const r = await api('/api/check-update');
     const info = document.getElementById('updateInfo');
@@ -357,11 +514,16 @@ async function checkUpdate() {
     } else {
       cl.style.display = 'none';
     }
-    addLog(r.message);
+    if (Array.isArray(r.history) && r.history.length > 0) {
+      cachedHistory = r.history;
+      historyFromRemote = (r.source === 'remote');
+      renderHistory();
+    }
+    if (!silent) addLog(r.message);
   } catch (e) {
-    addLog('检查更新出错：' + e.message);
+    if (!silent) addLog('检查更新出错：' + e.message);
   } finally {
-    setBusy(false);
+    if (!silent) setBusy(false);
   }
 }
 
@@ -372,7 +534,10 @@ async function updateCN(preferRemote) {
     const r = await api('/api/update-cn', 'POST', { preferRemote });
     if (r.logs) r.logs.forEach(addLog);
     addLog((r.ok ? '[成功] ' : '[提示] ') + r.message);
-    await refreshStatus();
+    await (async () => {
+  await refreshStatus();
+  await checkUpdate(true);
+})();
   } catch (e) {
     addLog('更新失败：' + e.message);
   } finally {
@@ -387,7 +552,10 @@ async function installMP() {
     const r = await api('/api/install-mp', 'POST', {});
     if (r.logs) r.logs.forEach(addLog);
     addLog((r.ok ? '[成功] ' : '[提示] ') + r.message);
-    await refreshStatus();
+    await (async () => {
+  await refreshStatus();
+  await checkUpdate(true);
+})();
   } catch (e) {
     addLog('安装联机 Mod 失败：' + e.message);
   } finally {
@@ -401,7 +569,10 @@ async function cleanConflicts() {
   try {
     const r = await api('/api/clean-conflicts', 'POST', {});
     addLog(r.message);
-    await refreshStatus();
+    await (async () => {
+  await refreshStatus();
+  await checkUpdate(true);
+})();
   } catch (e) {
     addLog('清理失败：' + e.message);
   } finally {
@@ -418,7 +589,10 @@ async function uninstall(removeAll) {
   try {
     const r = await api(removeAll ? '/api/uninstall-all' : '/api/uninstall-cn', 'POST', {});
     addLog(r.message);
-    await refreshStatus();
+    await (async () => {
+  await refreshStatus();
+  await checkUpdate(true);
+})();
   } catch (e) {
     addLog('卸载失败：' + e.message);
   } finally {
@@ -430,14 +604,20 @@ async function saveGameDir() {
   const v = document.getElementById('gameDirInput').value.trim();
   const r = await api('/api/set-game-dir', 'POST', { gameDir: v });
   addLog(r.message);
+  await (async () => {
   await refreshStatus();
+  await checkUpdate(true);
+})();
 }
 
 async function saveRepo() {
   const v = document.getElementById('repoInput').value.trim();
   const r = await api('/api/set-repo', 'POST', { repo: v });
   addLog(r.message);
+  await (async () => {
   await refreshStatus();
+  await checkUpdate(true);
+})();
 }
 
 async function searchDict() {
@@ -474,7 +654,10 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 }
 
-refreshStatus();
+(async () => {
+  await refreshStatus();
+  await checkUpdate(true);
+})();
 </script>
 </body>
 </html>
