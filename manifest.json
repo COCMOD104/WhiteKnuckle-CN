@@ -1,10 +1,10 @@
 {
-  "version": "1.0.4",
+  "version": "1.0.5",
   "gameVersion": "0.70k",
   "updatedAt": "2026-12-15",
   "changelog": [
-    "润色死因提示与蟑螂商人彩蛋台词，还原原版攀岩游戏梗（共 56 处修订）",
-    "修复多处明显机翻（束缚、[数据删除]、神秘盲盒罐头、带绳钢筋等）并统一道具与术语译名"
+    "继续润色加载小贴士、防作弊提示、结算嘲讽与骨折状态提示（共 13 处修订）",
+    "重写蟑螂商人信息素搭讪彩蛋台词，更贴近玩家口语"
   ],
   "files": [
     {
@@ -16,14 +16,14 @@
     {
       "name": "zh_ui.json",
       "path": "payload/WhiteKnuckleCN/zh_ui.json",
-      "size": 391709,
-      "sha256": "921E22D41D6D3722DC3133A8CF8374E57F0B47C366BE69535BB442C956D7CCE6"
+      "size": 391681,
+      "sha256": "CE4E09BFCC5CCA4238112A57D2BFD647A00CFE88A8864B9039E22F38D66C7743"
     },
     {
       "name": "zh_loc.json",
       "path": "payload/WhiteKnuckleCN/zh_loc.json",
-      "size": 114078,
-      "sha256": "022EA479B63DE55367128C4955BAE8C639149DF32E318F1EE067878479B74575"
+      "size": 114114,
+      "sha256": "F47D60874D67601EB35D25C6464E3632FA2C2F7781670B61A6AEB3373CE72104"
     },
     {
       "name": "zh_lore.json",
