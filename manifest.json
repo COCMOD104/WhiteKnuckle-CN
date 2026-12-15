@@ -1,17 +1,17 @@
 {
-  "version": "1.0.8",
+  "version": "1.0.9",
   "gameVersion": "0.70k",
   "updatedAt": "2026-12-15",
   "changelog": [
-    "修复 89 条统计栏全角冒号为英文半角冒号，确保生涯/结算数值正常刷新不卡 0",
-    "将“违规次数”改为更还原原版梗的“犯罪次数”，并补齐 13 条动态统计正则规则"
+    "修复中文字体与游戏自带残缺日文字体混排导致个别字加粗高亮的问题（中文字体置顶到 fallback 首位）",
+    "将默认中文字体切换为 Windows 系统等线体（Deng.ttf），整屏粗细更均匀耐看"
   ],
   "files": [
     {
       "name": "WhiteKnuckleCN.dll",
       "path": "payload/WhiteKnuckleCN/WhiteKnuckleCN.dll",
       "size": 28672,
-      "sha256": "565F338B9187EB39A694E75C2CDFFFA0498515349FE02A2D0AC2C2263CEFE840"
+      "sha256": "363020193A73137E63073D4BE7785015E5F3A29B68FA69E70C75DB0E41D02CBF"
     },
     {
       "name": "zh_ui.json",

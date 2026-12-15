@@ -45,7 +45,7 @@
 ### 游戏内快捷键
 - **`F10`**：随时一键切换 简体中文 / 英文原版
 - **`F9`**：不重启游戏热重载词库（若旧译文已显示在当前屏幕上，可顺手连按两下 `F10` 刷新）
-- **更换字体（可选）**：默认调用 Windows 系统黑体（`simhei.ttf`）；如需更换像素字体或其他字体，将任意 `.ttf` 改名为 `font.ttf` 放入 `游戏目录\BepInEx\plugins\WhiteKnuckleCN\` 即可。
+- **更换字体（可选）**：默认调用 Windows 系统等线体（`Deng.ttf`）；如需更换像素字体或其他字体，将任意 `.ttf` 改名为 `font.ttf` 放入 `游戏目录\BepInEx\plugins\WhiteKnuckleCN\` 即可。
 
 ---
 

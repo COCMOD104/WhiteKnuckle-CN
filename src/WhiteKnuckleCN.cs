@@ -20,7 +20,7 @@ using Febucci.UI.Core;
 
 namespace WhiteKnuckleCN
 {
-    [BepInPlugin("com.kiminei.whiteknuckle.cn", "White Knuckle Simplified Chinese", "1.0.3")]
+    [BepInPlugin("com.kiminei.whiteknuckle.cn", "White Knuckle Simplified Chinese", "1.0.9")]
     public class Plugin : BaseUnityPlugin
     {
         public static Plugin Instance;
@@ -83,7 +83,7 @@ namespace WhiteKnuckleCN
 
             cfgEnabled = Config.Bind("General", "Enabled", true, "Enable Simplified Chinese translation.");
             cfgDumpUntranslated = Config.Bind("General", "LogUntranslated", true, "Write untranslated English UI strings to untranslated.log on exit/F9.");
-            cfgFontPath = Config.Bind("Font", "FontPath", "", "Optional custom .ttf/.otf font path. Leave empty to auto-use plugin font.ttf or Windows SimHei/DengXian/MSYH.");
+            cfgFontPath = Config.Bind("Font", "FontPath", "", "Optional custom .ttf/.otf font path. Leave empty to auto-use plugin font.ttf or Windows DengXian/MSYH/SimHei.");
             cfgReloadKey = Config.Bind("Hotkeys", "ReloadKey", KeyCode.F9, "Hot-reload translation JSON files.");
             cfgToggleKey = Config.Bind("Hotkeys", "ToggleKey", KeyCode.F10, "Toggle between Chinese and original English.");
 
@@ -98,7 +98,7 @@ namespace WhiteKnuckleCN
 
             SceneManager.sceneLoaded += OnSceneLoaded;
 
-            Log.LogInfo("WhiteKnuckleCN v1.0.3 (Audited & Logic-Safe) loaded! Exact=" + ExactMap.Count +
+            Log.LogInfo("WhiteKnuckleCN v1.0.9 (Unified CJK Fallback & Logic-Safe) loaded! Exact=" + ExactMap.Count +
                         ", LocGroups=" + LocGroupMap.Count +
                         ", LoreDocs=" + LoreDocMap.Count +
                         ", Regex=" + RegexRules.Count +
@@ -338,10 +338,10 @@ namespace WhiteKnuckleCN
                 cfgFontPath.Value,
                 Path.Combine(PluginDir, "font.ttf"),
                 Path.Combine(PluginDir, "font.otf"),
-                @"C:\Windows\Fonts\simhei.ttf",
-                @"C:\Windows\Fonts\Dengb.ttf",
                 @"C:\Windows\Fonts\Deng.ttf",
                 @"C:\Windows\Fonts\msyh.ttc",
+                @"C:\Windows\Fonts\simhei.ttf",
+                @"C:\Windows\Fonts\Dengb.ttf",
                 @"C:\Windows\Fonts\simsun.ttc"
             };
 
@@ -380,7 +380,7 @@ namespace WhiteKnuckleCN
 
             try
             {
-                CjkLegacyFont = Font.CreateDynamicFontFromOSFont(new[] { "SimHei", "Microsoft YaHei", "DengXian", "SimSun" }, 24);
+                CjkLegacyFont = Font.CreateDynamicFontFromOSFont(new[] { "DengXian", "Microsoft YaHei", "SimHei", "SimSun" }, 24);
                 if (CjkLegacyFont != null)
                 {
                     CjkLegacyFont.hideFlags = HideFlags.HideAndDontSave;
@@ -435,8 +435,11 @@ namespace WhiteKnuckleCN
             if (target == null || target == CjkTmpFont) return;
             if (target.fallbackFontAssetTable == null)
                 target.fallbackFontAssetTable = new List<TMP_FontAsset>();
-            if (!target.fallbackFontAssetTable.Contains(CjkTmpFont))
-                target.fallbackFontAssetTable.Add(CjkTmpFont);
+            int idx = target.fallbackFontAssetTable.IndexOf(CjkTmpFont);
+            if (idx > 0)
+                target.fallbackFontAssetTable.RemoveAt(idx);
+            if (idx != 0)
+                target.fallbackFontAssetTable.Insert(0, CjkTmpFont);
         }
 
         public static void TryPatchCurrentLocalization()

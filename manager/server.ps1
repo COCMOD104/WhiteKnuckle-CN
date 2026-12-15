@@ -144,7 +144,7 @@ function Get-StatusObj {
     $cnVersion    = "未安装"
     $mpInstalled  = $false
     $mpVersion    = "未安装"
-    $fontMode     = "默认系统黑体 (simhei.ttf)"
+    $fontMode     = "默认系统等线 (Deng.ttf)"
     $conflicts    = @()
 
     if ($gameDir -and (Test-Path $gameDir)) {
