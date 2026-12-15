@@ -78,14 +78,33 @@ function Is-RemoteConfigured($cfg) {
     return $true
 }
 
+$script:ResolvedRef = $null
+
+function Get-LatestRef($cfg) {
+    if ($script:ResolvedRef) { return $script:ResolvedRef }
+    try {
+        $apiUrl = "https://api.github.com/repos/$($cfg.repo)/commits/$($cfg.branch)"
+        $req = [System.Net.HttpWebRequest]::Create($apiUrl)
+        $req.UserAgent = "WhiteKnuckleCN-Manager/1.0"
+        $req.Timeout = 5000
+        $resp = $req.GetResponse()
+        $sr = New-Object System.IO.StreamReader($resp.GetResponseStream(), [System.Text.Encoding]::UTF8)
+        $obj = ($sr.ReadToEnd()) | ConvertFrom-Json
+        $resp.Close()
+        if ($obj -and $obj.sha) {
+            $script:ResolvedRef = $obj.sha
+            return $script:ResolvedRef
+        }
+    } catch {}
+    return $cfg.branch
+}
+
 function Fetch-RemoteBytes($relPath) {
     $cfg = Get-UpdateConfig
     if (-not (Is-RemoteConfigured $cfg)) { return $null }
-    $wc = New-Object System.Net.WebClient
-    $wc.Headers.Add("User-Agent", "WhiteKnuckleCN-Manager/1.0")
+    $ref = Get-LatestRef $cfg
     foreach ($tpl in $cfg.mirrors) {
-        $ts = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
-        $url = $tpl.Replace("{repo}", $cfg.repo).Replace("{branch}", $cfg.branch).Replace("{path}", $relPath) + "?t=$ts"
+        $url = $tpl.Replace("{repo}", $cfg.repo).Replace("{branch}", $ref).Replace("{path}", $relPath)
         try {
             $req = [System.Net.HttpWebRequest]::Create($url)
             $req.UserAgent = "WhiteKnuckleCN-Manager/1.0"
