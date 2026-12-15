@@ -1,0 +1,43 @@
+{
+  "version": "1.0.3",
+  "gameVersion": "0.70k",
+  "updatedAt": "2026-12-15",
+  "changelog": [
+    "零卡顿优化：移除 2.5 秒全堆扫描，新增 O(1) 译文双缓存与数值快速放行",
+    "逻辑零侵入：不篡改区域/模式底层 Key，彻底修复跨大区过渡楼层跳过问题",
+    "联机深度兼容：保护控制台输入框、兼容联机创建大厅与大厅房间名实时刷新",
+    "词库补全与润色：补齐 106 张手写纸条、33 条局内结算统计，修正 Pipe Organ -> 管道群"
+  ],
+  "files": [
+    {
+      "name": "WhiteKnuckleCN.dll",
+      "path": "payload/WhiteKnuckleCN/WhiteKnuckleCN.dll",
+      "size": 28672,
+      "sha256": "565F338B9187EB39A694E75C2CDFFFA0498515349FE02A2D0AC2C2263CEFE840"
+    },
+    {
+      "name": "zh_ui.json",
+      "path": "payload/WhiteKnuckleCN/zh_ui.json",
+      "size": 394551,
+      "sha256": "8A11989088879D8C65F367299E73DB563F7E7729E781F2B9A96EACF9B1584A51"
+    },
+    {
+      "name": "zh_loc.json",
+      "path": "payload/WhiteKnuckleCN/zh_loc.json",
+      "size": 114887,
+      "sha256": "0D1AF2FC55C54936E5B0DBAB7EF5E4A7E39399B461AFB62FF9D5D0CC4199F2E1"
+    },
+    {
+      "name": "zh_lore.json",
+      "path": "payload/WhiteKnuckleCN/zh_lore.json",
+      "size": 75216,
+      "sha256": "CE3F1438B234B75685CCC1C7E8E8CD31568323AD7DE2F2CDF4AE3F17A4B67F21"
+    },
+    {
+      "name": "zh_regex.json",
+      "path": "payload/WhiteKnuckleCN/zh_regex.json",
+      "size": 30892,
+      "sha256": "65342D629298D835E9E42A40F6074D3EA022AB5A490DDF718E5500761A111A00"
+    }
+  ]
+}

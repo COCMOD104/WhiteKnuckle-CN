@@ -1,0 +1,750 @@
+[
+  {
+    "pattern": "^Hired into (.+?)'s game - (\\d+/\\d+)\\nid:\\s*(\\d+)$",
+    "replacement": "已加入 $1 的房间 - $2\n房间ID: $3"
+  },
+  {
+    "pattern": "^(.+?)\\s+has been invited to the facility$",
+    "replacement": "$1 已被邀请进入设施"
+  },
+  {
+    "pattern": "^Timer:\\s*(.+)$",
+    "replacement": "计时: $1"
+  },
+  {
+    "pattern": "^Run Time:\\s*(.+)$",
+    "replacement": "本局用时: $1"
+  },
+  {
+    "pattern": "^Run Playtime:\\s*(.+)$",
+    "replacement": "本局时长: $1"
+  },
+  {
+    "pattern": "^Total Items Used:\\s*(.+)$",
+    "replacement": "累计使用道具: $1"
+  },
+  {
+    "pattern": "^Rope Placed:\\s*(.+)$",
+    "replacement": "布置绳索: $1"
+  },
+  {
+    "pattern": "^Rebar Thrown:\\s*(.+)$",
+    "replacement": "投掷钢筋: $1"
+  },
+  {
+    "pattern": "^Pitons Placed:\\s*(.+)$",
+    "replacement": "打入岩钉: $1"
+  },
+  {
+    "pattern": "^Food Eaten:\\s*(.+)$",
+    "replacement": "消耗食物: $1"
+  },
+  {
+    "pattern": "^Wins:\\s*(.+)$",
+    "replacement": "通关次数: $1"
+  },
+  {
+    "pattern": "^Total Deaths:\\s*(.+)$",
+    "replacement": "累计死亡: $1"
+  },
+  {
+    "pattern": "^Deaths:\\s*(.+)$",
+    "replacement": "死亡次数: $1"
+  },
+  {
+    "pattern": "^Kills\\s*(<color=[^>]+>)\\((\\d+)\\)$",
+    "replacement": "击杀 $1($2)"
+  },
+  {
+    "pattern": "^Roaches Smashed\\s*(<color=[^>]+>)\\((\\d+)\\)$",
+    "replacement": "碾碎蟑螂 $1($2)"
+  },
+  {
+    "pattern": "^Roaches Crushed:\\s*(.+)$",
+    "replacement": "踩死蟑螂: $1"
+  },
+  {
+    "pattern": "^Roaches Banked\\s*(<color=[^>]+>)\\((\\d+)\\)$",
+    "replacement": "存入蟑螂 $1($2)"
+  },
+  {
+    "pattern": "^Roaches Banked:\\s*(.+)$",
+    "replacement": "存入蟑螂: $1"
+  },
+  {
+    "pattern": "^Lifetime Roaches Stored:\\s*(.+)$",
+    "replacement": "累计存储蟑螂: $1"
+  },
+  {
+    "pattern": "^Current Roaches Stored:\\s*(.+)$",
+    "replacement": "当前存储蟑螂: $1"
+  },
+  {
+    "pattern": "^BANK:\\s*(.+)$",
+    "replacement": "银行: $1"
+  },
+  {
+    "pattern": "^Death Height:\\s*(.+?)\\s*Meters?$",
+    "replacement": "死亡高度: $1 米"
+  },
+  {
+    "pattern": "^Highest Ascent:\\s*(.+?)\\s*Meters?$",
+    "replacement": "最高攀升: $1 米"
+  },
+  {
+    "pattern": "^Distance:\\s*(.+?)\\s*Meters?$",
+    "replacement": "距离: $1 米"
+  },
+  {
+    "pattern": "^Distance Climbed:\\s*(.+?)\\s*Meters?$",
+    "replacement": "攀爬距离: $1 米"
+  },
+  {
+    "pattern": "^Best Distance:\\s*(.+?)\\s*Meters?$",
+    "replacement": "最佳距离: $1 米"
+  },
+  {
+    "pattern": "^Average Travel Speed:\\s*(.+?)\\s*m/s$",
+    "replacement": "平均行进速度: $1 米/秒"
+  },
+  {
+    "pattern": "^Average Speed:\\s*(.+?)\\s*m/s$",
+    "replacement": "平均速度: $1 米/秒"
+  },
+  {
+    "pattern": "^Average Ascent Rate:\\s*(.+?)\\s*m/s$",
+    "replacement": "平均攀升速率: $1 米/秒"
+  },
+  {
+    "pattern": "^BEST CLIMB\\s*-\\s*(\\d+(?:\\.\\d+)?)\\s+METERS?\\s+AT\\s+(.+?)M/S$",
+    "replacement": "最佳攀升 - $1 米（$2 米/秒）"
+  },
+  {
+    "pattern": "^CLIMBED\\s+(\\d+(?:\\.\\d+)?)\\s+METERS?$",
+    "replacement": "已攀升 $1 米"
+  },
+  {
+    "pattern": "^DISTANCE:\\s*(\\.+)\\s*(\\d+(?:\\.\\d+)?)M$",
+    "replacement": "距离: $1$2米"
+  },
+  {
+    "pattern": "^(<[^>]+>)*FINAL:\\s*(.+?)(</[^>]+>)*$",
+    "replacement": "$1最终得分: $2$3"
+  },
+  {
+    "pattern": "^Version\\ matches\\\n(.+?)$",
+    "replacement": "版本匹配\n$1"
+  },
+  {
+    "pattern": "^Version\\ incompatible\\\nnetwork\\ packets\\ are\\ out\\ of\\ sync\\\n(.+?)$",
+    "replacement": "版本不兼容\n网络包不同步\n$1"
+  },
+  {
+    "pattern": "^Patch\\ version\\ mismatch\\\npossible\\ runtime\\ bugs\\\n(.+?)$",
+    "replacement": "修复版本不同\n可能存在运行时bug\n$1"
+  },
+  {
+    "pattern": "^Build\\ version\\ mismatch\\\nAPI\\ may\\ be\\ unstable\\\n(.+?)$",
+    "replacement": "内建版本不同\nAPI可能不稳定\n$1"
+  },
+  {
+    "pattern": "^Your\\ map\\ differs\\ from\\ the\\ host's\\ from\\ level\\ (.+?);\\ you\\ may\\ not\\ see\\ other\\ players\\ past\\ it$",
+    "replacement": "地图与房主不一致 (从第 $1 关开始), 之后可能看不见其他玩家"
+  },
+  {
+    "pattern": "^Sent\\ remote\\ command\\ to\\ (.+?):\\ (.+?)$",
+    "replacement": "已向 $1 发送远程命令: $2"
+  },
+  {
+    "pattern": "^Team\\ (.+?)\\ does\\ not\\ exist$",
+    "replacement": "队伍 $1 不存在"
+  },
+  {
+    "pattern": "^Searching\\ for\\ lobby\\ by\\ name:\\ (.+?)\\.\\.\\.$",
+    "replacement": "正在按名称搜索大厅: $1..."
+  },
+  {
+    "pattern": "^Sent\\ remote\\ command\\ to\\ (.+?):\\ (.+?)$",
+    "replacement": "已向 $1 发送远程命令: $2"
+  },
+  {
+    "pattern": "^Sent\\ remote\\ command\\ to\\ everyone:\\ (.+?)$",
+    "replacement": "已向所有人发送远程命令: $1"
+  },
+  {
+    "pattern": "^(.+?)\\ issued\\ command:\\ (.+?)$",
+    "replacement": "$1 发出远程命令: $2"
+  },
+  {
+    "pattern": "^Remote\\ player\\ color\\ set\\ to\\ RGB\\((.+?),\\ (.+?),\\ (.+?)\\)\\.$",
+    "replacement": "玩家颜色已设置为 RGB($1, $2, $3)."
+  },
+  {
+    "pattern": "^Unknown\\ color\\ preset\\.\\ Available\\ presets:\\ (.+?)$",
+    "replacement": "未知颜色预设. 可用预设: $1"
+  },
+  {
+    "pattern": "^Found\\ multiple\\ matching\\ IDs\\.\\ Below\\ is\\ the\\ corresponding\\ list:\\\n(.+?)$",
+    "replacement": "找到多个匹配的ID.以下是对应的列表:\n$1"
+  },
+  {
+    "pattern": "^Lobby\\ visibility\\ set\\ to:\\ (.+?)$",
+    "replacement": "大厅可见级别设置为: $1"
+  },
+  {
+    "pattern": "^Lobby\\ Id:\\ (.+?)$",
+    "replacement": "大厅ID: $1"
+  },
+  {
+    "pattern": "^Joined\\ team:\\ (.+?)$",
+    "replacement": "已加入队伍: $1"
+  },
+  {
+    "pattern": "^Found\\ lobby\\ by\\ name:\\ (.+?),\\ joining\\.\\.\\.$",
+    "replacement": "通过名称找到了大厅: $1 正在加入"
+  },
+  {
+    "pattern": "^Successfully\\ registered\\ auto\\ command\\ for\\ event\\ \\[(.+?)\\]:\\ (.+?)$",
+    "replacement": "已成功注册事件 [$1] 的自动指令: $2"
+  },
+  {
+    "pattern": "^Invalid\\ argument\\ (.+?),\\ expected\\ true\\ or\\ false$",
+    "replacement": "参数 $1 无效, 请输入 true 或 false"
+  },
+  {
+    "pattern": "^Total Playtime:\\s*(.+)$",
+    "replacement": "累计游玩时间: $1"
+  },
+  {
+    "pattern": "^Total Climbed:\\s*(.+?)\\s*Meters?$",
+    "replacement": "累计攀爬: $1 米"
+  },
+  {
+    "pattern": "^Runs:\\s*(.+)$",
+    "replacement": "游玩局数: $1"
+  },
+  {
+    "pattern": "^Regions\\s*\\((\\d+/\\d+)\\)$",
+    "replacement": "区域 ($1)"
+  },
+  {
+    "pattern": "^Voices\\s*\\((\\d+/\\d+)\\)$",
+    "replacement": "语音外观 ($1)"
+  },
+  {
+    "pattern": "^Items\\s*\\((\\d+/\\d+)\\)$",
+    "replacement": "道具外观 ($1)"
+  },
+  {
+    "pattern": "^Hands\\s*\\((\\d+/\\d+)\\)$",
+    "replacement": "手部外观 ($1)"
+  },
+  {
+    "pattern": "^ASCENT:\\s*(.+)$",
+    "replacement": "攀升高度: $1"
+  },
+  {
+    "pattern": "^ASCENT RATE:\\s*(.+)$",
+    "replacement": "攀升速率: $1"
+  },
+  {
+    "pattern": "^HIGH ?SCORE:\\s*(.+)$",
+    "replacement": "最高分: $1"
+  },
+  {
+    "pattern": "^BEST SCORE:\\s*(.+)$",
+    "replacement": "最佳得分: $1"
+  },
+  {
+    "pattern": "^BEST TIME:\\s*(.+)$",
+    "replacement": "最佳用时: $1"
+  },
+  {
+    "pattern": "^BEST:\\s*(.+)$",
+    "replacement": "最佳: $1"
+  },
+  {
+    "pattern": "^SCORE:\\s*(.+)$",
+    "replacement": "得分: $1"
+  },
+  {
+    "pattern": "^TIME:\\s*(.+)$",
+    "replacement": "用时: $1"
+  },
+  {
+    "pattern": "^HEIGHT:\\s*(.+)$",
+    "replacement": "高度: $1"
+  },
+  {
+    "pattern": "^DEPTH:\\s*(.+)$",
+    "replacement": "深度: $1"
+  },
+  {
+    "pattern": "^SPEED:\\s*(.+)$",
+    "replacement": "速度: $1"
+  },
+  {
+    "pattern": "^COST:\\s*(.+)$",
+    "replacement": "花费: $1"
+  },
+  {
+    "pattern": "^ROACHES:\\s*(.+)$",
+    "replacement": "蟑螂: $1"
+  },
+  {
+    "pattern": "^STAMINA:\\s*(.+)$",
+    "replacement": "体力: $1"
+  },
+  {
+    "pattern": "^HEALTH:\\s*(.+)$",
+    "replacement": "生命: $1"
+  },
+  {
+    "pattern": "^WEIGHT:\\s*(.+)$",
+    "replacement": "负重: $1"
+  },
+  {
+    "pattern": "^SEED:\\s*(.+)$",
+    "replacement": "种子: $1"
+  },
+  {
+    "pattern": "^VERSION\\s+(.+)$",
+    "replacement": "版本 $1"
+  },
+  {
+    "pattern": "^VER\\.?\\s*(.+)$",
+    "replacement": "版本 $1"
+  },
+  {
+    "pattern": "^LEVEL:\\s*(.+)$",
+    "replacement": "关卡: $1"
+  },
+  {
+    "pattern": "^REGION:\\s*(.+)$",
+    "replacement": "区域: $1"
+  },
+  {
+    "pattern": "^SECTOR:\\s*(.+)$",
+    "replacement": "扇区: $1"
+  },
+  {
+    "pattern": "^SUBREGION:\\s*(.+)$",
+    "replacement": "子区: $1"
+  },
+  {
+    "pattern": "^PAGE\\s+(\\d+)\\s*/\\s*(\\d+)$",
+    "replacement": "第 $1 / $2 页"
+  },
+  {
+    "pattern": "^(\\d+)\\s+ROACHES$",
+    "replacement": "$1 只蟑螂"
+  },
+  {
+    "pattern": "^(\\d+)\\s+ROACH$",
+    "replacement": "$1 只蟑螂"
+  },
+  {
+    "pattern": "^ACHIEVEMENT UNLOCKED:?\\s*(.+)$",
+    "replacement": "成就解锁: $1"
+  },
+  {
+    "pattern": "^UNLOCKED:?\\s*(.+)$",
+    "replacement": "已解锁: $1"
+  },
+  {
+    "pattern": "^LOCKED:?\\s*(.+)$",
+    "replacement": "未解锁: $1"
+  },
+  {
+    "pattern": "^KILLED BY\\s+(.+)$",
+    "replacement": "死于：$1"
+  },
+  {
+    "pattern": "^CAUSE OF DEATH:\\s*(.+)$",
+    "replacement": "死因: $1"
+  },
+  {
+    "pattern": "^CURRENT JUMPS:\\s*(.+)$",
+    "replacement": "当前额外跳跃: $1"
+  },
+  {
+    "pattern": "^\\[\\$Current Jumps:\\s*(.+)\\]$",
+    "replacement": "[$$当前额外跳跃: $1]"
+  },
+  {
+    "pattern": "^PRESS\\s+(.+)\\s+TO\\s+CONTINUE$",
+    "replacement": "按 $1 继续"
+  },
+  {
+    "pattern": "^PRESS\\s+(.+)\\s+TO\\s+SKIP$",
+    "replacement": "按 $1 跳过"
+  },
+  {
+    "pattern": "^PRESS\\s+(.+)\\s+TO\\s+START$",
+    "replacement": "按 $1 开始"
+  },
+  {
+    "pattern": "^HOLD\\s+(.+)\\s+TO\\s+SKIP$",
+    "replacement": "长按 $1 跳过"
+  },
+  {
+    "pattern": "^(\\d+)\\s*/\\s*(\\d+)\\s+UNLOCKED$",
+    "replacement": "已解锁 $1 / $2"
+  },
+  {
+    "pattern": "^(\\d+)\\s*/\\s*(\\d+)\\s+ACHIEVEMENTS$",
+    "replacement": "成就 $1 / $2"
+  },
+  {
+    "pattern": "^RANK:\\s*(.+)$",
+    "replacement": "评级: $1"
+  },
+  {
+    "pattern": "^MEDAL:\\s*(.+)$",
+    "replacement": "奖牌: $1"
+  },
+  {
+    "pattern": "^TOTAL SCORE:\\s*(.+)$",
+    "replacement": "总分: $1"
+  },
+  {
+    "pattern": "^FINAL SCORE:\\s*(.+)$",
+    "replacement": "最终得分: $1"
+  },
+  {
+    "pattern": "^TIME BONUS:\\s*(.+)$",
+    "replacement": "时间奖励: $1"
+  },
+  {
+    "pattern": "^ASCENT BONUS:\\s*(.+)$",
+    "replacement": "攀升奖励: $1"
+  },
+  {
+    "pattern": "^NEW HIGH ?SCORE!?$",
+    "replacement": "新纪录！"
+  },
+  {
+    "pattern": "^NEW BEST!?$",
+    "replacement": "新最佳纪录！"
+  },
+  {
+    "pattern": "^LOADING\\.{1,3}$",
+    "replacement": "加载中..."
+  },
+  {
+    "pattern": "^SAVING\\.{1,3}$",
+    "replacement": "保存中..."
+  },
+  {
+    "pattern": "^<color=grey>SCORE:\\ ([^\\r\\n]+?)$",
+    "replacement": "<color=grey>分数: $1"
+  },
+  {
+    "pattern": "^<color=red>Cost:\\ ([^\\r\\n]+?)</color>$",
+    "replacement": "<color=red>花费: $1</color>"
+  },
+  {
+    "pattern": "^<color=yellow>Distance:\\ ([^\\r\\n]+?)m</color>$",
+    "replacement": "<color=yellow>距离: $1米</color>"
+  },
+  {
+    "pattern": "^<size=28>Life\\ Lost\\.\\ ([^\\r\\n]+?)\\ Life\\ Remaining\\.$",
+    "replacement": "<size=28>失去一条命。剩余 $1 条命。"
+  },
+  {
+    "pattern": "^<size=28>Life\\ Lost\\.\\ ([^\\r\\n]+?)\\ Lives\\ Remaining\\.$",
+    "replacement": "<size=28>失去一条命。剩余 $1 条命。"
+  },
+  {
+    "pattern": "^<size=28>Resumed\\ Save\\.\\ ([^\\r\\n]+?)\\ Life\\ Remaining\\.$",
+    "replacement": "<size=28>已继续存档。剩余 $1 条命。"
+  },
+  {
+    "pattern": "^<size=28>Resumed\\ Save\\.\\ ([^\\r\\n]+?)\\ Lives\\ Remaining\\.$",
+    "replacement": "<size=28>已继续存档。剩余 $1 条命。"
+  },
+  {
+    "pattern": "^BANK\\ ([^\\r\\n]+?)\\ ROACHES$",
+    "replacement": "存入 $1 只蟑螂"
+  },
+  {
+    "pattern": "^Banked\\ ([^\\r\\n]+?)\\ from\\ your\\ inventory\\.$",
+    "replacement": "已将背包中的 $1 只蟑螂存入银行。"
+  },
+  {
+    "pattern": "^COST:\\ ([^\\r\\n]+?)\\ <sprite=\"os_text_icons\"\\ name=\"roach\">$",
+    "replacement": "花费: $1 <sprite=\"os_text_icons\" name=\"roach\">"
+  },
+  {
+    "pattern": "^Climb\\ Distance:\\ ([^\\r\\n]+?)$",
+    "replacement": "攀爬距离: $1"
+  },
+  {
+    "pattern": "^Climb\\ Speed:\\ ([^\\r\\n]+?)$",
+    "replacement": "攀爬速度: $1"
+  },
+  {
+    "pattern": "^Cost:\\ ([^\\r\\n]+?)$",
+    "replacement": "花费: $1"
+  },
+  {
+    "pattern": "^Cost:([^\\r\\n]+?)\\ Bank:([^\\r\\n]+?)$",
+    "replacement": "花费: $1 存款: $2"
+  },
+  {
+    "pattern": "^Date:\\ ([^\\r\\n]+?)$",
+    "replacement": "日期: $1"
+  },
+  {
+    "pattern": "^H:([^\\r\\n]+?)\\ M:([^\\r\\n]+?)\\ S:([^\\r\\n]+?)\\.([^\\r\\n]+?)$",
+    "replacement": "$1时 $2分 $3.$4秒"
+  },
+  {
+    "pattern": "^High\\ Score:\\ ([^\\r\\n]+?)$",
+    "replacement": "最高分: $1"
+  },
+  {
+    "pattern": "^Loading:\\ ([^\\r\\n]+?)%$",
+    "replacement": "加载中: $1%"
+  },
+  {
+    "pattern": "^M:([^\\r\\n]+?)\\ S:([^\\r\\n]+?)\\.([^\\r\\n]+?)$",
+    "replacement": "$1分 $2.$3秒"
+  },
+  {
+    "pattern": "^Page\\ ([^\\r\\n]+?)/([^\\r\\n]+?)$",
+    "replacement": "第 $1/$2 页"
+  },
+  {
+    "pattern": "^Purchase\\ ([^\\r\\n]+?)\\ for:\\\n<color=red><sprite=\"os_text_icons\"\\ name=\"credits\">([^\\r\\n]+?)\\ Facility\\ Credits</color>\\\n<color=yellow><sprite=\"os_text_icons\"\\ name=\"roach\">([^\\r\\n]+?)\\ Banked\\ Roaches</color>\\?$",
+    "replacement": "确认花费以下资源购买 $1？\n<color=red><sprite=\"os_text_icons\" name=\"credits\">$2 设施信用点</color>\n<color=yellow><sprite=\"os_text_icons\" name=\"roach\">$3 存款蟑螂</color>"
+  },
+  {
+    "pattern": "^Purchase\\ ([^\\r\\n]+?)\\ for:\\\n<color=red><sprite=\"os_text_icons\"\\ name=\"credits\">([^\\r\\n]+?)\\ Facility\\ Credits</color>\\?$",
+    "replacement": "确认花费以下资源购买 $1？\n<color=red><sprite=\"os_text_icons\" name=\"credits\">$2 设施信用点</color>"
+  },
+  {
+    "pattern": "^REWARD:\\ ([^\\r\\n]+?)\\ <sprite=\"os_text_icons\"\\ name=\"roach\">$",
+    "replacement": "奖励: $1 <sprite=\"os_text_icons\" name=\"roach\">"
+  },
+  {
+    "pattern": "^Recycle\\ ([^\\r\\n]+?)\\ disks\\?$",
+    "replacement": "确认回收 $1 张磁盘？"
+  },
+  {
+    "pattern": "^SCORE:\\ ([^\\r\\n]+?)$",
+    "replacement": "分数: $1"
+  },
+  {
+    "pattern": "^Score:\\ ([^\\r\\n]+?)$",
+    "replacement": "分数: $1"
+  },
+  {
+    "pattern": "^Speed:\\ ([^\\r\\n]+?)m/s$",
+    "replacement": "速度: $1米/秒"
+  },
+  {
+    "pattern": "^([^\\r\\n]+?)\\\nCapacity:\\ ([^\\r\\n]+?)x$",
+    "replacement": "$1\n容量: $2x"
+  },
+  {
+    "pattern": "^([^\\r\\n]+?)\\ Facility\\ Credits\\ Added$",
+    "replacement": "已获得 $1 设施信用点"
+  },
+  {
+    "pattern": "^([^\\r\\n]+?)\\ Items$",
+    "replacement": "$1 件物品"
+  },
+  {
+    "pattern": "^([^\\r\\n]+?)\\ REVIVE\\ \\ \\ 1/([^\\r\\n]+?)\\ BONUS$",
+    "replacement": "复活 $1 次   1/$2 加成"
+  },
+  {
+    "pattern": "^([^\\r\\n]+?)\\ REVIVES\\ \\ \\ 1/([^\\r\\n]+?)\\ BONUS$",
+    "replacement": "复活 $1 次   1/$2 加成"
+  },
+  {
+    "pattern": "^([^\\r\\n]+?)\\ roaches\\ banked\\.\\ ([^\\r\\n]+?)\\ remain\\.$",
+    "replacement": "已存入 $1 只蟑螂，还差 $2 只。"
+  },
+  {
+    "pattern": "^\\(\\+\\)\\ You\\ can\\ pocket\\ Rebar\\ and\\ other\\ large\\ items\\.\\\n\\(\\+\\)\\ Your\\ pockets\\ can\\ stack\\ an\\ additional\\ ([^\\r\\n]+?)\\ of\\ any\\ regular\\ item\\ and\\ ([^\\r\\n]+?)\\ large\\ items\\.$",
+    "replacement": "(+) 你可以将钢筋及其他大型物品放入口袋。\n(+) 你的口袋可额外堆叠 $1 个常规物品与 $2 个大型物品。"
+  },
+  {
+    "pattern": "^\\(\\+\\)Buffs\\ from\\ Consumables\\ last\\ \\+([^\\r\\n]+?)%\\ longer\\.$",
+    "replacement": "(+)消耗品提供的增益效果持续时间延长 +$1%。"
+  },
+  {
+    "pattern": "^\\(\\+\\)Cryogenic\\ tools\\ have\\ \\+([^\\r\\n]+?)%\\ more\\ ammo\\ when\\ recharged\\.$",
+    "replacement": "(+)低温工具充能后的弹药量增加 +$1%。"
+  },
+  {
+    "pattern": "^\\(\\+\\)Decreases\\ gravity\\ by\\ ([^\\r\\n]+?)%$",
+    "replacement": "(+)重力降低 $1%"
+  },
+  {
+    "pattern": "^\\(\\+\\)Decreases\\ stamina\\ drain\\ by\\ ([^\\r\\n]+?)%$",
+    "replacement": "(+)体力流失降低 $1%"
+  },
+  {
+    "pattern": "^\\(\\+\\)Decreases\\ stamina\\ usage\\ by\\ ([^\\r\\n]+?)%$",
+    "replacement": "(+)体力消耗降低 $1%"
+  },
+  {
+    "pattern": "^\\(\\+\\)Each\\ additional\\ roach\\ in\\ your\\ inventory\\ increases\\ your\\ speed,\\ climb,\\ jump\\ height,\\ and\\ stamina\\ regen\\ by\\ ([^\\r\\n]+?)%\\\n\\[\\$<color=yellow>Current:\\ \\+([^\\r\\n]+?)%\\ Roaches:\\ ([^\\r\\n]+?)\\]$",
+    "replacement": "(+)背包中每多携带一只蟑螂，你的移动速度、攀爬速度、跳跃高度和体力恢复提高 $1%\n[$$<color=yellow>当前: +$2% 蟑螂: $3]"
+  },
+  {
+    "pattern": "^\\(\\+\\)Gain\\ \\+([^\\r\\n]+?)\\ temporary\\ midair\\ jumps\\ for\\ any\\ food\\ consumed\\.\\\n\\[\\$Current\\ Jumps:\\ ([^\\r\\n]+?)\\]$",
+    "replacement": "(+)每食用任意食物，获得 +$1 次临时空中跳跃。\n[$$当前跳跃次数: $2]"
+  },
+  {
+    "pattern": "^\\(\\+\\)Grubs\\ provide\\ a\\ ([^\\r\\n]+?)%\\ movement\\ speed\\ buff\\ when\\ in\\ your\\ inventory\\.\\\n\\(\\+\\)Instead\\ of\\ crushing\\ grubs\\ you\\ can\\ pet\\ them\\ for\\ a\\ temporary\\ buff\\.\\\n\\[\\$<color=\\#a3b092>Current:\\ \\+([^\\r\\n]+?)%\\ Grubs:\\ ([^\\r\\n]+?)\\]$",
+    "replacement": "(+)背包中的每只蛆虫为你提供 $1% 移动速度增益。\n(+)你可以抚摸蛆虫而非捏碎它们，以获得临时增益。\n[$$<color=#a3b092>当前: +$2% 蛆虫: $3]"
+  },
+  {
+    "pattern": "^\\(\\+\\)Improves\\ Walking/Running\\ speed\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\+\\)Improves\\ Climbing\\ speed\\ by\\ ([^\\r\\n]+?)%$",
+    "replacement": "(+)步行/奔跑速度提高 $1%\n(+)攀爬速度提高 $2%"
+  },
+  {
+    "pattern": "^\\(\\+\\)Improves\\ your\\ movement,\\ jump,\\ climb,\\ and\\ stamina\\ regen\\ by\\ ([^\\r\\n]+?)%$",
+    "replacement": "(+)移动、跳跃、攀爬速度与体力恢复均提高 $1%"
+  },
+  {
+    "pattern": "^\\(\\+\\)Increased\\ resistance\\ to\\ knockback\\.\\\n\\(\\+\\)\\-([^\\r\\n]+?)%\\ to\\ incoming\\ damage\\.\\\n\\(\\+\\)\\+([^\\r\\n]+?)%\\ jump\\ height\\ while\\ grounded\\.$",
+    "replacement": "(+)提高击退抗性。\n(+)所受伤害 -$1%。\n(+)着地时跳跃高度 +$2%。"
+  },
+  {
+    "pattern": "^\\(\\+\\)Increases\\ Encumberance\\ Capacity\\ by\\ ([^\\r\\n]+?)\\ Items$",
+    "replacement": "(+)负重上限增加 $1 件物品"
+  },
+  {
+    "pattern": "^\\(\\+\\)Increases\\ Reach\\ by\\ ([^\\r\\n]+?)%$",
+    "replacement": "(+)触及距离增加 $1%"
+  },
+  {
+    "pattern": "^\\(\\+\\)Increases\\ climbing\\ speed\\ by\\ ([^\\r\\n]+?)%$",
+    "replacement": "(+)攀爬速度提高 $1%"
+  },
+  {
+    "pattern": "^\\(\\+\\)Increases\\ climbing\\ speed\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\+\\)Increases\\ walking/running\\ speed\\ when\\ grounded\\ by\\ ([^\\r\\n]+?)%$",
+    "replacement": "(+)攀爬速度提高 $1%\n(+)着地时步行/奔跑速度提高 $2%"
+  },
+  {
+    "pattern": "^\\(\\+\\)Increases\\ jump\\ height\\ by\\ ([^\\r\\n]+?)%$",
+    "replacement": "(+)跳跃高度提高 $1%"
+  },
+  {
+    "pattern": "^\\(\\+\\)Increases\\ stamina\\ regeneration\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\+\\)Increases\\ health\\ regeneration\\ by\\ ([^\\r\\n]+?)%$",
+    "replacement": "(+)体力恢复提高 $1%\n(+)生命恢复提高 $2%"
+  },
+  {
+    "pattern": "^\\(\\+\\)Increases\\ your\\ number\\ of\\ midair\\ jumps\\ by\\ ([^\\r\\n]+?)\\.$",
+    "replacement": "(+)空中跳跃次数增加 $1 次。"
+  },
+  {
+    "pattern": "^\\(\\+\\)Reduced\\ grip\\ loss\\ from\\ most\\ hazards\\.\\\n\\(\\+\\)\\-([^\\r\\n]+?)%\\ to\\ incoming\\ damage\\.\\\n\\(\\+\\)\\-([^\\r\\n]+?)%\\ to\\ incoming\\ stamina\\ damage\\.$",
+    "replacement": "(+)降低多数危险导致的脱手风险。\n(+)所受伤害 -$1%。\n(+)所受体力伤害 -$2%。"
+  },
+  {
+    "pattern": "^\\(\\+\\)Reduced\\ grip\\ loss\\ from\\ most\\ hazards\\.\\\n\\(\\+\\)\\-([^\\r\\n]+?)%\\ to\\ incoming\\ damage\\.\\\n\\(\\+\\)\\-([^\\r\\n]+?)%\\ to\\ damage\\ knockback\\.$",
+    "replacement": "(+)降低多数危险导致的脱手风险。\n(+)所受伤害 -$1%。\n(+)受伤击退 -$2%。"
+  },
+  {
+    "pattern": "^\\(\\+\\)Reduces\\ stamina\\ drain\\ from\\ climb\\ jumping\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\+\\)Reduces\\ stamina\\ drain\\ when\\ resting\\ while\\ hanging\\ by\\ ([^\\r\\n]+?)%$",
+    "replacement": "(+)攀爬跳跃的体力消耗降低 $1%\n(+)悬挂静止休息时的体力消耗降低 $2%"
+  },
+  {
+    "pattern": "^\\(\\+\\)Regenerate\\ stamina\\ ([^\\r\\n]+?)%\\ faster\\ when\\ grounded\\.$",
+    "replacement": "(+)着地时体力恢复速度加快 $1%。"
+  },
+  {
+    "pattern": "^\\(\\+\\)Slows\\ time\\ when\\ using\\ your\\ bag\\ by\\ ([^\\r\\n]+?)%$",
+    "replacement": "(+)打开背包时时间减缓 $1%"
+  },
+  {
+    "pattern": "^\\(\\+\\)Sweat\\ sticky\\ goop\\ when\\ grounded\\.\\ Allows\\ you\\ to\\ grab\\ any\\ surface\\.\\ <color=yellow>\\\nLasts\\ for\\ \\+([^\\r\\n]+?)\\.$",
+    "replacement": "(+)着地时分泌黏液，使你可以抓握任意表面。<color=yellow>\n持续 +$1。"
+  },
+  {
+    "pattern": "^\\(\\+\\)When\\ freezing,\\ increases\\ your\\ movement,\\ climb,\\ and\\ jump\\ by\\ ([^\\r\\n]+?)%$",
+    "replacement": "(+)失温受冻时，你的移动、攀爬和跳跃能力提高 $1%"
+  },
+  {
+    "pattern": "^\\(\\+\\)When\\ you\\ would\\ ordinarily\\ run\\ out\\ of\\ stamina,\\ you\\ consume\\ a\\ food\\ item\\ in\\ your\\ inventory\\.\\\n\\(\\+\\)Decreases\\ stamina\\ usage\\ by\\ ([^\\r\\n]+?)%$",
+    "replacement": "(+)当体力即将耗尽时，自动食用背包中的一份食物。\n(+)体力消耗降低 $1%"
+  },
+  {
+    "pattern": "^\\(\\+\\)You\\ freeze\\ ([^\\r\\n]+?)%\\ Slower$",
+    "replacement": "(+)失温速度减缓 $1%"
+  },
+  {
+    "pattern": "^\\(\\+\\)Your\\ melee\\ weapons\\ deal\\ more\\ damage\\.\\\n\\(\\+\\)Gain\\ a\\ temporary\\ ([^\\r\\n]+?)%\\ movement\\ buff\\ when\\ you\\ kill\\ most\\ denizens\\.\\\n\\(\\+\\)Gain\\ a\\ ([^\\r\\n]+?)%\\ secondary\\ permanent\\ movement\\ buff\\ that\\ increases\\ for\\ each\\ denizen\\ you\\ kill\\.\\\n\\[\\$<color=red>Current:\\ \\+([^\\r\\n]+?)%\\ Kills:\\ ([^\\r\\n]+?)\\]$",
+    "replacement": "(+)近战武器造成更高伤害。\n(+)击杀大多数栖居体时，获得临时 $1% 移动增益。\n(+)每击杀一名栖居体，额外获得 $2% 永久移动增益（可叠加）。\n[$$<color=red>当前: +$3% 击杀: $4]"
+  },
+  {
+    "pattern": "^\\(\\-\\)\\ Reduces\\ your\\ height\\ in\\ half\\.\\\n\\(\\-\\)\\ Reduces\\ your\\ jump\\ height\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\+\\)\\ Crouch\\ jumping\\ provides\\ a\\ jump\\ boost\\.$",
+    "replacement": "(-) 身高减半。\n(-) 跳跃高度降低 $1%\n(+) 蹲跳可获得跳跃加成。"
+  },
+  {
+    "pattern": "^<color=green>\\+([^\\r\\n]+?)%\\ Reach</color>\\\n<color=red>\\-([^\\r\\n]+?)%\\ Jump\\ Height$",
+    "replacement": "<color=green>+$1% 触及距离</color>\n<color=red>-$2% 跳跃高度"
+  },
+  {
+    "pattern": "^<color=green>\\+([^\\r\\n]+?)%\\ Maximum\\ Stamina</color>\\\n<color=green>\\+([^\\r\\n]+?)%\\ Stamina\\ Regeneration</color>\\\n<color=red>Lasts\\ for\\ 10\\ Minutes$",
+    "replacement": "<color=green>+$1% 最大体力</color>\n<color=green>+$2% 体力恢复</color>\n<color=red>持续 10 分钟"
+  },
+  {
+    "pattern": "^<color=green>\\+([^\\r\\n]+?)%\\ Maximum\\ Stamina</color>\\\n<color=red>\\-([^\\r\\n]+?)%\\ Stamina\\ Regeneration$",
+    "replacement": "<color=green>+$1% 最大体力</color>\n<color=red>-$2% 体力恢复"
+  },
+  {
+    "pattern": "^<color=green>Gain\\ a\\ second\\ major\\ artifact\\ at\\ the\\ start\\ of\\ the\\ Nest\\.</color>\\\n<color=red>Reduces\\ roaches\\ earned\\ by\\ ([^\\r\\n]+?)%</color>$",
+    "replacement": "<color=green>进入巢穴时额外获得一件主要遗物。</color>\n<color=red>蟑螂获取量减少 $1%</color>"
+  },
+  {
+    "pattern": "^<color=green>Increases\\ your\\ number\\ of\\ midair\\ jumps\\ by\\ ([^\\r\\n]+?)\\.</color>\\\n<color=red>Midair\\ jumps\\ drain\\ stamina\\.</color>\\\n<color=red>Regular\\ jumps\\ drain\\ stamina\\ slightly</color>$",
+    "replacement": "<color=green>空中跳跃次数增加 $1 次。</color>\n<color=red>空中跳跃会消耗体力。</color>\n<color=red>常规跳跃会轻微消耗体力</color>"
+  },
+  {
+    "pattern": "^<color=grey><i>Shattered\\.\\ Contained\\ a\\ memory,\\ Now\\ awake\\.</i></color>\\\n\\(\\+\\)Improves\\ Walking/Running\\ speed\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\+\\)Improves\\ Climbing\\ speed\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\+\\)Improves\\ Jump\\ height\\ by\\ ([^\\r\\n]+?)%\\\n<color=grey>Cannot\\ be\\ used\\ to\\ save\\.</color>$",
+    "replacement": "<color=grey><i>已碎裂。曾封存着一段记忆，如今苏醒。</i></color>\n(+)步行/奔跑速度提高 $1%\n(+)攀爬速度提高 $2%\n(+)跳跃高度提高 $3%\n<color=grey>无法用于存档。</color>"
+  },
+  {
+    "pattern": "^For\\ your\\ <color=yellow>Left\\ Hand</color>\\\n\\(\\+\\)Increases\\ reach\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\+\\)Increases\\ climb\\ speed\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\+\\)Decreases\\ stamina\\ usage\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\-\\)You\\ can\\ only\\ hold\\ <color=red>Artifacts</color>\\ with\\ this\\ hand\\.\\\n\\\n\\\nWhen\\ held\\ in\\ your\\ <color=yellow>Left\\ Hand</color>\\\n\\(\\+\\)The\\ <color=\\#54FFBD>Scissors</color>\\ can\\ be\\ thrown\\ with\\ this\\ hand\\.\\\n\\(\\+\\)The\\ <color=\\#54FFBD>Scissors</color>\\ deal\\ more\\ damage\\.\\\n\\(\\+\\)The\\ <color=\\#54FFBD>Scissors</color>\\ must\\ be\\ fed\\.$",
+    "replacement": "作用于你的<color=yellow>左手</color>\n(+)触及距离增加 $1%\n(+)攀爬速度提高 $2%\n(+)体力消耗降低 $3%\n(-)该手只能握持<color=red>遗物</color>。\n\n\n当用<color=yellow>左手</color>握持时\n(+)可用该手投掷<color=#54FFBD>剪刀</color>。\n(+)<color=#54FFBD>剪刀</color>造成更高伤害。\n(+)<color=#54FFBD>剪刀</color>必须进食。"
+  },
+  {
+    "pattern": "^For\\ your\\ <color=yellow>Right\\ Hand</color>\\\n\\(\\+\\)Increases\\ reach\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\+\\)Increases\\ climb\\ speed\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\+\\)Decreases\\ stamina\\ usage\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\-\\)You\\ can\\ only\\ hold\\ <color=red>Artifacts</color>\\ with\\ this\\ hand\\.\\\n\\\n\\\nWhen\\ held\\ in\\ your\\ <color=yellow>Right\\ Hand</color>\\\n\\(\\+\\)The\\ <color=\\#54FFBD>Scissors</color>\\ can\\ be\\ thrown\\ with\\ this\\ hand\\.\\\n\\(\\+\\)The\\ <color=\\#54FFBD>Scissors</color>\\ deal\\ more\\ damage\\.\\\n\\(\\+\\)The\\ <color=\\#54FFBD>Scissors</color>\\ must\\ be\\ fed\\.$",
+    "replacement": "作用于你的<color=yellow>右手</color>\n(+)触及距离增加 $1%\n(+)攀爬速度提高 $2%\n(+)体力消耗降低 $3%\n(-)该手只能握持<color=red>遗物</color>。\n\n\n当用<color=yellow>右手</color>握持时\n(+)可用该手投掷<color=#54FFBD>剪刀</color>。\n(+)<color=#54FFBD>剪刀</color>造成更高伤害。\n(+)<color=#54FFBD>剪刀</color>必须进食。"
+  },
+  {
+    "pattern": "^Reality\\ is\\ too\\ much,\\ time\\ slips\\ like\\ water\\.\\\n<b><u>When\\ grounded\\ you\\ build\\ up</u></b>\\\n\\(\\+\\)Walking/Running\\ speed\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\+\\)Jump\\ by\\ ([^\\r\\n]+?)%\\\n<b><u>When\\ fully\\ charged</u></b>\\\n\\(\\+\\)Gain\\ a\\ midair\\ jump\\.$",
+    "replacement": "现实太过沉重，时间如水流逝。\n<b><u>着地时你会不断蓄积</u></b>\n(+)步行/奔跑速度提高 $1%\n(+)跳跃提高 $2%\n<b><u>完全充能时</u></b>\n(+)获得一次空中跳跃。"
+  },
+  {
+    "pattern": "^Something\\ is\\ under\\ your\\ skin\\.\\\n\\(\\+\\)Improves\\ Stamina\\ Regen\\ by\\ ([^\\r\\n]+?)%$",
+    "replacement": "你的皮下有什么东西在蠢动。\n(+)体力恢复提高 $1%"
+  },
+  {
+    "pattern": "^You\\ are\\ being\\ watched\\.\\\n\\(\\+\\)\\-([^\\r\\n]+?)%\\ to\\ incoming\\ damage\\.\\\n\\(\\+\\)You\\ are\\ being\\ protected\\.$",
+    "replacement": "你正被注视着。\n(+)所受伤害 -$1%。\n(+)你正受到保护。"
+  },
+  {
+    "pattern": "^You\\ are\\ no\\ longer\\ human\\.\\ You\\ no\\ longer\\ belong\\ to\\ yourself\\.\\\n\\(\\+\\)You\\ can\\ fly,\\ at\\ the\\ cost\\ of\\ stamina\\ and\\ health\\.\\\n\\(\\+\\)Improves\\ your\\ air\\ control\\ by\\ ([^\\r\\n]+?)%$",
+    "replacement": "你已不再是人。你不再属于自己。\n(+)你可以飞行，但会消耗体力与生命值。\n(+)空中操控能力提高 $1%"
+  },
+  {
+    "pattern": "^You\\ feel\\ immense\\ dread\\.\\\n\\(\\+\\)Improves\\ Walking/Running\\ speed\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\+\\)Improves\\ Climbing\\ speed\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\+\\)Improves\\ your\\ Jump\\ by\\ ([^\\r\\n]+?)%$",
+    "replacement": "你感到无比惊惧。\n(+)步行/奔跑速度提高 $1%\n(+)攀爬速度提高 $2%\n(+)跳跃高度提高 $3%"
+  },
+  {
+    "pattern": "^You've\\ given\\ up\\ so\\ much,\\ but\\ still\\ have\\ so\\ much\\ more\\ to\\ give\\.\\\n\\(\\+\\)Increases\\ reach\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\+\\)The\\ <color=\\#54FFBD>Scissors</color>\\ deal\\ more\\ damage\\.\\\n\\(\\+\\)The\\ <color=\\#54FFBD>Scissors</color>\\ can\\ knock\\ you\\ back\\ more\\.$",
+    "replacement": "你已舍弃了太多，却仍有更多可以献出。\n(+)触及距离增加 $1%\n(+)<color=#54FFBD>剪刀</color>造成更高伤害。\n(+)<color=#54FFBD>剪刀</color>对你产生的反冲击退更强。"
+  },
+  {
+    "pattern": "^When\\ you\\ would\\ ordinarily\\ run\\ out\\ of\\ stamina,\\ you\\ consume\\ a\\ food\\ item\\ in\\ your\\ inventory\\.\\\nImproves\\ maximum\\ stamina\\ by\\ ([^\\r\\n]+?)%$",
+    "replacement": "当你的体力即将耗尽时，会自动消耗背包中的一份食物。\n最大体力提升 $1%"
+  }
+]

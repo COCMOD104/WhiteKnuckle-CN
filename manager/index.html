@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>White Knuckle 汉化控制中心</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #fafafa;
+    --border: #e5e7eb;
+    --border-strong: #d1d5db;
+    --text: #111827;
+    --muted: #6b7280;
+    --accent: #111827;
+    --accent-hover: #374151;
+    --ok: #15803d;
+    --ok-bg: #f0fdf4;
+    --warn: #b45309;
+    --warn-bg: #fffbeb;
+    --err: #b91c1c;
+    --err-bg: #fef2f2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    padding: 32px 20px 64px;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+  h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+  .subtitle { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px 18px;
+  }
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+  .kv {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 13px;
+  }
+  .kv .k { color: var(--muted); }
+  .kv .v { font-weight: 500; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 2px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .badge.ok { color: var(--ok); background: var(--ok-bg); border-color: #bbf7d0; }
+  .badge.warn { color: var(--warn); background: var(--warn-bg); border-color: #fde68a; }
+  .badge.err { color: var(--err); background: var(--err-bg); border-color: #fecaca; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .path-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  input[type="text"] {
+    flex: 1;
+    height: 36px;
+    padding: 0 11px;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    outline: none;
+  }
+  input[type="text"]:focus { border-color: var(--accent); }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  button {
+    height: 36px;
+    padding: 0 16px;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 7px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  button:hover:not(:disabled) { background: var(--surface); border-color: #9ca3af; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.primary {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+  button.primary:hover:not(:disabled) { background: var(--accent-hover); }
+  button.danger { color: var(--err); border-color: #fca5a5; }
+  button.danger:hover:not(:disabled) { background: var(--err-bg); }
+  button.sm { height: 32px; padding: 0 12px; font-size: 12px; }
+  .alert {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 7px;
+    font-size: 13px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .alert.ok { background: var(--ok-bg); border-color: #bbf7d0; color: var(--ok); }
+  .alert.warn { background: var(--warn-bg); border-color: #fde68a; color: var(--warn); }
+  .alert.err { background: var(--err-bg); border-color: #fecaca; color: var(--err); }
+  .log-box {
+    margin-top: 14px;
+    padding: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-family: Consolas, "Cascadia Mono", monospace;
+    font-size: 12px;
+    color: #374151;
+    max-height: 170px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+  }
+  .changelog {
+    margin-top: 10px;
+    padding-left: 18px;
+    font-size: 12.5px;
+    color: #374151;
+  }
+  .changelog li { margin-bottom: 3px; }
+  details { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 14px; }
+  summary {
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    user-select: none;
+  }
+  summary:hover { color: var(--text); }
+  .dict-list { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .dict-item {
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 10px 12px;
+    background: var(--surface);
+    font-size: 12.5px;
+  }
+  .dict-key { color: var(--muted); font-family: Consolas, monospace; margin-bottom: 6px; word-break: break-all; }
+  .dict-edit { display: flex; gap: 8px; }
+  footer {
+    margin-top: 24px;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>White Knuckle 汉化控制中心</h1>
+      <div class="subtitle">BepInEx 5 无损汉化与联机管理工具（F10 切中英 / F9 热重载词库）</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="sm" onclick="refreshStatus()">刷新状态</button>
+      <button class="sm" onclick="shutdownServer()">关闭服务</button>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="card-title">
+      <span>当前环境状态</span>
+      <span id="runBadge" class="badge">检测中...</span>
+    </div>
+    <div class="grid">
+      <div class="kv"><span class="k">BepInEx 框架</span><span id="bepVal" class="v">-</span></div>
+      <div class="kv"><span class="k">汉化版本</span><span id="cnVal" class="v">-</span></div>
+      <div class="kv"><span class="k">联机 Mod</span><span id="mpVal" class="v">-</span></div>
+      <div class="kv"><span class="k">中文字体</span><span id="fontVal" class="v">-</span></div>
+    </div>
+    <div class="path-row">
+      <input type="text" id="gameDirInput" placeholder="White Knuckle 游戏根目录路径">
+      <button class="sm" onclick="saveGameDir()">保存路径</button>
+    </div>
+    <div id="conflictAlert" class="alert warn" style="display:none;"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-title">
+      <span>一键更新与管理</span>
+      <span id="remoteTag" class="badge">检查更新源...</span>
+    </div>
+    <div class="btn-row">
+      <button class="primary" id="btnCheck" onclick="checkUpdate()">检查更新</button>
+      <button class="primary" id="btnUpdate" onclick="updateCN(true)">一键安装 / 更新汉化</button>
+      <button id="btnMP" onclick="installMP()">安装 / 同步联机 Mod</button>
+      <button id="btnClean" onclick="cleanConflicts()">清理冲突文件</button>
+    </div>
+    <div class="btn-row" style="margin-top:10px;">
+      <button class="sm" onclick="updateCN(false)">仅用本地内置包离线安装</button>
+      <button class="sm danger" onclick="uninstall(false)">仅卸载汉化</button>
+      <button class="sm danger" onclick="uninstall(true)">彻底还原纯净原版</button>
+    </div>
+
+    <div id="updateInfo" class="alert" style="display:none;"></div>
+    <ul id="changelogList" class="changelog" style="display:none;"></ul>
+    <div id="logBox" class="log-box">就绪。点上方按钮即可自动完成检测与更新。</div>
+
+    <details>
+      <summary>高级设置：配置 GitHub 在线更新仓库地址</summary>
+      <div class="path-row">
+        <input type="text" id="repoInput" placeholder="例如：username/WhiteKnuckle-CN">
+        <button class="sm" onclick="saveRepo()">保存仓库</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-top:6px;">
+        配置完成后，点击「检查更新」与「一键安装 / 更新汉化」将自动走 GitHub 直连 + 国内镜像回退拉取最新词库并校验 SHA-256。
+      </div>
+    </details>
+
+    <details>
+      <summary>快捷词库校对（搜词修改，回游戏按 F9 即时生效）</summary>
+      <div class="path-row">
+        <input type="text" id="dictQuery" placeholder="输入英文原文或中文译文关键词（如 Pipe Organ）" onkeydown="if(event.key==='Enter')searchDict()">
+        <button class="sm" onclick="searchDict()">搜索词条</button>
+      </div>
+      <div id="dictResults" class="dict-list"></div>
+    </details>
+  </section>
+
+  <footer>
+    <span>本地离线服务仅监听 127.0.0.1，不修改游戏原始资产</span>
+    <span id="bundledVer">内置版本：-</span>
+  </footer>
+</div>
+
+<script>
+const logLines = [];
+function addLog(msg) {
+  const t = new Date().toTimeString().slice(0, 8);
+  logLines.push(`[${t}] ${msg}`);
+  const box = document.getElementById('logBox');
+  box.textContent = logLines.join('\n');
+  box.scrollTop = box.scrollHeight;
+}
+
+function setBusy(b) {
+  document.querySelectorAll('button').forEach(btn => { btn.disabled = b; });
+}
+
+async function api(url, method = 'GET', body = null) {
+  const opt = { method, headers: {} };
+  if (body !== null) {
+    opt.headers['Content-Type'] = 'application/json';
+    opt.body = JSON.stringify(body);
+  }
+  const r = await fetch(url, opt);
+  return await r.json();
+}
+
+async function refreshStatus() {
+  try {
+    const s = await api('/api/status');
+    document.getElementById('gameDirInput').value = s.gameDir || '';
+    document.getElementById('repoInput').value = s.remoteRepo || '';
+    document.getElementById('bepVal').textContent = s.bepInstalled ? '已安装 (BepInEx 5)' : '未安装';
+    document.getElementById('cnVal').textContent = s.cnInstalled ? ('v' + s.cnVersion.replace(/^v/, '')) : '未安装';
+    document.getElementById('mpVal').textContent = s.mpInstalled ? ('Simple Multi Player ' + s.mpVersion) : '未安装';
+    document.getElementById('fontVal').textContent = s.fontMode || '-';
+    document.getElementById('bundledVer').textContent = '内置版本：v' + (s.bundledVersion || '-');
+
+    const runBadge = document.getElementById('runBadge');
+    if (!s.gameFound) {
+      runBadge.className = 'badge err';
+      runBadge.innerHTML = '<span class="dot"></span>未找到游戏目录';
+    } else if (s.gameRunning) {
+      runBadge.className = 'badge warn';
+      runBadge.innerHTML = '<span class="dot"></span>游戏运行中（更新前请先退出）';
+    } else {
+      runBadge.className = 'badge ok';
+      runBadge.innerHTML = '<span class="dot"></span>游戏未运行，可安全更新';
+    }
+
+    const rtag = document.getElementById('remoteTag');
+    if (s.remoteConfigured) {
+      rtag.className = 'badge ok';
+      rtag.innerHTML = '<span class="dot"></span>在线源：' + s.remoteRepo;
+    } else {
+      rtag.className = 'badge';
+      rtag.innerHTML = '<span class="dot"></span>当前为本地离线模式';
+    }
+
+    const calert = document.getElementById('conflictAlert');
+    if (s.conflicts && s.conflicts.length > 0) {
+      calert.style.display = 'block';
+      calert.textContent = '检测到冲突文件（可能导致闪退或重复翻译）：' + s.conflicts.join('、') + '。建议先点「清理冲突文件」。';
+    } else {
+      calert.style.display = 'none';
+    }
+  } catch (e) {
+    addLog('读取状态失败：' + e.message);
+  }
+}
+
+async function checkUpdate() {
+  setBusy(true);
+  addLog('正在检查最新版本...');
+  try {
+    const r = await api('/api/check-update');
+    const info = document.getElementById('updateInfo');
+    const cl = document.getElementById('changelogList');
+    info.style.display = 'block';
+    info.className = 'alert ' + (r.ok ? (r.hasUpdate ? 'warn' : 'ok') : 'err');
+    info.textContent = r.message + (r.mirrorUrl ? '（线路已连通）' : '');
+    if (r.changelog && r.changelog.length > 0) {
+      cl.style.display = 'block';
+      cl.innerHTML = r.changelog.map(x => '<li>' + escapeHtml(x) + '</li>').join('');
+    } else {
+      cl.style.display = 'none';
+    }
+    addLog(r.message);
+  } catch (e) {
+    addLog('检查更新出错：' + e.message);
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function updateCN(preferRemote) {
+  setBusy(true);
+  addLog(preferRemote ? '开始拉取并安装最新汉化...' : '开始使用本地内置包安装汉化...');
+  try {
+    const r = await api('/api/update-cn', 'POST', { preferRemote });
+    if (r.logs) r.logs.forEach(addLog);
+    addLog((r.ok ? '[成功] ' : '[提示] ') + r.message);
+    await refreshStatus();
+  } catch (e) {
+    addLog('更新失败：' + e.message);
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function installMP() {
+  setBusy(true);
+  addLog('正在从 Thunderstore 下载并安装 Simple Multi Player 联机 Mod...');
+  try {
+    const r = await api('/api/install-mp', 'POST', {});
+    if (r.logs) r.logs.forEach(addLog);
+    addLog((r.ok ? '[成功] ' : '[提示] ') + r.message);
+    await refreshStatus();
+  } catch (e) {
+    addLog('安装联机 Mod 失败：' + e.message);
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function cleanConflicts() {
+  setBusy(true);
+  addLog('正在扫描并清理冲突文件...');
+  try {
+    const r = await api('/api/clean-conflicts', 'POST', {});
+    addLog(r.message);
+    await refreshStatus();
+  } catch (e) {
+    addLog('清理失败：' + e.message);
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function uninstall(removeAll) {
+  const msg = removeAll
+    ? '确定要彻底删除 BepInEx、汉化与联机 Mod，还原纯净原版游戏吗？'
+    : '确定仅卸载中文汉化插件吗？（联机 Mod 会保留）';
+  if (!confirm(msg)) return;
+  setBusy(true);
+  try {
+    const r = await api(removeAll ? '/api/uninstall-all' : '/api/uninstall-cn', 'POST', {});
+    addLog(r.message);
+    await refreshStatus();
+  } catch (e) {
+    addLog('卸载失败：' + e.message);
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function saveGameDir() {
+  const v = document.getElementById('gameDirInput').value.trim();
+  const r = await api('/api/set-game-dir', 'POST', { gameDir: v });
+  addLog(r.message);
+  await refreshStatus();
+}
+
+async function saveRepo() {
+  const v = document.getElementById('repoInput').value.trim();
+  const r = await api('/api/set-repo', 'POST', { repo: v });
+  addLog(r.message);
+  await refreshStatus();
+}
+
+async function searchDict() {
+  const q = document.getElementById('dictQuery').value.trim();
+  if (!q) return;
+  const r = await api('/api/search-dict?q=' + encodeURIComponent(q));
+  const box = document.getElementById('dictResults');
+  if (!r.ok || !r.items || r.items.length === 0) {
+    box.innerHTML = '<div style="font-size:12px;color:var(--muted);">未搜到匹配词条。</div>';
+    return;
+  }
+  box.innerHTML = '';
+  r.items.forEach((it, idx) => {
+    const div = document.createElement('div');
+    div.className = 'dict-item';
+    div.innerHTML = `<div class="dict-key"></div><div class="dict-edit"><input type="text" id="de_${idx}"><button class="sm">保存</button></div>`;
+    div.querySelector('.dict-key').textContent = it.key;
+    const inp = div.querySelector('input');
+    inp.value = it.value;
+    div.querySelector('button').onclick = async () => {
+      const res = await api('/api/edit-dict', 'POST', { key: it.key, value: inp.value });
+      addLog(res.message);
+    };
+    box.appendChild(div);
+  });
+}
+
+async function shutdownServer() {
+  try { await api('/api/shutdown', 'POST', {}); } catch {}
+  addLog('本地控制中心服务已关闭，可直接关闭此网页标签。');
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+refreshStatus();
+</script>
+</body>
+</html>
