@@ -1,17 +1,17 @@
 {
-  "version": "1.0.19",
+  "version": "1.0.20",
   "gameVersion": "0.70k",
   "updatedAt": "2026-12-15",
   "changelog": [
-    "修复所有解锁与进度弹窗（如 NEW RESEARCH FOUND 等）上半行大字标题因与中文描述拼接而被跳过未汉化的问题",
-    "补齐进度弹窗正则（Progress: -> 进度:），并同步 Restock Blink Eyes / Flares 为“瞬目之眼 / 信号弹”"
+    "修复开背包悬停查看饰品/束缚/特质/伤势时，顶部标题行（如 Trinket / Chalk）因与中文效果拼接而未汉化的问题",
+    "在蟑螂商人搞笑特质台词中加入《红温关节》小彩蛋"
   ],
   "files": [
     {
       "name": "WhiteKnuckleCN.dll",
       "path": "payload/WhiteKnuckleCN/WhiteKnuckleCN.dll",
-      "size": 31744,
-      "sha256": "15C523A6902C99EC171BBC9E4D9E296FAD3E9E86A4EA86490858DF1C559C3DB5"
+      "size": 32256,
+      "sha256": "275EB41D107F8F97394BEAA277351A10DB52F9E8751455B06BDDD30C1F8F95B2"
     },
     {
       "name": "zh_ui.json",
@@ -23,7 +23,7 @@
       "name": "zh_loc.json",
       "path": "payload/WhiteKnuckleCN/zh_loc.json",
       "size": 114110,
-      "sha256": "38B9B795EBCA5141772DAE1DCDD027688E7883A06CF05998AD57BA7EA30D626B"
+      "sha256": "DEFB33EBACD9149E878E71BE7AF5CF5FB314AC947757662F6DFEB725ADC5CD05"
     },
     {
       "name": "zh_lore.json",
@@ -39,6 +39,14 @@
     }
   ],
   "history": [
+    {
+      "version": "1.0.20",
+      "date": "2026-12-15",
+      "notes": [
+        "修复开背包悬停查看饰品/束缚/特质/伤势时，顶部标题行（如 Trinket / Chalk）因与中文效果拼接而未汉化的问题",
+        "在蟑螂商人搞笑特质台词中加入《红温关节》小彩蛋"
+      ]
+    },
     {
       "version": "1.0.19",
       "date": "2026-12-15",

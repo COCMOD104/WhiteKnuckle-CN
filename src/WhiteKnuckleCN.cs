@@ -20,7 +20,7 @@ using Febucci.UI.Core;
 
 namespace WhiteKnuckleCN
 {
-    [BepInPlugin("com.kiminei.whiteknuckle.cn", "White Knuckle Simplified Chinese", "1.0.19")]
+    [BepInPlugin("com.kiminei.whiteknuckle.cn", "White Knuckle Simplified Chinese", "1.0.20")]
     public class Plugin : BaseUnityPlugin
     {
         public static Plugin Instance;
@@ -98,7 +98,7 @@ namespace WhiteKnuckleCN
 
             SceneManager.sceneLoaded += OnSceneLoaded;
 
-            Log.LogInfo("WhiteKnuckleCN v1.0.19 (Popups + QuietOS + Trinkets + Unified CJK) loaded! Exact=" + ExactMap.Count +
+            Log.LogInfo("WhiteKnuckleCN v1.0.20 (Perk.GetTitle + Popups + QuietOS + Trinkets) loaded! Exact=" + ExactMap.Count +
                         ", LocGroups=" + LocGroupMap.Count +
                         ", LoreDocs=" + LoreDocMap.Count +
                         ", Regex=" + RegexRules.Count +
@@ -143,6 +143,7 @@ namespace WhiteKnuckleCN
             TryPatchPrefix(harmony, typeof(UI_ProgressionPopup), "UpdateInformation", new[] { typeof(Sprite), typeof(string), typeof(string) }, typeof(Patches), "Prefix_ProgressionPopup_UpdateInfo");
             TryPatchPostfix(harmony, typeof(Trinket), "GetDescription", Type.EmptyTypes, typeof(Patches), "Postfix_Trinket_GetDescription");
             TryPatchPostfix(harmony, typeof(Trinket), "GetLockedDescription", Type.EmptyTypes, typeof(Patches), "Postfix_Trinket_GetDescription");
+            TryPatchPostfix(harmony, typeof(Perk), "GetTitle", new[] { typeof(bool) }, typeof(Patches), "Postfix_Perk_GetTitle");
             // Ensure Play button translation happens AFTER multiplayer mod checks Play.text == "Play"
             TryPatchPostfixLowPriority(harmony, typeof(UI_GamemodeScreen), "Initialize", new[] { typeof(M_Gamemode) }, typeof(Patches), "Postfix_GamemodeScreen_Init");
         }
@@ -1220,6 +1221,23 @@ namespace WhiteKnuckleCN
                 if (!TranslationEnabled) return;
                 if (!string.IsNullOrEmpty(__1)) __1 = TranslateText(__1, false);
                 if (!string.IsNullOrEmpty(__2)) __2 = TranslateText(__2, false);
+            }
+
+            public static void Postfix_Perk_GetTitle(Perk __instance, ref string __result)
+            {
+                if (!TranslationEnabled || string.IsNullOrEmpty(__result)) return;
+                string s = __result;
+                s = s.Replace("<color=#FF8AFF>Trinket\n", "<color=#FF8AFF>饰品\n");
+                s = s.Replace("<color=#808080>Binding\n", "<color=#808080>束缚\n");
+                if (__instance != null && !string.IsNullOrEmpty(__instance.title))
+                {
+                    string cn = TranslateText(__instance.title, false);
+                    if (!string.IsNullOrEmpty(cn) && cn != __instance.title)
+                    {
+                        s = s.Replace(__instance.title, cn);
+                    }
+                }
+                __result = s;
             }
 
             public static void Postfix_Trinket_GetDescription(Trinket __instance, ref string __result)
