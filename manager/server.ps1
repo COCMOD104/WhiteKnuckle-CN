@@ -84,7 +84,8 @@ function Fetch-RemoteBytes($relPath) {
     $wc = New-Object System.Net.WebClient
     $wc.Headers.Add("User-Agent", "WhiteKnuckleCN-Manager/1.0")
     foreach ($tpl in $cfg.mirrors) {
-        $url = $tpl.Replace("{repo}", $cfg.repo).Replace("{branch}", $cfg.branch).Replace("{path}", $relPath)
+        $ts = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+        $url = $tpl.Replace("{repo}", $cfg.repo).Replace("{branch}", $cfg.branch).Replace("{path}", $relPath) + "?t=$ts"
         try {
             $req = [System.Net.HttpWebRequest]::Create($url)
             $req.UserAgent = "WhiteKnuckleCN-Manager/1.0"
