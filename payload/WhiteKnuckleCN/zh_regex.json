@@ -746,5 +746,57 @@
   {
     "pattern": "^When\\ you\\ would\\ ordinarily\\ run\\ out\\ of\\ stamina,\\ you\\ consume\\ a\\ food\\ item\\ in\\ your\\ inventory\\.\\\nImproves\\ maximum\\ stamina\\ by\\ ([^\\r\\n]+?)%$",
     "replacement": "当你的体力即将耗尽时，会自动消耗背包中的一份食物。\n最大体力提升 $1%"
+  },
+  {
+    "pattern": "^Crimes Committed:\\s*(.+)$",
+    "replacement": "犯罪次数: $1"
+  },
+  {
+    "pattern": "^Explosives Detonated:\\s*(.+)$",
+    "replacement": "引爆次数: $1"
+  },
+  {
+    "pattern": "^Injectors Used:\\s*(.+)$",
+    "replacement": "注射器使用次数: $1"
+  },
+  {
+    "pattern": "^Pills Taken:\\s*(.+)$",
+    "replacement": "服药次数: $1"
+  },
+  {
+    "pattern": "^Eyes Squished:\\s*(.+)$",
+    "replacement": "捏碎眼球数: $1"
+  },
+  {
+    "pattern": "^Flares Shot:\\s*(.+)$",
+    "replacement": "发射信号弹数: $1"
+  },
+  {
+    "pattern": "^Roaches Stored:\\s*(.+)$",
+    "replacement": "已存蟑螂: $1"
+  },
+  {
+    "pattern": "^Ascent:\\s*(.+?)\\s*Meters?$",
+    "replacement": "攀升高度: $1 米"
+  },
+  {
+    "pattern": "^Ascent Rate:\\s*(.+?)\\s*m/s$",
+    "replacement": "攀升速率: $1 米/秒"
+  },
+  {
+    "pattern": "^Rate of Ascent:\\s*(.+?)\\s*m/s$",
+    "replacement": "攀升速率: $1 米/秒"
+  },
+  {
+    "pattern": "^Average Rate of Ascent:\\s*(.+?)\\s*m/s$",
+    "replacement": "平均攀升速率: $1 米/秒"
+  },
+  {
+    "pattern": "^Fastest Rate of Ascent:\\s*(.+?)\\s*m/s$",
+    "replacement": "最快攀升速率: $1 米/秒"
+  },
+  {
+    "pattern": "^Height At Death:\\s*(.+?)\\s*Meters?$",
+    "replacement": "阵亡时高度: $1 米"
   }
 ]
