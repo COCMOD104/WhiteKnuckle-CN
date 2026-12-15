@@ -1,9 +1,9 @@
 {
-  "version": "1.0.16",
+  "version": "1.0.17",
   "gameVersion": "0.70k",
   "updatedAt": "2026-12-15",
   "changelog": [
-    "将间章副标题 Disposal 从“废弃物处理”润色为更具地名感的“废料处理区”"
+    "将设置项“启用隐藏式字幕（Enable Closed Captions）”改为更直观的“启用音效字幕”"
   ],
   "files": [
     {
@@ -15,8 +15,8 @@
     {
       "name": "zh_ui.json",
       "path": "payload/WhiteKnuckleCN/zh_ui.json",
-      "size": 392743,
-      "sha256": "1F79B7D12DBCFACCD753899916B3750FA0249B9A533452BAE950A557DDEF823D"
+      "size": 392740,
+      "sha256": "3231D5D1A29A550193E5ACE452A3C3EE6D59F7E9FB53CB411B1B7F9A07D802E5"
     },
     {
       "name": "zh_loc.json",
@@ -38,6 +38,13 @@
     }
   ],
   "history": [
+    {
+      "version": "1.0.17",
+      "date": "2026-12-15",
+      "notes": [
+        "将设置项“启用隐藏式字幕（Enable Closed Captions）”改为更直观的“启用音效字幕”"
+      ]
+    },
     {
       "version": "1.0.16",
       "date": "2026-12-15",
