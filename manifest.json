@@ -1,10 +1,9 @@
 {
-  "version": "1.0.20",
+  "version": "1.0.21",
   "gameVersion": "0.70k",
   "updatedAt": "2026-12-15",
   "changelog": [
-    "修复开背包悬停查看饰品/束缚/特质/伤势时，顶部标题行（如 Trinket / Chalk）因与中文效果拼接而未汉化的问题",
-    "在蟑螂商人搞笑特质台词中加入《红温关节》小彩蛋"
+    "补全全部 57 条 SessionEvent 恐怖低语/事件弹字（如 PLEASE TURN AROUND -> 请转过身来、Rho 发光大字）及 UT_ScrawlEffect 屏幕提示（检查点已保存、发现隐藏秘密、钥匙上锁、助推课程技巧与隐藏彩蛋等）"
   ],
   "files": [
     {
@@ -16,8 +15,8 @@
     {
       "name": "zh_ui.json",
       "path": "payload/WhiteKnuckleCN/zh_ui.json",
-      "size": 405397,
-      "sha256": "EDCF7D5E309528706E40C7BDCED12905A15C2947AEB2F9E22515190D70BCAE4B"
+      "size": 411687,
+      "sha256": "1C11DDC0020F7C5923675C6F930C7C65020C51D7D375535E55F9BC1A8DF74472"
     },
     {
       "name": "zh_loc.json",
@@ -39,6 +38,13 @@
     }
   ],
   "history": [
+    {
+      "version": "1.0.21",
+      "date": "2026-12-15",
+      "notes": [
+        "补全全部 57 条 SessionEvent 恐怖低语/事件弹字（如 PLEASE TURN AROUND -> 请转过身来、Rho 发光大字）及 UT_ScrawlEffect 屏幕提示（检查点已保存、发现隐藏秘密、钥匙上锁、助推课程技巧与隐藏彩蛋等）"
+      ]
+    },
     {
       "version": "1.0.20",
       "date": "2026-12-15",
