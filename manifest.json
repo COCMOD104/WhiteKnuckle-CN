@@ -18,26 +18,26 @@
     {
       "name": "zh_ui.json",
       "path": "payload/WhiteKnuckleCN/zh_ui.json",
-      "size": 394551,
-      "sha256": "8A11989088879D8C65F367299E73DB563F7E7729E781F2B9A96EACF9B1584A51"
+      "size": 391702,
+      "sha256": "399A5731A48D0D424A100D7C183C7264CC9FD629C0D8EBEF45893CB0874CB3BB"
     },
     {
       "name": "zh_loc.json",
       "path": "payload/WhiteKnuckleCN/zh_loc.json",
-      "size": 114887,
-      "sha256": "0D1AF2FC55C54936E5B0DBAB7EF5E4A7E39399B461AFB62FF9D5D0CC4199F2E1"
+      "size": 113975,
+      "sha256": "9B3B712D1B85C1644452DA58682189C34AAF8C8DDD39ECB1BF2A4B5F53DE0A92"
     },
     {
       "name": "zh_lore.json",
       "path": "payload/WhiteKnuckleCN/zh_lore.json",
-      "size": 75216,
-      "sha256": "CE3F1438B234B75685CCC1C7E8E8CD31568323AD7DE2F2CDF4AE3F17A4B67F21"
+      "size": 75159,
+      "sha256": "61D82B4B6E40752127EB027A3926C7F8C07D8770BCC5F0C080DD07618C575370"
     },
     {
       "name": "zh_regex.json",
       "path": "payload/WhiteKnuckleCN/zh_regex.json",
-      "size": 30892,
-      "sha256": "65342D629298D835E9E42A40F6074D3EA022AB5A490DDF718E5500761A111A00"
+      "size": 30143,
+      "sha256": "9A7269658CA9C4DA58483CEEAE481ECD9A9D5DE95C5B7A55FFF3F8394A0274D8"
     }
   ]
 }
