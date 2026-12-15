@@ -1,17 +1,17 @@
 {
-  "version": "1.0.11",
+  "version": "1.0.12",
   "gameVersion": "0.70k",
   "updatedAt": "2026-12-15",
   "changelog": [
-    "修复饰品与束缚选择界面中 Trinket / Binding 英文标题、未解锁提示与解锁条件未完全汉化的问题",
-    "同步补全动态正则与成就列表中的“圣物”“瞬目之眼”“信号弹”“安全帽”“原住民”“收纳袋”等术语统一"
+    "修复间章 QuietOS 电脑桌面图标（特质与升级、生物备份、设施升级、程序、数据恢复、未命名磁盘）因使用 InputField 被跳过未汉化及英文截断问题",
+    "补齐旧版 UnityEngine.UI.Text 的 OnEnable 汉化钩子（修复终端顶部 Exit 等静态按钮未汉化）"
   ],
   "files": [
     {
       "name": "WhiteKnuckleCN.dll",
       "path": "payload/WhiteKnuckleCN/WhiteKnuckleCN.dll",
-      "size": 30208,
-      "sha256": "82311F6B74C67C0A4D23D9AA87A3C3B14027D1F07E27E1808D9FB563216D36A4"
+      "size": 31232,
+      "sha256": "F339D319D0B83FA7F47DF160D1653B7F5811EF7F1BE8A8741AC443B9ADEAE3D0"
     },
     {
       "name": "zh_ui.json",
@@ -39,6 +39,14 @@
     }
   ],
   "history": [
+    {
+      "version": "1.0.12",
+      "date": "2026-12-15",
+      "notes": [
+        "修复间章 QuietOS 电脑桌面图标（特质与升级、生物备份、设施升级、程序、数据恢复、未命名磁盘）因使用 InputField 被跳过未汉化及英文截断问题",
+        "补齐旧版 UnityEngine.UI.Text 的 OnEnable 汉化钩子（修复终端顶部 Exit 等静态按钮未汉化）"
+      ]
+    },
     {
       "version": "1.0.11",
       "date": "2026-12-15",

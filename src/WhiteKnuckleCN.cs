@@ -20,7 +20,7 @@ using Febucci.UI.Core;
 
 namespace WhiteKnuckleCN
 {
-    [BepInPlugin("com.kiminei.whiteknuckle.cn", "White Knuckle Simplified Chinese", "1.0.11")]
+    [BepInPlugin("com.kiminei.whiteknuckle.cn", "White Knuckle Simplified Chinese", "1.0.12")]
     public class Plugin : BaseUnityPlugin
     {
         public static Plugin Instance;
@@ -98,7 +98,7 @@ namespace WhiteKnuckleCN
 
             SceneManager.sceneLoaded += OnSceneLoaded;
 
-            Log.LogInfo("WhiteKnuckleCN v1.0.11 (Unified CJK Fallback & Full Trinket/Binding CN) loaded! Exact=" + ExactMap.Count +
+            Log.LogInfo("WhiteKnuckleCN v1.0.12 (QuietOS Icons + Trinkets + Unified CJK) loaded! Exact=" + ExactMap.Count +
                         ", LocGroups=" + LocGroupMap.Count +
                         ", LoreDocs=" + LoreDocMap.Count +
                         ", Regex=" + RegexRules.Count +
@@ -128,6 +128,8 @@ namespace WhiteKnuckleCN
             TryPatchPrefix(harmony, typeof(TypewriterCore), "ShowText", new[] { typeof(string) }, typeof(Patches), "Prefix_TAnim_SetText");
 
             TryPatchPrefix(harmony, typeof(Text), "set_text", new[] { typeof(string) }, typeof(Patches), "Prefix_LegacyText_SetText");
+            TryPatchPostfix(harmony, typeof(Text), "OnEnable", Type.EmptyTypes, typeof(Patches), "Postfix_LegacyText_OnEnable");
+            TryPatchPostfix(harmony, typeof(OS_File), "Initialize", new[] { typeof(OS_Filesystem.FileInfo), typeof(OS_Folder), typeof(OS_Manager) }, typeof(Patches), "Postfix_OS_File_Initialize");
             TryPatchPostfix(harmony, typeof(TextAsset), "get_text", Type.EmptyTypes, typeof(Patches), "Postfix_TextAsset_GetText");
 
             TryPatchPostfix(harmony, typeof(CL_LocalizationManager), "LoadLocalization", new[] { typeof(string), typeof(bool) }, typeof(Patches), "Postfix_LoadLocalization");
@@ -1105,6 +1107,51 @@ namespace WhiteKnuckleCN
                     }
                     __0 = tr;
                 }
+            }
+
+            public static void Postfix_LegacyText_OnEnable(Text __instance)
+            {
+                if (!TranslationEnabled || __instance == null) return;
+                if (ShouldSkipLegacyText(__instance)) return;
+                string cur = __instance.text;
+                if (string.IsNullOrEmpty(cur) || ContainsCjk(cur)) return;
+                string tr = TranslateText(cur, true);
+                if (tr != cur)
+                {
+                    int id = __instance.GetInstanceID();
+                    if (!OrigTextByInstance.ContainsKey(id)) OrigTextByInstance[id] = cur;
+                    if (CjkLegacyFont != null) __instance.font = CjkLegacyFont;
+                    _inTranslate = true;
+                    try { __instance.text = tr; } finally { _inTranslate = false; }
+                }
+            }
+
+            public static void Postfix_OS_File_Initialize(OS_File __instance)
+            {
+                if (!TranslationEnabled || __instance == null || __instance.nameText == null) return;
+                try
+                {
+                    string rawName = !string.IsNullOrEmpty(__instance.itemName) ? __instance.itemName : __instance.nameText.text;
+                    if (string.IsNullOrEmpty(rawName) || ContainsCjk(rawName)) return;
+                    string tr = TranslateText(rawName, false);
+                    if (tr != rawName)
+                    {
+                        if (__instance.nameText.textComponent != null)
+                        {
+                            if (CjkLegacyFont != null) __instance.nameText.textComponent.font = CjkLegacyFont;
+                            int id = __instance.nameText.textComponent.GetInstanceID();
+                            if (!OrigTextByInstance.ContainsKey(id)) OrigTextByInstance[id] = rawName;
+                        }
+                        _inTranslate = true;
+                        try
+                        {
+                            __instance.nameText.SetTextWithoutNotify(tr);
+                            __instance.ResetBackerWidth();
+                        }
+                        finally { _inTranslate = false; }
+                    }
+                }
+                catch { }
             }
 
             public static void Postfix_TextAsset_GetText(TextAsset __instance, ref string __result)
