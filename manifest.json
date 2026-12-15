@@ -1,9 +1,9 @@
 {
-  "version": "1.0.17",
+  "version": "1.0.18",
   "gameVersion": "0.70k",
   "updatedAt": "2026-12-15",
   "changelog": [
-    "将设置项“启用隐藏式字幕（Enable Closed Captions）”改为更直观的“启用音效字幕”"
+    "补全最后 7 张漏翻的圣物仓储档案纸条（宇航服手套、细剑、电视遥控器、传送器、时计、Rho 长矛、生锈大剪刀），全游戏纯文本纸条 0 漏网"
   ],
   "files": [
     {
@@ -15,8 +15,8 @@
     {
       "name": "zh_ui.json",
       "path": "payload/WhiteKnuckleCN/zh_ui.json",
-      "size": 392740,
-      "sha256": "3231D5D1A29A550193E5ACE452A3C3EE6D59F7E9FB53CB411B1B7F9A07D802E5"
+      "size": 405354,
+      "sha256": "18B4B96403C2992F5CB73B8C74AE1E2335929E63FF450068D16FA01E8FDD1784"
     },
     {
       "name": "zh_loc.json",
@@ -38,6 +38,13 @@
     }
   ],
   "history": [
+    {
+      "version": "1.0.18",
+      "date": "2026-12-15",
+      "notes": [
+        "补全最后 7 张漏翻的圣物仓储档案纸条（宇航服手套、细剑、电视遥控器、传送器、时计、Rho 长矛、生锈大剪刀），全游戏纯文本纸条 0 漏网"
+      ]
+    },
     {
       "version": "1.0.17",
       "date": "2026-12-15",
