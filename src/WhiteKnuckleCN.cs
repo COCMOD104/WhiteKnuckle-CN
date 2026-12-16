@@ -20,7 +20,7 @@ using Febucci.UI.Core;
 
 namespace WhiteKnuckleCN
 {
-    [BepInPlugin("com.kiminei.whiteknuckle.cn", "White Knuckle Simplified Chinese", "1.0.20")]
+    [BepInPlugin("com.kiminei.whiteknuckle.cn", "White Knuckle Simplified Chinese", "1.0.22")]
     public class Plugin : BaseUnityPlugin
     {
         public static Plugin Instance;
@@ -38,22 +38,25 @@ namespace WhiteKnuckleCN
         public static Dictionary<string, string> LoreDocMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         public static List<RegexRule> RegexRules = new List<RegexRule>();
 
-        // O(1) fast caches to guarantee zero per-frame regex/CPU overhead
+        // Bounded O(1) caches to reduce repeated dictionary/regex work
         private static readonly HashSet<string> MissCache = new HashSet<string>(StringComparer.Ordinal);
         private static readonly Dictionary<string, string> HitCache = new Dictionary<string, string>(StringComparer.Ordinal);
+        private static readonly TimeSpan RegexTimeout = TimeSpan.FromMilliseconds(150);
         private static readonly Regex FastSkipRe = new Regex(
             @"^[\d\.\,\:\;\-\+\/\%\s\(\)\[\]xX]+(?:hz|fps|ms|mb|gb|kb|db|px|m|cm|mm|km|s|m/s)?$",
-            RegexOptions.Compiled | RegexOptions.IgnoreCase
+            RegexOptions.Compiled | RegexOptions.IgnoreCase,
+            TimeSpan.FromMilliseconds(100)
         );
 
-        // Untranslated capture (flushed only on Quit or F9 - zero gameplay disk IO)
+        // Untranslated capture (flushed on Quit or F9)
         private static readonly HashSet<string> UntranslatedSeen = new HashSet<string>(StringComparer.Ordinal);
         private static readonly object UntranslatedLock = new object();
         private static bool untranslatedDirty = false;
         private static bool dumpUntranslated = true;
 
-        // Original English backup for runtime toggle (F10)
+        // Latest original English and last translated text per UI component for F10 toggle
         private static readonly Dictionary<int, string> OrigTextByInstance = new Dictionary<int, string>();
+        private static readonly Dictionary<int, string> LastTransByInstance = new Dictionary<int, string>();
         private static readonly HashSet<int> PatchedFontIds = new HashSet<int>();
         private static readonly HashSet<int> PatchedAssetIds = new HashSet<int>();
 
@@ -98,24 +101,22 @@ namespace WhiteKnuckleCN
 
             SceneManager.sceneLoaded += OnSceneLoaded;
 
-            Log.LogInfo("WhiteKnuckleCN v1.0.20 (Perk.GetTitle + Popups + QuietOS + Trinkets) loaded! Exact=" + ExactMap.Count +
+            Log.LogInfo("WhiteKnuckleCN v1.0.22 loaded. Exact=" + ExactMap.Count +
                         ", LocGroups=" + LocGroupMap.Count +
                         ", LoreDocs=" + LoreDocMap.Count +
                         ", Regex=" + RegexRules.Count +
                         ", FontOK=" + (CjkTmpFont != null));
         }
 
+        private int _patchRequested = 0;
+        private int _patchApplied = 0;
+        private readonly List<string> _patchMissing = new List<string>();
+
         private void ApplyHarmonyPatches(Harmony harmony)
         {
-            try
-            {
-                harmony.PatchAll(typeof(Patches));
-                Log.LogInfo("Core Harmony patches applied.");
-            }
-            catch (Exception ex)
-            {
-                Log.LogError("PatchAll failed: " + ex);
-            }
+            _patchRequested = 0;
+            _patchApplied = 0;
+            _patchMissing.Clear();
 
             TryPatchPrefix(harmony, typeof(TMP_Text), "set_text", new[] { typeof(string) }, typeof(Patches), "Prefix_TMP_SetText");
             TryPatchPrefix(harmony, typeof(TMP_Text), "SetText", new[] { typeof(string) }, typeof(Patches), "Prefix_TMP_SetText");
@@ -146,10 +147,14 @@ namespace WhiteKnuckleCN
             TryPatchPostfix(harmony, typeof(Perk), "GetTitle", new[] { typeof(bool) }, typeof(Patches), "Postfix_Perk_GetTitle");
             // Ensure Play button translation happens AFTER multiplayer mod checks Play.text == "Play"
             TryPatchPostfixLowPriority(harmony, typeof(UI_GamemodeScreen), "Initialize", new[] { typeof(M_Gamemode) }, typeof(Patches), "Postfix_GamemodeScreen_Init");
+
+            Log.LogInfo("Harmony patches: " + _patchApplied + "/" + _patchRequested + " applied" +
+                        (_patchMissing.Count > 0 ? (", missing: " + string.Join(", ", _patchMissing.ToArray())) : "."));
         }
 
         private void TryPatchPostfixLowPriority(Harmony h, Type targetType, string methodName, Type[] paramTypes, Type patchType, string patchMethod)
         {
+            _patchRequested++;
             try
             {
                 MethodInfo orig = AccessTools.Method(targetType, methodName, paramTypes);
@@ -159,16 +164,23 @@ namespace WhiteKnuckleCN
                     var hm = new HarmonyMethod(patch);
                     hm.priority = Priority.Last;
                     h.Patch(orig, postfix: hm);
+                    _patchApplied++;
+                }
+                else
+                {
+                    _patchMissing.Add(targetType.Name + "." + methodName);
                 }
             }
             catch (Exception ex)
             {
+                _patchMissing.Add(targetType.Name + "." + methodName);
                 Log.LogWarning("Skip low-prio postfix " + targetType.Name + "." + methodName + ": " + ex.Message);
             }
         }
 
         private void TryPatchPrefix(Harmony h, Type targetType, string methodName, Type[] paramTypes, Type patchType, string patchMethod)
         {
+            _patchRequested++;
             try
             {
                 MethodInfo orig = AccessTools.Method(targetType, methodName, paramTypes);
@@ -176,16 +188,23 @@ namespace WhiteKnuckleCN
                 if (orig != null && patch != null)
                 {
                     h.Patch(orig, prefix: new HarmonyMethod(patch));
+                    _patchApplied++;
+                }
+                else
+                {
+                    _patchMissing.Add(targetType.Name + "." + methodName);
                 }
             }
             catch (Exception ex)
             {
+                _patchMissing.Add(targetType.Name + "." + methodName);
                 Log.LogWarning("Skip prefix " + targetType.Name + "." + methodName + ": " + ex.Message);
             }
         }
 
         private void TryPatchPostfix(Harmony h, Type targetType, string methodName, Type[] paramTypes, Type patchType, string patchMethod)
         {
+            _patchRequested++;
             try
             {
                 MethodInfo orig = AccessTools.Method(targetType, methodName, paramTypes);
@@ -193,17 +212,27 @@ namespace WhiteKnuckleCN
                 if (orig != null && patch != null)
                 {
                     h.Patch(orig, postfix: new HarmonyMethod(patch));
+                    _patchApplied++;
+                }
+                else
+                {
+                    _patchMissing.Add(targetType.Name + "." + methodName);
                 }
             }
             catch (Exception ex)
             {
+                _patchMissing.Add(targetType.Name + "." + methodName);
                 Log.LogWarning("Skip postfix " + targetType.Name + "." + methodName + ": " + ex.Message);
             }
         }
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            // Only scan once per scene load — never poll during gameplay!
+            if (OrigTextByInstance.Count > 4096)
+            {
+                OrigTextByInstance.Clear();
+                LastTransByInstance.Clear();
+            }
             InjectFontsIntoAllLoadedTMPFonts();
             PatchLoadedScriptableAssets();
             PatchActiveSceneTexts();
@@ -323,10 +352,10 @@ namespace WhiteKnuckleCN
                     {
                         foreach (var r in list)
                         {
-                            if (string.IsNullOrEmpty(r.pattern) || r.replacement == null) continue;
+                            if (r == null || string.IsNullOrEmpty(r.pattern) || r.replacement == null) continue;
                             try
                             {
-                                r.compiled = new Regex(r.pattern, RegexOptions.Compiled | RegexOptions.Singleline | RegexOptions.IgnoreCase);
+                                r.compiled = new Regex(r.pattern, RegexOptions.Compiled | RegexOptions.IgnoreCase, RegexTimeout);
                                 RegexRules.Add(r);
                             }
                             catch (Exception rex) { Log.LogWarning("Bad regex '" + r.pattern + "': " + rex.Message); }
@@ -351,36 +380,29 @@ namespace WhiteKnuckleCN
                 @"C:\Windows\Fonts\simsun.ttc"
             };
 
-            string chosenPath = null;
             foreach (string c in candidates)
             {
-                if (!string.IsNullOrEmpty(c) && File.Exists(c))
-                {
-                    chosenPath = c;
-                    break;
-                }
-            }
-
-            if (chosenPath != null)
-            {
+                if (string.IsNullOrEmpty(c) || !File.Exists(c)) continue;
                 try
                 {
-                    CjkTmpFont = TMP_FontAsset.CreateFontAsset(
-                        chosenPath, 0, 42, 4,
+                    var fontAsset = TMP_FontAsset.CreateFontAsset(
+                        c, 0, 42, 4,
                         GlyphRenderMode.SDFAA, 1024, 1024
                     );
-                    if (CjkTmpFont != null)
+                    if (fontAsset != null)
                     {
-                        CjkTmpFont.isMultiAtlasTexturesEnabled = true;
-                        CjkTmpFont.name = "WhiteKnuckleCN_CJK_SDF";
-                        CjkTmpFont.hideFlags = HideFlags.HideAndDontSave;
-                        DontDestroyOnLoad(CjkTmpFont);
-                        Log.LogInfo("Created Unity 6 Dynamic CJK TMP_FontAsset from: " + chosenPath);
+                        fontAsset.isMultiAtlasTexturesEnabled = true;
+                        fontAsset.name = "WhiteKnuckleCN_CJK_SDF";
+                        fontAsset.hideFlags = HideFlags.HideAndDontSave;
+                        DontDestroyOnLoad(fontAsset);
+                        CjkTmpFont = fontAsset;
+                        Log.LogInfo("Created Dynamic CJK TMP_FontAsset from: " + c);
+                        break;
                     }
                 }
                 catch (Exception ex)
                 {
-                    Log.LogError("TMP_FontAsset.CreateFontAsset(path) failed: " + ex);
+                    Log.LogWarning("TMP_FontAsset.CreateFontAsset failed for '" + c + "', trying next fallback: " + ex.Message);
                 }
             }
 
@@ -633,6 +655,17 @@ namespace WhiteKnuckleCN
             }
         }
 
+        private static void RecordOriginalAndTranslated(int id, string orig, string translated)
+        {
+            if (OrigTextByInstance.Count >= 8192 && !OrigTextByInstance.ContainsKey(id))
+            {
+                OrigTextByInstance.Clear();
+                LastTransByInstance.Clear();
+            }
+            OrigTextByInstance[id] = orig;
+            LastTransByInstance[id] = translated;
+        }
+
         public static void PatchActiveSceneTexts()
         {
             if (!TranslationEnabled) return;
@@ -644,14 +677,14 @@ namespace WhiteKnuckleCN
                     foreach (var t in tmps)
                     {
                         if (t == null || !t.gameObject.scene.IsValid()) continue;
-                        if (ShouldSkipTextComponent(t)) continue;
                         string cur = t.text;
-                        if (string.IsNullOrEmpty(cur) || ContainsCjk(cur)) continue;
+                        if (string.IsNullOrEmpty(cur)) continue;
+                        if (ShouldSkipTextComponent(t, cur)) continue;
+                        if (ContainsCjk(cur) && !HasAsciiLetter(cur)) continue;
                         string tr = TranslateText(cur, true);
                         if (tr != cur)
                         {
-                            int id = t.GetInstanceID();
-                            if (!OrigTextByInstance.ContainsKey(id)) OrigTextByInstance[id] = cur;
+                            RecordOriginalAndTranslated(t.GetInstanceID(), cur, tr);
                             _inTranslate = true;
                             try { t.text = tr; } finally { _inTranslate = false; }
                         }
@@ -666,12 +699,12 @@ namespace WhiteKnuckleCN
                         if (t == null || !t.gameObject.scene.IsValid()) continue;
                         if (ShouldSkipLegacyText(t)) continue;
                         string cur = t.text;
-                        if (string.IsNullOrEmpty(cur) || ContainsCjk(cur)) continue;
+                        if (string.IsNullOrEmpty(cur)) continue;
+                        if (ContainsCjk(cur) && !HasAsciiLetter(cur)) continue;
                         string tr = TranslateText(cur, true);
                         if (tr != cur)
                         {
-                            int id = t.GetInstanceID();
-                            if (!OrigTextByInstance.ContainsKey(id)) OrigTextByInstance[id] = cur;
+                            RecordOriginalAndTranslated(t.GetInstanceID(), cur, tr);
                             if (CjkLegacyFont != null) t.font = CjkLegacyFont;
                             _inTranslate = true;
                             try { t.text = tr; } finally { _inTranslate = false; }
@@ -689,7 +722,8 @@ namespace WhiteKnuckleCN
                         for (int i = 0; i < dd.options.Count; i++)
                         {
                             var opt = dd.options[i];
-                            if (opt == null || string.IsNullOrEmpty(opt.text) || ContainsCjk(opt.text)) continue;
+                            if (opt == null || string.IsNullOrEmpty(opt.text)) continue;
+                            if (ContainsCjk(opt.text) && !HasAsciiLetter(opt.text)) continue;
                             string tr = TranslateText(opt.text, false);
                             if (tr != opt.text)
                             {
@@ -701,7 +735,10 @@ namespace WhiteKnuckleCN
                     }
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Log.LogWarning("PatchActiveSceneTexts warning: " + ex.Message);
+            }
         }
 
         private static void RefreshToggleState()
@@ -714,11 +751,14 @@ namespace WhiteKnuckleCN
                     foreach (var t in tmps)
                     {
                         if (t == null || !t.gameObject.scene.IsValid()) continue;
+                        string cur = t.text;
+                        if (ShouldSkipTextComponent(t, cur)) continue;
                         int id = t.GetInstanceID();
-                        string orig;
+                        string orig, lastTr;
                         if (!TranslationEnabled)
                         {
-                            if (OrigTextByInstance.TryGetValue(id, out orig))
+                            if (OrigTextByInstance.TryGetValue(id, out orig) &&
+                                (!LastTransByInstance.TryGetValue(id, out lastTr) || cur == lastTr))
                             {
                                 _inTranslate = true;
                                 try { t.text = orig; } finally { _inTranslate = false; }
@@ -726,11 +766,43 @@ namespace WhiteKnuckleCN
                         }
                         else
                         {
-                            string cur = t.text;
                             string tr = TranslateText(cur, false);
                             if (tr != cur)
                             {
-                                if (!OrigTextByInstance.ContainsKey(id)) OrigTextByInstance[id] = cur;
+                                RecordOriginalAndTranslated(id, cur, tr);
+                                _inTranslate = true;
+                                try { t.text = tr; } finally { _inTranslate = false; }
+                            }
+                        }
+                    }
+                }
+
+                var legs = Resources.FindObjectsOfTypeAll<Text>();
+                if (legs != null)
+                {
+                    foreach (var t in legs)
+                    {
+                        if (t == null || !t.gameObject.scene.IsValid()) continue;
+                        if (ShouldSkipLegacyText(t)) continue;
+                        string cur = t.text;
+                        int id = t.GetInstanceID();
+                        string orig, lastTr;
+                        if (!TranslationEnabled)
+                        {
+                            if (OrigTextByInstance.TryGetValue(id, out orig) &&
+                                (!LastTransByInstance.TryGetValue(id, out lastTr) || cur == lastTr))
+                            {
+                                _inTranslate = true;
+                                try { t.text = orig; } finally { _inTranslate = false; }
+                            }
+                        }
+                        else
+                        {
+                            string tr = TranslateText(cur, false);
+                            if (tr != cur)
+                            {
+                                RecordOriginalAndTranslated(id, cur, tr);
+                                if (CjkLegacyFont != null) t.font = CjkLegacyFont;
                                 _inTranslate = true;
                                 try { t.text = tr; } finally { _inTranslate = false; }
                             }
@@ -738,7 +810,43 @@ namespace WhiteKnuckleCN
                     }
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Log.LogWarning("RefreshToggleState warning: " + ex.Message);
+            }
+        }
+
+        private static bool TryApplyRegexRules(string core, out string replaced)
+        {
+            replaced = core;
+            if (core.Length > 2000) return false;
+            for (int i = 0; i < RegexRules.Count; i++)
+            {
+                var rule = RegexRules[i];
+                if (rule == null || rule.compiled == null) continue;
+                try
+                {
+                    var m = rule.compiled.Match(core);
+                    if (m.Success)
+                    {
+                        string r = m.Result(rule.replacement);
+                        // Rebuild full string if regex was unanchored, or use direct result if full match
+                        string candidate = (m.Index == 0 && m.Length == core.Length)
+                            ? r
+                            : core.Substring(0, m.Index) + r + core.Substring(m.Index + m.Length);
+                        if (candidate != core)
+                        {
+                            replaced = candidate;
+                            return true;
+                        }
+                    }
+                }
+                catch (RegexMatchTimeoutException)
+                {
+                    // Skip slow regex on unusual input
+                }
+            }
+            return false;
         }
 
         public static string TranslateText(string input, bool recordMissing)
@@ -746,14 +854,14 @@ namespace WhiteKnuckleCN
             if (!TranslationEnabled || _inTranslate || string.IsNullOrEmpty(input))
                 return input;
 
-            // Fast O(1) cache checks before any work
             string cached;
             if (HitCache.TryGetValue(input, out cached))
                 return cached;
             if (MissCache.Contains(input))
                 return input;
 
-            if (ContainsCjk(input))
+            bool hasCjk = ContainsCjk(input);
+            if (hasCjk && !HasAsciiLetter(input))
             {
                 CacheMiss(input);
                 return input;
@@ -773,6 +881,20 @@ namespace WhiteKnuckleCN
             string lead = start > 0 ? input.Substring(0, start) : "";
             string trail = end < input.Length - 1 ? input.Substring(end + 1) : "";
             string core = NormalizeNewlines(input.Substring(start, end - start + 1));
+
+            // If string already has CJK + ASCII (e.g. "Hired into 小明's game - 2/4"), only try dynamic regexes
+            if (hasCjk)
+            {
+                string regMixed;
+                if (TryApplyRegexRules(core, out regMixed))
+                {
+                    string full = lead + regMixed + trail;
+                    CacheHit(input, full);
+                    return full;
+                }
+                CacheMiss(input);
+                return input;
+            }
 
             if (!HasAsciiLetter(core) || FastSkipRe.IsMatch(core))
             {
@@ -810,20 +932,13 @@ namespace WhiteKnuckleCN
                 }
             }
 
-            // 4. Regex dynamic rules (only runs once per unique string thanks to HitCache/MissCache!)
-            for (int i = 0; i < RegexRules.Count; i++)
+            // 4. Regex dynamic rules
+            string regOut;
+            if (TryApplyRegexRules(core, out regOut))
             {
-                var rule = RegexRules[i];
-                if (rule.compiled != null && rule.compiled.IsMatch(core))
-                {
-                    string replaced = rule.compiled.Replace(core, rule.replacement);
-                    if (replaced != core)
-                    {
-                        string full = lead + replaced + trail;
-                        CacheHit(input, full);
-                        return full;
-                    }
-                }
+                string full = lead + regOut + trail;
+                CacheHit(input, full);
+                return full;
             }
 
             // 5. Line-by-line fallback for multi-line UI blocks
@@ -859,14 +974,16 @@ namespace WhiteKnuckleCN
 
         private static void CacheHit(string key, string val)
         {
-            if (HitCache.Count < 8192)
-                HitCache[key] = val;
+            if (HitCache.Count >= 8192)
+                HitCache.Clear();
+            HitCache[key] = val;
         }
 
         private static void CacheMiss(string key)
         {
-            if (MissCache.Count < 8192)
-                MissCache.Add(key);
+            if (MissCache.Count >= 8192)
+                MissCache.Clear();
+            MissCache.Add(key);
         }
 
         private static string TranslateSingleLineNoLog(string line)
@@ -878,6 +995,12 @@ namespace WhiteKnuckleCN
             string l = line.Substring(0, s);
             string r = line.Substring(e + 1);
             string c = line.Substring(s, e - s + 1);
+            if (ContainsCjk(c))
+            {
+                string mixedRep;
+                if (TryApplyRegexRules(c, out mixedRep)) return l + mixedRep + r;
+                return line;
+            }
             string res;
             if (ExactMap.TryGetValue(c, out res) || LowerMap.TryGetValue(c, out res))
                 return l + res + r;
@@ -890,15 +1013,9 @@ namespace WhiteKnuckleCN
                     return l + pt + res + st + r;
             }
 
-            for (int i = 0; i < RegexRules.Count; i++)
-            {
-                var rule = RegexRules[i];
-                if (rule.compiled != null && rule.compiled.IsMatch(c))
-                {
-                    string rep = rule.compiled.Replace(c, rule.replacement);
-                    if (rep != c) return l + rep + r;
-                }
-            }
+            string rep;
+            if (TryApplyRegexRules(c, out rep))
+                return l + rep + r;
             return line;
         }
 
@@ -985,21 +1102,31 @@ namespace WhiteKnuckleCN
         public static string LookupLocalizationOverride(string groupId, string lineId)
         {
             if (!TranslationEnabled || string.IsNullOrEmpty(lineId)) return null;
-            Dictionary<string, string> g;
-            if (!string.IsNullOrEmpty(groupId) && LocGroupMap.TryGetValue(groupId, out g))
+            if (!string.IsNullOrEmpty(groupId))
             {
-                string val;
-                if (g.TryGetValue(lineId, out val)) return val;
+                Dictionary<string, string> g;
+                if (LocGroupMap.TryGetValue(groupId, out g))
+                {
+                    string val;
+                    if (g.TryGetValue(lineId, out val)) return val;
+                }
+                // Strict group isolation: never cross-match another group when groupId was explicitly specified
+                return null;
             }
+            string uniqueVal = null;
             foreach (var kv in LocGroupMap)
             {
                 string val;
-                if (kv.Value.TryGetValue(lineId, out val)) return val;
+                if (kv.Value.TryGetValue(lineId, out val))
+                {
+                    if (uniqueVal != null && uniqueVal != val) return null; // Ambiguous key across groups
+                    uniqueVal = val;
+                }
             }
-            return null;
+            return uniqueVal;
         }
 
-        public static bool ShouldSkipTextComponent(TMP_Text t)
+        public static bool ShouldSkipTextComponent(TMP_Text t, string incomingText = null)
         {
             if (t == null) return true;
             // 1. Never tamper with editable input field text (console, terminal commands, lobby name, etc.)
@@ -1012,8 +1139,8 @@ namespace WhiteKnuckleCN
                 if (panel != null && panel.transform.Find("Pages/Gamemode_Info_Screen/Tab Selection Hor/Multi Play") == null &&
                     panel.transform.Find("Pages/Gamemode_NewGame_Screen/Tab Selection Hor/Multi Play") == null)
                 {
-                    string cur = t.text;
-                    if (cur == "Play") return true;
+                    string candidate = incomingText != null ? incomingText : t.text;
+                    if (candidate == "Play") return true;
                 }
             }
             return false;
@@ -1032,14 +1159,13 @@ namespace WhiteKnuckleCN
             public static void Prefix_TMP_SetText(TMP_Text __instance, ref string __0)
             {
                 if (!TranslationEnabled || string.IsNullOrEmpty(__0)) return;
-                if (__instance != null && ShouldSkipTextComponent(__instance)) return;
+                if (__instance != null && ShouldSkipTextComponent(__instance, __0)) return;
                 string tr = TranslateText(__0, true);
                 if (tr != __0)
                 {
                     if (__instance != null)
                     {
-                        int id = __instance.GetInstanceID();
-                        if (!OrigTextByInstance.ContainsKey(id)) OrigTextByInstance[id] = __0;
+                        RecordOriginalAndTranslated(__instance.GetInstanceID(), __0, tr);
                     }
                     __0 = tr;
                 }
@@ -1048,14 +1174,14 @@ namespace WhiteKnuckleCN
             public static void Postfix_TMP_OnEnable(TMP_Text __instance)
             {
                 if (!TranslationEnabled || __instance == null) return;
-                if (ShouldSkipTextComponent(__instance)) return;
                 string cur = __instance.text;
-                if (string.IsNullOrEmpty(cur) || ContainsCjk(cur)) return;
+                if (string.IsNullOrEmpty(cur)) return;
+                if (ShouldSkipTextComponent(__instance, cur)) return;
+                if (ContainsCjk(cur) && !HasAsciiLetter(cur)) return;
                 string tr = TranslateText(cur, true);
                 if (tr != cur)
                 {
-                    int id = __instance.GetInstanceID();
-                    if (!OrigTextByInstance.ContainsKey(id)) OrigTextByInstance[id] = cur;
+                    RecordOriginalAndTranslated(__instance.GetInstanceID(), cur, tr);
                     _inTranslate = true;
                     try { __instance.text = tr; } finally { _inTranslate = false; }
                 }
@@ -1074,12 +1200,12 @@ namespace WhiteKnuckleCN
                         var inp = t.GetComponentInParent<TMP_InputField>();
                         if (inp != null && inp.textComponent == t) continue;
                         string cur = t.text;
-                        if (string.IsNullOrEmpty(cur) || ContainsCjk(cur)) continue;
+                        if (string.IsNullOrEmpty(cur)) continue;
+                        if (ContainsCjk(cur) && !HasAsciiLetter(cur)) continue;
                         string tr = TranslateText(cur, false);
                         if (tr != cur)
                         {
-                            int id = t.GetInstanceID();
-                            if (!OrigTextByInstance.ContainsKey(id)) OrigTextByInstance[id] = cur;
+                            RecordOriginalAndTranslated(t.GetInstanceID(), cur, tr);
                             _inTranslate = true;
                             try { t.text = tr; } finally { _inTranslate = false; }
                         }
@@ -1103,8 +1229,7 @@ namespace WhiteKnuckleCN
                 {
                     if (__instance != null)
                     {
-                        int id = __instance.GetInstanceID();
-                        if (!OrigTextByInstance.ContainsKey(id)) OrigTextByInstance[id] = __0;
+                        RecordOriginalAndTranslated(__instance.GetInstanceID(), __0, tr);
                         if (CjkLegacyFont != null) __instance.font = CjkLegacyFont;
                     }
                     __0 = tr;
@@ -1116,12 +1241,12 @@ namespace WhiteKnuckleCN
                 if (!TranslationEnabled || __instance == null) return;
                 if (ShouldSkipLegacyText(__instance)) return;
                 string cur = __instance.text;
-                if (string.IsNullOrEmpty(cur) || ContainsCjk(cur)) return;
+                if (string.IsNullOrEmpty(cur)) return;
+                if (ContainsCjk(cur) && !HasAsciiLetter(cur)) return;
                 string tr = TranslateText(cur, true);
                 if (tr != cur)
                 {
-                    int id = __instance.GetInstanceID();
-                    if (!OrigTextByInstance.ContainsKey(id)) OrigTextByInstance[id] = cur;
+                    RecordOriginalAndTranslated(__instance.GetInstanceID(), cur, tr);
                     if (CjkLegacyFont != null) __instance.font = CjkLegacyFont;
                     _inTranslate = true;
                     try { __instance.text = tr; } finally { _inTranslate = false; }
@@ -1134,15 +1259,14 @@ namespace WhiteKnuckleCN
                 try
                 {
                     string rawName = !string.IsNullOrEmpty(__instance.itemName) ? __instance.itemName : __instance.nameText.text;
-                    if (string.IsNullOrEmpty(rawName) || ContainsCjk(rawName)) return;
+                    if (string.IsNullOrEmpty(rawName) || (ContainsCjk(rawName) && !HasAsciiLetter(rawName))) return;
                     string tr = TranslateText(rawName, false);
                     if (tr != rawName)
                     {
                         if (__instance.nameText.textComponent != null)
                         {
                             if (CjkLegacyFont != null) __instance.nameText.textComponent.font = CjkLegacyFont;
-                            int id = __instance.nameText.textComponent.GetInstanceID();
-                            if (!OrigTextByInstance.ContainsKey(id)) OrigTextByInstance[id] = rawName;
+                            RecordOriginalAndTranslated(__instance.nameText.textComponent.GetInstanceID(), rawName, tr);
                         }
                         _inTranslate = true;
                         try

@@ -250,8 +250,22 @@
     background: var(--surface);
     font-size: 12.5px;
   }
-  .dict-key { color: var(--muted); font-family: Consolas, monospace; margin-bottom: 6px; word-break: break-all; }
-  .dict-edit { display: flex; gap: 8px; }
+  .dict-key { color: var(--muted); font-family: Consolas, monospace; margin-bottom: 6px; word-break: break-all; white-space: pre-wrap; }
+  .dict-edit { display: flex; gap: 8px; align-items: flex-start; }
+  .dict-textarea {
+    flex: 1;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 13px;
+    font-family: inherit;
+    line-height: 1.5;
+    resize: vertical;
+    min-height: 36px;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .dict-textarea:focus { outline: none; border-color: var(--text); }
   footer {
     margin-top: 24px;
     font-size: 12px;
@@ -307,8 +321,8 @@
     </div>
     <div class="btn-row" style="margin-top:10px;">
       <button class="sm" onclick="updateCN(false)">仅用本地内置包离线安装</button>
-      <button class="sm danger" onclick="uninstall(false)">仅卸载汉化</button>
-      <button class="sm danger" onclick="uninstall(true)">彻底还原纯净原版</button>
+      <button class="sm danger" onclick="uninstall(false)">仅卸载汉化（备份移除）</button>
+      <button class="sm danger" onclick="uninstall(true)">移除本工具及 BepInEx</button>
     </div>
 
     <div id="updateInfo" class="alert" style="display:none;"></div>
@@ -359,11 +373,14 @@
 </div>
 
 <script>
+const AUTH_TOKEN = "__WK_AUTH_TOKEN__";
 const logLines = [];
 let currentInstalledVer = '';
 let cachedHistory = [];
 let historyExpanded = false;
 let historyFromRemote = false;
+let lastConflicts = [];
+let lastOtherPlugins = [];
 
 function renderHistory() {
   const box = document.getElementById('historyList');
@@ -429,12 +446,26 @@ function setBusy(b) {
 
 async function api(url, method = 'GET', body = null) {
   const opt = { method, headers: {} };
+  if (method !== 'GET' && method !== 'HEAD') {
+    opt.headers['X-Auth-Token'] = AUTH_TOKEN;
+  }
   if (body !== null) {
     opt.headers['Content-Type'] = 'application/json';
     opt.body = JSON.stringify(body);
   }
   const r = await fetch(url, opt);
-  return await r.json();
+  const ct = (r.headers.get('content-type') || '').toLowerCase();
+  let data = null;
+  if (ct.includes('application/json')) {
+    data = await r.json();
+  } else {
+    const txt = await r.text();
+    throw new Error(`HTTP ${r.status}: ${txt.slice(0, 120)}`);
+  }
+  if (!r.ok && (!data || typeof data.message !== 'string')) {
+    throw new Error(`HTTP ${r.status}`);
+  }
+  return data;
 }
 
 async function refreshStatus() {
@@ -451,7 +482,8 @@ async function refreshStatus() {
 
     const ghLink = document.getElementById('githubLink');
     if (s.remoteConfigured && s.remoteRepo) {
-      ghLink.href = 'https://github.com/' + s.remoteRepo + '/blob/main/CHANGELOG.md';
+      const br = encodeURIComponent(s.remoteBranch || 'main');
+      ghLink.href = 'https://github.com/' + s.remoteRepo + '/blob/' + br + '/CHANGELOG.md';
       ghLink.style.display = 'inline';
     } else {
       ghLink.style.display = 'none';
@@ -476,18 +508,24 @@ async function refreshStatus() {
     }
 
     const rtag = document.getElementById('remoteTag');
+    rtag.textContent = '';
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    rtag.appendChild(dot);
     if (s.remoteConfigured) {
       rtag.className = 'badge ok';
-      rtag.innerHTML = '<span class="dot"></span>在线源：' + s.remoteRepo;
+      rtag.appendChild(document.createTextNode('在线源：' + s.remoteRepo));
     } else {
       rtag.className = 'badge';
-      rtag.innerHTML = '<span class="dot"></span>当前为本地离线模式';
+      rtag.appendChild(document.createTextNode('当前为本地离线模式'));
     }
 
+    lastConflicts = Array.isArray(s.conflicts) ? s.conflicts : [];
+    lastOtherPlugins = Array.isArray(s.otherPlugins) ? s.otherPlugins : [];
     const calert = document.getElementById('conflictAlert');
-    if (s.conflicts && s.conflicts.length > 0) {
+    if (lastConflicts.length > 0) {
       calert.style.display = 'block';
-      calert.textContent = '检测到冲突文件（可能导致闪退或重复翻译）：' + s.conflicts.join('、') + '。建议先点「清理冲突文件」。';
+      calert.textContent = '检测到已知冲突项（可能导致闪退或重复翻译）：' + lastConflicts.join('、') + '。点「清理冲突文件」将先移入可恢复备份目录（不会动 Mods/UserData）。';
     } else {
       calert.style.display = 'none';
     }
@@ -564,15 +602,17 @@ async function installMP() {
 }
 
 async function cleanConflicts() {
+  const listText = lastConflicts.length > 0 ? ('\n\n待移入备份目录的项目：\n- ' + lastConflicts.join('\n- ')) : '';
+  if (!confirm('确认将检测到的冲突加载器/旧版自动翻译移入游戏目录下的 _WhiteKnuckleCN_Backup 备份目录吗？（不会删除 Mods / UserData / UserLibs）' + listText)) {
+    return;
+  }
   setBusy(true);
-  addLog('正在扫描并清理冲突文件...');
+  addLog('正在扫描并将冲突文件移入可恢复备份目录...');
   try {
     const r = await api('/api/clean-conflicts', 'POST', {});
     addLog(r.message);
-    await (async () => {
-  await refreshStatus();
-  await checkUpdate(true);
-})();
+    await refreshStatus();
+    await checkUpdate(true);
   } catch (e) {
     addLog('清理失败：' + e.message);
   } finally {
@@ -581,18 +621,20 @@ async function cleanConflicts() {
 }
 
 async function uninstall(removeAll) {
+  if (removeAll && lastOtherPlugins.length > 0) {
+    alert('检测到 BepInEx\\plugins 中还安装了其他 Mod：' + lastOtherPlugins.join('、') + '。\n\n为防止误删你的其他 Mod，已禁止整体移除 BepInEx，请改用「仅卸载汉化」。');
+    return;
+  }
   const msg = removeAll
-    ? '确定要彻底删除 BepInEx、汉化与联机 Mod，还原纯净原版游戏吗？'
-    : '确定仅卸载中文汉化插件吗？（联机 Mod 会保留）';
+    ? '确定要将 BepInEx、汉化与本工具安装的联机 Mod 移入游戏目录下的 _WhiteKnuckleCN_Backup 备份目录吗？'
+    : '确定仅卸载中文汉化插件并备份移除吗？（BepInEx 与其他 Mod 会保留）';
   if (!confirm(msg)) return;
   setBusy(true);
   try {
     const r = await api(removeAll ? '/api/uninstall-all' : '/api/uninstall-cn', 'POST', {});
     addLog(r.message);
-    await (async () => {
-  await refreshStatus();
-  await checkUpdate(true);
-})();
+    await refreshStatus();
+    await checkUpdate(true);
   } catch (e) {
     addLog('卸载失败：' + e.message);
   } finally {
@@ -633,21 +675,31 @@ async function searchDict() {
   r.items.forEach((it, idx) => {
     const div = document.createElement('div');
     div.className = 'dict-item';
-    div.innerHTML = `<div class="dict-key"></div><div class="dict-edit"><input type="text" id="de_${idx}"><button class="sm">保存</button></div>`;
+    div.innerHTML = `<div class="dict-key"></div><div class="dict-edit"><textarea class="dict-textarea" id="de_${idx}"></textarea><button class="sm">保存</button></div>`;
     div.querySelector('.dict-key').textContent = it.key;
-    const inp = div.querySelector('input');
-    inp.value = it.value;
+    const ta = div.querySelector('textarea');
+    ta.value = it.value;
+    const lines = String(it.value || '').split('\n').length;
+    ta.rows = Math.min(Math.max(lines, 1), 8);
     div.querySelector('button').onclick = async () => {
-      const res = await api('/api/edit-dict', 'POST', { key: it.key, value: inp.value });
-      addLog(res.message);
+      try {
+        const res = await api('/api/edit-dict', 'POST', { key: it.key, value: ta.value });
+        addLog(res.message);
+      } catch (e) {
+        addLog('保存词条失败：' + e.message);
+      }
     };
     box.appendChild(div);
   });
 }
 
 async function shutdownServer() {
-  try { await api('/api/shutdown', 'POST', {}); } catch {}
-  addLog('本地控制中心服务已关闭，可直接关闭此网页标签。');
+  try {
+    const r = await api('/api/shutdown', 'POST', {});
+    addLog(r.ok ? (r.message || '本地控制中心服务已关闭，可直接关闭此网页标签。') : ('关闭失败：' + r.message));
+  } catch (e) {
+    addLog('未能确认关闭服务（可能已停止或令牌过期）：' + e.message);
+  }
 }
 
 function escapeHtml(s) {

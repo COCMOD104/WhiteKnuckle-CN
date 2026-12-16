@@ -1,22 +1,26 @@
 {
-  "version": "1.0.21",
+  "version": "1.0.22",
   "gameVersion": "0.70k",
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-16",
   "changelog": [
-    "补全全部 57 条 SessionEvent 恐怖低语/事件弹字（如 PLEASE TURN AROUND -> 请转过身来、Rho 发光大字）及 UT_ScrawlEffect 屏幕提示（检查点已保存、发现隐藏秘密、钥匙上锁、助推课程技巧与隐藏彩蛋等）"
+    "控制中心安全加固（P0）：清理冲突与卸载不再直接删除，统一移入 _WhiteKnuckleCN_Backup 可恢复备份目录；清理冲突不再触碰 Mods/UserData/UserLibs，整体移除 BepInEx 前自动检测并保护第三方 Mod",
+    "控制中心事务更新与防降级（P0）：汉化与联机 Mod 改为先全量下载到暂存目录并强制校验大小与 SHA-256（含 JSON 语法）后再切换，写入失败自动回滚；版本号改语义大小比较防断网误降级",
+    "控制中心本机接口加固（P0）：为所有 POST 写接口增加会话随机 X-Auth-Token、Origin 校验与 CSP 响应头；修复仓库名显示 XSS、远端 BOM JSON 解析与空游戏路径搜索报错；网页词库编辑器换为多行 textarea（不再破坏 629 条多行译文）且不改动离线内置包",
+    "核心插件与正则修复（v1.0.22）：修复联机 Play 按钮保护未检查待写入值的问题；放行含中文房主名的联机动态正则；去掉全局 Singleline 修复跨行误吞，修复 FINAL 嵌套标签错配、重复/被遮蔽正则及 Score/Items Used 术语不统一；严格隔离 zh_loc 分组防跨组串词；增加正则超时、字体候选失败自动回退与改进 F10 原文记录",
+    "发版脚本与文档修复：修复 发布新版本.ps1 覆盖清空 history 历史记录的问题并自动同步 CHANGELOG.md；收敛 README 中的夸大表述"
   ],
   "files": [
     {
       "name": "WhiteKnuckleCN.dll",
       "path": "payload/WhiteKnuckleCN/WhiteKnuckleCN.dll",
-      "size": 32256,
-      "sha256": "275EB41D107F8F97394BEAA277351A10DB52F9E8751455B06BDDD30C1F8F95B2"
+      "size": 33792,
+      "sha256": "BFAC253057C7D17116E3C93BE9137AF771445F7BD6033EDC4DA1D8921DCC7F06"
     },
     {
       "name": "zh_ui.json",
       "path": "payload/WhiteKnuckleCN/zh_ui.json",
       "size": 411687,
-      "sha256": "1C11DDC0020F7C5923675C6F930C7C65020C51D7D375535E55F9BC1A8DF74472"
+      "sha256": "EAA6EC15EF69FA4D62B18717DF1FCBBA6C7F01B2F604DBD9510ECA62501D08C8"
     },
     {
       "name": "zh_loc.json",
@@ -33,11 +37,22 @@
     {
       "name": "zh_regex.json",
       "path": "payload/WhiteKnuckleCN/zh_regex.json",
-      "size": 31540,
-      "sha256": "CDC74586254CBFC93954E683C00052AB2524DA5FAEF07C8DB52769AB3D0D63E7"
+      "size": 31258,
+      "sha256": "638A22B8036B848CA6D25874FCEC78264AD629E761773A5EE6498D1F3E18BA22"
     }
   ],
   "history": [
+    {
+      "version": "1.0.22",
+      "date": "2026-12-16",
+      "notes": [
+        "控制中心安全加固（P0）：清理冲突与卸载不再直接删除，统一移入 _WhiteKnuckleCN_Backup 可恢复备份目录；清理冲突不再触碰 Mods/UserData/UserLibs，整体移除 BepInEx 前自动检测并保护第三方 Mod",
+        "控制中心事务更新与防降级（P0）：汉化与联机 Mod 改为先全量下载到暂存目录并强制校验大小与 SHA-256（含 JSON 语法）后再切换，写入失败自动回滚；版本号改语义大小比较防断网误降级",
+        "控制中心本机接口加固（P0）：为所有 POST 写接口增加会话随机 X-Auth-Token、Origin 校验与 CSP 响应头；修复仓库名显示 XSS、远端 BOM JSON 解析与空游戏路径搜索报错；网页词库编辑器换为多行 textarea（不再破坏 629 条多行译文）且不改动离线内置包",
+        "核心插件与正则修复（v1.0.22）：修复联机 Play 按钮保护未检查待写入值的问题；放行含中文房主名的联机动态正则；去掉全局 Singleline 修复跨行误吞，修复 FINAL 嵌套标签错配、重复/被遮蔽正则及 Score/Items Used 术语不统一；严格隔离 zh_loc 分组防跨组串词；增加正则超时、字体候选失败自动回退与改进 F10 原文记录",
+        "发版脚本与文档修复：修复 发布新版本.ps1 覆盖清空 history 历史记录的问题并自动同步 CHANGELOG.md；收敛 README 中的夸大表述"
+      ]
+    },
     {
       "version": "1.0.21",
       "date": "2026-12-15",

@@ -128,7 +128,7 @@
     "replacement": "距离: $1$2米"
   },
   {
-    "pattern": "^(<[^>]+>)*FINAL:\\s*(.+?)(</[^>]+>)*$",
+    "pattern": "^((?:<[^>]+>)*)FINAL:\\s*(.+?)((?:</[^>]+>)*)$",
     "replacement": "$1最终得分: $2$3"
   },
   {
@@ -152,6 +152,10 @@
     "replacement": "地图与房主不一致 (从第 $1 关开始), 之后可能看不见其他玩家"
   },
   {
+    "pattern": "^Sent\\ remote\\ command\\ to\\ everyone:\\ (.+?)$",
+    "replacement": "已向所有人发送远程命令: $1"
+  },
+  {
     "pattern": "^Sent\\ remote\\ command\\ to\\ (.+?):\\ (.+?)$",
     "replacement": "已向 $1 发送远程命令: $2"
   },
@@ -162,14 +166,6 @@
   {
     "pattern": "^Searching\\ for\\ lobby\\ by\\ name:\\ (.+?)\\.\\.\\.$",
     "replacement": "正在按名称搜索大厅: $1..."
-  },
-  {
-    "pattern": "^Sent\\ remote\\ command\\ to\\ (.+?):\\ (.+?)$",
-    "replacement": "已向 $1 发送远程命令: $2"
-  },
-  {
-    "pattern": "^Sent\\ remote\\ command\\ to\\ everyone:\\ (.+?)$",
-    "replacement": "已向所有人发送远程命令: $1"
   },
   {
     "pattern": "^(.+?)\\ issued\\ command:\\ (.+?)$",
@@ -184,7 +180,7 @@
     "replacement": "未知颜色预设. 可用预设: $1"
   },
   {
-    "pattern": "^Found\\ multiple\\ matching\\ IDs\\.\\ Below\\ is\\ the\\ corresponding\\ list:\\\n(.+?)$",
+    "pattern": "^Found\\ multiple\\ matching\\ IDs\\.\\ Below\\ is\\ the\\ corresponding\\ list:\\\n([\\s\\S]+?)$",
     "replacement": "找到多个匹配的ID.以下是对应的列表:\n$1"
   },
   {
@@ -265,7 +261,7 @@
   },
   {
     "pattern": "^SCORE:\\s*(.+)$",
-    "replacement": "得分: $1"
+    "replacement": "分数: $1"
   },
   {
     "pattern": "^TIME:\\s*(.+)$",
@@ -530,14 +526,6 @@
   {
     "pattern": "^Recycle\\ ([^\\r\\n]+?)\\ disks\\?$",
     "replacement": "确认回收 $1 张磁盘？"
-  },
-  {
-    "pattern": "^SCORE:\\ ([^\\r\\n]+?)$",
-    "replacement": "分数: $1"
-  },
-  {
-    "pattern": "^Score:\\ ([^\\r\\n]+?)$",
-    "replacement": "分数: $1"
   },
   {
     "pattern": "^Speed:\\ ([^\\r\\n]+?)m/s$",
