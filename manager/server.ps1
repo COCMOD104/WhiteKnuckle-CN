@@ -358,12 +358,15 @@ function Get-BepInExState($gameDir) {
     try {
         $fvi = (Get-Item -LiteralPath $bepCore).VersionInfo
         $verStr = $fvi.FileVersion
-        if ($verStr -and ($verStr -notmatch '^5\.')) {
+        if ([string]::IsNullOrWhiteSpace($verStr)) {
+            return @{ state = "unknown"; message = "检测到 BepInEx.dll 但无法读取其版本信息，为安全起见已停止自动覆盖，请先确认是否为 BepInEx 5。" }
+        }
+        if ($verStr -notmatch '^5\.') {
             return @{ state = "incompatible"; message = "检测到非 BepInEx 5.x 版本（当前：$verStr），本汉化仅适配 BepInEx 5。" }
         }
         return @{ state = "ready"; version = $verStr; message = "BepInEx 已就绪" }
     } catch {
-        return @{ state = "ready"; version = ""; message = "BepInEx 已就绪" }
+        return @{ state = "unknown"; message = "无法读取 BepInEx.dll 版本信息（$($_.Exception.Message)），已停止自动操作。" }
     }
 }
 
@@ -505,6 +508,29 @@ function Invoke-CheckUpdate {
     }
 }
 
+function Copy-BepInExPreservingConfigs([string]$srcRoot, [string]$dstRoot) {
+    $preserveRel = @("doorstop_config.ini", "BepInEx\config\BepInEx.cfg")
+    $srcNorm = [System.IO.Path]::GetFullPath($srcRoot).TrimEnd('\')
+    foreach ($item in (Get-ChildItem -LiteralPath $srcRoot -Recurse -Force)) {
+        $rel = $item.FullName.Substring($srcNorm.Length).TrimStart('\')
+        $dstPath = Join-Path $dstRoot $rel
+        if ($item.PSIsContainer) {
+            if (-not (Test-Path -LiteralPath $dstPath)) {
+                New-Item -ItemType Directory -Force -Path $dstPath | Out-Null
+            }
+        } else {
+            if (($preserveRel -contains $rel) -and (Test-Path -LiteralPath $dstPath)) {
+                continue
+            }
+            $parent = Split-Path -Parent $dstPath
+            if ($parent -and -not (Test-Path -LiteralPath $parent)) {
+                New-Item -ItemType Directory -Force -Path $parent | Out-Null
+            }
+            Copy-Item -LiteralPath $item.FullName -Destination $dstPath -Force
+        }
+    }
+}
+
 function Ensure-BepInEx($gameDir) {
     $bepSt = Get-BepInExState $gameDir
     if ($bepSt.state -eq "ready") { return $bepSt.message }
@@ -514,8 +540,8 @@ function Ensure-BepInEx($gameDir) {
 
     $localBase = Join-Path $RootDir "payload\bepinex_base"
     if (Test-Path -LiteralPath $localBase) {
-        Copy-Item -Path (Join-Path $localBase "*") -Destination $gameDir -Recurse -Force
-        return "已自动安装内置 BepInEx 5.4.23.6"
+        Copy-BepInExPreservingConfigs $localBase $gameDir
+        return "已自动安装内置 BepInEx 5.4.23.6（保留已有配置文件）"
     }
     $guid = [System.Guid]::NewGuid().ToString("N")
     $tmpZip = Join-Path $env:TEMP "BepInEx_wk_$guid.zip"
@@ -542,8 +568,8 @@ function Ensure-BepInEx($gameDir) {
         if (-not (Test-Path -LiteralPath (Join-Path $stageBep "BepInEx\core\BepInEx.dll"))) {
             throw "下载的 BepInEx 压缩包结构异常，已中止安装"
         }
-        Copy-Item -Path (Join-Path $stageBep "*") -Destination $gameDir -Recurse -Force
-        return "已在线安装 BepInEx 5.4.23.6"
+        Copy-BepInExPreservingConfigs $stageBep $gameDir
+        return "已在线安装 BepInEx 5.4.23.6（保留已有配置文件）"
     } finally {
         Remove-Item -LiteralPath $tmpZip -Force -ErrorAction SilentlyContinue
         Remove-Item -LiteralPath $stageBep -Recurse -Force -ErrorAction SilentlyContinue
@@ -719,17 +745,27 @@ function Invoke-InstallOrUpdateCN([bool]$preferRemote, [bool]$allowDowngrade = $
                         throw "$origErr；自动回滚也失败（$rbErr），已永久保留原版本备份于：$backupDir"
                     }
                 } else {
-                    # First-time install failed: clean up partial files created by this attempt
+                    # First-time install failed: clean up partial files and VERIFY whether leftovers remain
+                    $leftovers = @()
                     try {
                         if ($createdTargetDir -and (Test-Path -LiteralPath $targetDir)) {
                             Remove-Item -LiteralPath $targetDir -Recurse -Force -ErrorAction SilentlyContinue
+                            if (Test-Path -LiteralPath $targetDir) { $leftovers += $targetDir }
                         } else {
                             foreach ($wf in $writtenFiles) {
-                                Remove-Item -LiteralPath $wf -Force -ErrorAction SilentlyContinue
+                                if (Test-Path -LiteralPath $wf) {
+                                    Remove-Item -LiteralPath $wf -Force -ErrorAction SilentlyContinue
+                                    if (Test-Path -LiteralPath $wf) { $leftovers += $wf }
+                                }
                             }
                         }
-                    } catch {}
-                    throw "$origErr（首次安装失败，已清理本次写入的残留文件）"
+                    } catch {
+                        if (Test-Path -LiteralPath $targetDir) { $leftovers += $targetDir }
+                    }
+                    if ($leftovers.Count -gt 0) {
+                        throw "$origErr（首次安装失败，部分残留未能自动清理，请手动检查：" + ($leftovers -join "; ") + "）"
+                    }
+                    throw "$origErr（首次安装失败，已确认清理本次写入的残留文件）"
                 }
             }
             throw
@@ -740,6 +776,65 @@ function Invoke-InstallOrUpdateCN([bool]$preferRemote, [bool]$allowDowngrade = $
             }
         }
     })
+}
+
+function Test-MpInstallTargetSafe([string]$gameDir, $cfg) {
+    $expectedDst = Join-Path $gameDir "BepInEx\plugins\WK_Simple_Multi-Simple_Multi_Player"
+    $expectedNorm = [System.IO.Path]::GetFullPath($expectedDst).TrimEnd('\')
+    $plugRoot = Join-Path $gameDir "BepInEx\plugins"
+    $targetVer = $cfg.multiplayerModVersion
+
+    if (-not $cfg -or -not $cfg.multiplayerModUrl -or -not (Try-ParseVersion $targetVer)) {
+        return @{ ok = $false; message = "update_source.json 缺少有效的联机 Mod 下载地址或版本号，请重新下载最新版完整控制中心。" }
+    }
+    if ($null -eq $cfg.multiplayerModSize -or [long]$cfg.multiplayerModSize -le 0 -or
+        -not $cfg.multiplayerModSha256 -or -not ($cfg.multiplayerModSha256 -match '^[0-9a-fA-F]{64}$')) {
+        return @{ ok = $false; message = "update_source.json 缺少必填的联机包大小或 SHA-256 校验摘要，请重新下载最新版完整控制中心后再试。" }
+    }
+
+    if (Test-Path -LiteralPath $plugRoot) {
+        $existingDlls = @(Get-ChildItem -LiteralPath $plugRoot -Recurse -Filter "WKMultiPlayerMod.dll" -ErrorAction SilentlyContinue)
+        if ($existingDlls.Count -gt 1) {
+            $paths = ($existingDlls | ForEach-Object { $_.FullName }) -join "；"
+            return @{ ok = $false; message = "检测到游戏目录中已存在 $($existingDlls.Count) 份联机 Mod（$paths），请先手动清理重复副本后再安装。" }
+        }
+        if ($existingDlls.Count -eq 1) {
+            $existingDir = Split-Path -Parent $existingDlls[0].FullName
+            $existingNorm = [System.IO.Path]::GetFullPath($existingDir).TrimEnd('\')
+            # STRICT ownership rule: NEVER wipe plugins root or any non-dedicated directory!
+            if (-not $existingNorm.Equals($expectedNorm, [System.StringComparison]::OrdinalIgnoreCase)) {
+                return @{
+                    ok      = $false
+                    message = "检测到联机 Mod 安装在非本工具专属目录（$($existingDlls[0].FullName)）。为防止误删同目录下的其他插件或汉化，已拦截自动替换；请先手动移走或整理到专属目录后再点安装。"
+                }
+            }
+            # Verify no unknown third-party DLLs share our dedicated directory
+            $allowedMpDlls = @("WKMultiPlayerMod.dll", "WKMultiPlayerMod.Shared.dll")
+            $allDllsInDst = @(Get-ChildItem -LiteralPath $expectedDst -Recurse -Filter "*.dll" -ErrorAction SilentlyContinue)
+            $unknownDlls = @($allDllsInDst | Where-Object { $_.Name -notin $allowedMpDlls })
+            if ($unknownDlls.Count -gt 0) {
+                $uNames = ($unknownDlls | ForEach-Object { $_.Name }) -join ", "
+                return @{
+                    ok      = $false
+                    message = "检测到联机 Mod 专属目录中混有未知 DLL（$uNames），为避免误删已拦截整体替换，请手动检查该目录。"
+                }
+            }
+            # Require readable manifest.json version to prevent blind downgrade
+            $em = Read-JsonFileSafe (Join-Path $expectedDst "manifest.json")
+            if (-not $em -or -not $em.version_number -or -not (Try-ParseVersion $em.version_number)) {
+                return @{
+                    ok      = $false
+                    message = "无法确认专属目录内已有联机 Mod 的版本号（manifest.json 缺失或损坏），为防止意外降级已停止自动覆盖，请先手动备份/移走该目录后再安装。"
+                }
+            }
+            $cmp = Compare-SemVer $targetVer $em.version_number
+            if ($null -ne $cmp -and $cmp -lt 0) {
+                return @{ ok = $false; message = "已阻止降级：当前已安装更高版本联机 Mod v$($em.version_number)，配置目标版本为 v$targetVer。" }
+            }
+        }
+    }
+
+    return @{ ok = $true; dst = $expectedDst; targetVer = $targetVer }
 }
 
 function Invoke-InstallMP {
@@ -758,29 +853,13 @@ function Invoke-InstallMP {
         }
 
         $cfg = Get-UpdateConfig
-        $targetVer = $cfg.multiplayerModVersion
-        $dst = Join-Path $gameDir "BepInEx\plugins\WK_Simple_Multi-Simple_Multi_Player"
-        $plugRoot = Join-Path $gameDir "BepInEx\plugins"
-        if (Test-Path -LiteralPath $plugRoot) {
-            $existingDlls = @(Get-ChildItem -LiteralPath $plugRoot -Recurse -Filter "WKMultiPlayerMod.dll" -ErrorAction SilentlyContinue)
-            if ($existingDlls.Count -gt 1) {
-                $paths = ($existingDlls | ForEach-Object { $_.FullName }) -join "；"
-                return @{ ok = $false; message = "检测到游戏目录中已存在 $($existingDlls.Count) 份联机 Mod（$paths），请先手动清理重复副本后再安装。" }
-            }
-            if ($existingDlls.Count -eq 1) {
-                $existingDir = Split-Path -Parent $existingDlls[0].FullName
-                $em = Read-JsonFileSafe (Join-Path $existingDir "manifest.json")
-                if ($em -and $em.version_number) {
-                    $cmp = Compare-SemVer $targetVer $em.version_number
-                    if ($null -ne $cmp -and $cmp -lt 0) {
-                        return @{ ok = $false; message = "已阻止降级：当前已安装更高版本联机 Mod v$($em.version_number)，配置目标版本为 v$targetVer。" }
-                    }
-                }
-                # Update existing directory in-place to avoid duplicate copies
-                $dst = $existingDir
-            }
+        $guard = Test-MpInstallTargetSafe $gameDir $cfg
+        if (-not $guard.ok) {
+            return @{ ok = $false; message = $guard.message }
         }
 
+        $dst = $guard.dst
+        $targetVer = $guard.targetVer
         $guid = [System.Guid]::NewGuid().ToString("N")
         $tmpZip = Join-Path $env:TEMP "wk_smp_$guid.zip"
         $stageDir = Join-Path $env:TEMP "wk_smp_stage_$guid"
@@ -794,16 +873,14 @@ function Invoke-InstallMP {
             Invoke-WebRequest -Uri $cfg.multiplayerModUrl -OutFile $tmpZip -UseBasicParsing -TimeoutSec 30
             if (-not (Test-Path -LiteralPath $tmpZip)) { throw "联机 Mod 下载失败。" }
             $zipLen = (Get-Item -LiteralPath $tmpZip).Length
-            if ($cfg.multiplayerModSize -and $zipLen -ne [long]$cfg.multiplayerModSize) {
+            if ($zipLen -ne [long]$cfg.multiplayerModSize) {
                 throw "联机 Mod 压缩包大小不匹配（预期 $($cfg.multiplayerModSize) B，实际 $zipLen B），已中止安装。"
             }
-            if ($cfg.multiplayerModSha256) {
-                $actualSha = Get-FileSha256 $tmpZip
-                if ($actualSha -ne $cfg.multiplayerModSha256.ToUpper()) {
-                    throw "联机 Mod 压缩包 SHA-256 校验不匹配，已中止安装。"
-                }
-                $logs += "联机 Mod 压缩包 SHA-256 校验通过"
+            $actualSha = Get-FileSha256 $tmpZip
+            if ($actualSha -ne $cfg.multiplayerModSha256.ToUpper()) {
+                throw "联机 Mod 压缩包 SHA-256 校验不匹配，已中止安装。"
             }
+            $logs += "联机 Mod 压缩包大小与 SHA-256 校验通过"
 
             New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
             Expand-Archive -LiteralPath $tmpZip -DestinationPath $stageDir -Force
@@ -849,7 +926,10 @@ function Invoke-InstallMP {
                     }
                 } else {
                     Remove-Item -LiteralPath $dst -Recurse -Force -ErrorAction SilentlyContinue
-                    throw "$origErr（首次安装失败，已清理本次写入残留）"
+                    if (Test-Path -LiteralPath $dst) {
+                        throw "$origErr（首次安装失败，目录未能自动清理，请手动检查：$dst）"
+                    }
+                    throw "$origErr（首次安装失败，已确认清理本次写入残留）"
                 }
             }
             throw
