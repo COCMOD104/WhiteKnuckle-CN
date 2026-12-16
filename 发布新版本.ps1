@@ -5,6 +5,7 @@
     [string]$SyncFromGameDir = ""
 )
 
+Add-Type -AssemblyName System.Web.Extensions
 $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Payload = Join-Path $Root 'payload\WhiteKnuckleCN'
@@ -33,7 +34,15 @@ foreach ($f in $FileList) {
     if ($f -like '*.json') {
         $raw = [System.IO.File]::ReadAllText($fp, [System.Text.Encoding]::UTF8)
         if ($raw.Length -gt 0 -and [int]$raw[0] -eq 0xFEFF) { $raw = $raw.Substring(1) }
-        $null = $raw | ConvertFrom-Json
+        $ser = New-Object System.Web.Script.Serialization.JavaScriptSerializer
+        $ser.MaxJsonLength = 67108864
+        if ($f -eq 'zh_ui.json' -or $f -eq 'zh_lore.json') {
+            $null = $ser.Deserialize($raw, [System.Collections.Generic.Dictionary[string, string]])
+        } elseif ($f -eq 'zh_loc.json') {
+            $null = $ser.Deserialize($raw, [System.Collections.Generic.Dictionary[string, System.Collections.Generic.Dictionary[string, string]]])
+        } else {
+            $null = $ser.DeserializeObject($raw)
+        }
     }
     $files += [ordered]@{
         name   = $f

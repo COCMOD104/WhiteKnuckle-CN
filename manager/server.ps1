@@ -41,6 +41,22 @@ function Read-JsonFile($path) {
     return (Parse-JsonStrict $raw)
 }
 
+function Test-JsonFileSyntax($path) {
+    $bytes = [System.IO.File]::ReadAllBytes($path)
+    $raw = Decode-Utf8Text $bytes
+    if ([string]::IsNullOrWhiteSpace($raw)) { throw "JSON 文件为空：$path" }
+    $ser = New-Object System.Web.Script.Serialization.JavaScriptSerializer
+    $ser.MaxJsonLength = 67108864
+    $name = [System.IO.Path]::GetFileName($path).ToLower()
+    if ($name -eq 'zh_ui.json' -or $name -eq 'zh_lore.json') {
+        $null = $ser.Deserialize($raw, [System.Collections.Generic.Dictionary[string, string]])
+    } elseif ($name -eq 'zh_loc.json') {
+        $null = $ser.Deserialize($raw, [System.Collections.Generic.Dictionary[string, System.Collections.Generic.Dictionary[string, string]]])
+    } else {
+        $null = $ser.DeserializeObject($raw)
+    }
+}
+
 function Write-JsonFile($path, $obj) {
     $parent = Split-Path -Parent $path
     if ($parent -and -not (Test-Path -LiteralPath $parent)) {
@@ -502,8 +518,8 @@ function Invoke-InstallOrUpdateCN([bool]$preferRemote, [bool]$allowDowngrade = $
                 throw "$($f.name) 完整性校验失败（预期 $expectedSize B / $expectedSha），已中止更新，原版本未改动。"
             }
             if ($f.name -like "*.json") {
-                # Ensure JSON syntax is valid before swap
-                $null = Read-JsonFile $stageFile
+                # Ensure JSON syntax is valid before swap (case-sensitive safe)
+                Test-JsonFileSyntax $stageFile
             }
             $logs += "校验通过 $($f.name) ($([Math]::Round($actualSize / 1KB, 1)) KB)"
         }
