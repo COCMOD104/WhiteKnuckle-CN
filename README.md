@@ -1,5 +1,7 @@
 # White Knuckle（白色关节）简体中文汉化与一键控制中心
 
+> **快速下载（推荐小白直接点这里）**：前往 [Releases 最新发行版页面](https://github.com/COCMOD104/WhiteKnuckle-CN/releases/latest) 下载 `WhiteKnuckle_CN_Manager_v1.0.25.zip`（不到 1 MB），解压到任意文件夹后双击 **`打开汉化控制中心.bat`** 即可。
+
 ## 叠甲声明
 
 - **纯 AI 生成**：本项目的全部 C# 插件代码、更新脚本及简体中文翻译词库均由纯 AI 独立生成，未经系统性人工全量校译，偶尔可能出现机械翻译脱离画面的直译，欢迎自行在控制中心改词润色。
