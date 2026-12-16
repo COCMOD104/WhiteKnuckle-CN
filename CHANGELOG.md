@@ -2,6 +2,14 @@
 
 本文件记录 **White Knuckle 简体中文汉化与控制中心** 的历史版本变更，与 `manifest.json` 保持同步。
 
+## v1.0.24 (2026-12-16)
+
+- 控制中心异常恢复加固（P0）：回滚失败或状态异常时绝不删除备份并在错误中明示备份路径；首次安装失败自动清理本次残留；写入结束后二次复查正式目录哈希再写 version.json
+- 控制中心完整性与文件归属保护（P0）：manifest 强制要求 5 个必需文件齐全且不重复；遇到未知来源 winhttp.dll 或残缺 BepInEx 时禁止无备份覆盖并给出提示；损坏的 version.json 降级为未知版本不再卡死修复流程
+- 控制中心单元素数组与跨进程互斥锁（P1）：修复仅存在 1 个冲突或第三方 Mod 时 PS 5.1 展开为字符串导致前端不显示的 Bug；增加基于游戏目录的跨进程命名 Mutex；联机 Mod 补齐 ZIP 大小/SHA-256 校验、已有路径去重与防降级；JSON 校验升级为严格 UTF-8 + 结构与正则编译检查
+- 插件与正则收尾（v1.0.24）：移除 M_Gamemode.newGameText 原地翻译避免上游抢先改写 Play；输入框父级查找开启 includeInactive 并统一 GamemodeScreen 跳过逻辑；Enabled=false 时启动提前退出；放行含中文的多行文本逐行翻译；单行正则空白收紧为水平空白并统一 Total Items Used 术语
+- 发版脚本与文档：发布新版本.ps1 前置版本与结构校验避免失败污染 payload；README 补齐 v1.0.21 及更早旧版控制中心需重新下载完整包的升级提醒
+
 ## v1.0.23 (2026-12-16)
 
 - 精简核心插件（v1.0.23）：移除 F9 热重载与 F10 运行时中英切换热键，一并删除 Update() 每帧轮询、RefreshToggleState 与实例原文缓存表（OrigTextByInstance / LastTransByInstance），减少不必要的内存占用与状态隐患

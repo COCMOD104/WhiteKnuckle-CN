@@ -520,8 +520,8 @@ async function refreshStatus() {
       rtag.appendChild(document.createTextNode('当前为本地离线模式'));
     }
 
-    lastConflicts = Array.isArray(s.conflicts) ? s.conflicts : [];
-    lastOtherPlugins = Array.isArray(s.otherPlugins) ? s.otherPlugins : [];
+    lastConflicts = Array.isArray(s.conflicts) ? s.conflicts : (s.conflicts ? [s.conflicts] : []);
+    lastOtherPlugins = Array.isArray(s.otherPlugins) ? s.otherPlugins : (s.otherPlugins ? [s.otherPlugins] : []);
     const calert = document.getElementById('conflictAlert');
     if (lastConflicts.length > 0) {
       calert.style.display = 'block';

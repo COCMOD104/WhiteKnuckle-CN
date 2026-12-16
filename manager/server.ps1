@@ -7,10 +7,12 @@ $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName System.Web.Extensions
 
-$ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$RootDir   = Split-Path -Parent $ScriptDir
-$Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-$StateFile = Join-Path $RootDir "local_state.json"
+$ScriptDir   = Split-Path -Parent $MyInvocation.MyCommand.Path
+$RootDir     = Split-Path -Parent $ScriptDir
+$Utf8NoBom   = New-Object System.Text.UTF8Encoding($false)
+$Utf8Strict  = New-Object System.Text.UTF8Encoding($false, $true)
+$StateFile   = Join-Path $RootDir "local_state.json"
+$RequiredCnFiles = @('WhiteKnuckleCN.dll', 'zh_ui.json', 'zh_loc.json', 'zh_lore.json', 'zh_regex.json')
 
 # Generate per-session random auth token for local Web API write protection
 $rng = New-Object System.Security.Cryptography.RNGCryptoServiceProvider
@@ -19,41 +21,76 @@ $rng.GetBytes($tokenBytes)
 $rng.Dispose()
 $script:AuthToken = ([System.BitConverter]::ToString($tokenBytes) -replace '-', '').ToLower()
 
-function Decode-Utf8Text([byte[]]$bytes) {
+function Decode-Utf8Strict([byte[]]$bytes) {
     if (-not $bytes -or $bytes.Length -eq 0) { return "" }
-    $txt = [System.Text.Encoding]::UTF8.GetString($bytes)
-    if ($txt.Length -gt 0 -and [int]$txt[0] -eq 0xFEFF) {
-        $txt = $txt.Substring(1)
+    $start = 0
+    if ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) {
+        $start = 3
     }
-    return $txt
+    return $Utf8Strict.GetString($bytes, $start, $bytes.Length - $start)
 }
 
 function Parse-JsonStrict([string]$raw) {
     if ([string]::IsNullOrWhiteSpace($raw)) { throw "JSON 内容为空" }
     if ([int]$raw[0] -eq 0xFEFF) { $raw = $raw.Substring(1) }
-    return ($raw | ConvertFrom-Json)
+    $obj = ($raw | ConvertFrom-Json)
+    if ($null -eq $obj) { throw "JSON 解析结果为空" }
+    return $obj
 }
 
 function Read-JsonFile($path) {
     if (-not $path -or -not (Test-Path -LiteralPath $path)) { return $null }
     $bytes = [System.IO.File]::ReadAllBytes($path)
-    $raw = Decode-Utf8Text $bytes
+    $raw = Decode-Utf8Strict $bytes
     return (Parse-JsonStrict $raw)
+}
+
+function Read-JsonFileSafe($path) {
+    try { return (Read-JsonFile $path) } catch { return $null }
 }
 
 function Test-JsonFileSyntax($path) {
     $bytes = [System.IO.File]::ReadAllBytes($path)
-    $raw = Decode-Utf8Text $bytes
+    $raw = Decode-Utf8Strict $bytes
     if ([string]::IsNullOrWhiteSpace($raw)) { throw "JSON 文件为空：$path" }
     $ser = New-Object System.Web.Script.Serialization.JavaScriptSerializer
     $ser.MaxJsonLength = 67108864
     $name = [System.IO.Path]::GetFileName($path).ToLower()
     if ($name -eq 'zh_ui.json' -or $name -eq 'zh_lore.json') {
-        $null = $ser.Deserialize($raw, [System.Collections.Generic.Dictionary[string, string]])
+        $d = $ser.Deserialize($raw, [System.Collections.Generic.Dictionary[string, string]])
+        if ($null -eq $d -or $d.Count -eq 0) { throw "$name 词库为空或结构无效" }
     } elseif ($name -eq 'zh_loc.json') {
-        $null = $ser.Deserialize($raw, [System.Collections.Generic.Dictionary[string, System.Collections.Generic.Dictionary[string, string]]])
+        $d = $ser.Deserialize($raw, [System.Collections.Generic.Dictionary[string, System.Collections.Generic.Dictionary[string, string]]])
+        if ($null -eq $d -or $d.Count -eq 0) { throw "$name 本地化分组字典为空或结构无效" }
+        $nonEmpty = $false
+        foreach ($kv in $d.GetEnumerator()) {
+            if ($null -ne $kv.Value -and $kv.Value.Count -gt 0) { $nonEmpty = $true; break }
+        }
+        if (-not $nonEmpty) { throw "$name 没有任何有效词条" }
+    } elseif ($name -eq 'zh_regex.json') {
+        $arr = $ser.DeserializeObject($raw)
+        if ($null -eq $arr -or -not ($arr -is [System.Array]) -or $arr.Length -eq 0) {
+            throw "zh_regex.json 必须为非空规则数组"
+        }
+        $timeout = [TimeSpan]::FromMilliseconds(150)
+        for ($i = 0; $i -lt $arr.Length; $i++) {
+            $item = $arr[$i]
+            if (-not ($item -is [System.Collections.IDictionary])) {
+                throw "zh_regex.json 第 $i 项不是合法对象"
+            }
+            if (-not $item.ContainsKey("pattern") -or -not $item.ContainsKey("replacement")) {
+                throw "zh_regex.json 第 $i 项缺少 pattern 或 replacement"
+            }
+            $pat = $item["pattern"]
+            $rep = $item["replacement"]
+            if (-not ($pat -is [string]) -or [string]::IsNullOrEmpty($pat) -or -not ($rep -is [string])) {
+                throw "zh_regex.json 第 $i 项 pattern/replacement 类型无效"
+            }
+            $null = New-Object System.Text.RegularExpressions.Regex($pat, [System.Text.RegularExpressions.RegexOptions]::IgnoreCase, $timeout)
+        }
     } else {
-        $null = $ser.DeserializeObject($raw)
+        $obj = $ser.DeserializeObject($raw)
+        if ($null -eq $obj) { throw "$name JSON 内容为空" }
     }
 }
 
@@ -70,6 +107,18 @@ function Get-FileSha256($path) {
     return (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToUpper()
 }
 
+function To-StrictBool($val, [bool]$defaultVal) {
+    if ($null -eq $val) { return $defaultVal }
+    if ($val -is [bool]) { return $val }
+    if ($val -is [string]) {
+        $t = $val.Trim().ToLower()
+        if ($t -eq 'true' -or $t -eq '1') { return $true }
+        if ($t -eq 'false' -or $t -eq '0') { return $false }
+        throw "非法布尔参数：$val"
+    }
+    return [bool]$val
+}
+
 function Try-ParseVersion($v) {
     if (-not $v) { return $null }
     $clean = ($v.ToString().Trim() -replace '^[vV]', '')
@@ -84,7 +133,6 @@ function Try-ParseVersion($v) {
 }
 
 function Compare-SemVer($vA, $vB) {
-    # Returns: 1 if A > B, -1 if A < B, 0 if equal, $null if either unparseable
     $pa = Try-ParseVersion $vA
     $pb = Try-ParseVersion $vB
     if ($null -eq $pa -or $null -eq $pb) { return $null }
@@ -104,8 +152,35 @@ function Test-ValidGameDir([string]$dir) {
     } catch { return $false }
 }
 
+function Invoke-WithGameLock([string]$gameDir, [scriptblock]$Action) {
+    $norm = [System.IO.Path]::GetFullPath($gameDir).TrimEnd('\').ToLowerInvariant()
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        $h = ([System.BitConverter]::ToString($sha.ComputeHash($Utf8NoBom.GetBytes($norm))) -replace '-', '').Substring(0, 16)
+    } finally { $sha.Dispose() }
+    $mutexName = "Local\WhiteKnuckleCN_Lock_$h"
+    $mutex = New-Object System.Threading.Mutex($false, $mutexName)
+    $acquired = $false
+    try {
+        try {
+            $acquired = $mutex.WaitOne(2000)
+        } catch [System.Threading.AbandonedMutexException] {
+            $acquired = $true
+        }
+        if (-not $acquired) {
+            throw "检测到另一个控制中心或命令行更新窗口正在操作该游戏目录，请等待其完成后再试。"
+        }
+        return (& $Action)
+    } finally {
+        if ($acquired) {
+            try { $mutex.ReleaseMutex() } catch {}
+        }
+        $mutex.Dispose()
+    }
+}
+
 function Find-GameDir {
-    $st = Read-JsonFile $StateFile
+    $st = Read-JsonFileSafe $StateFile
     if ($st -and $st.gameDir -and (Test-ValidGameDir $st.gameDir)) {
         return $st.gameDir
     }
@@ -138,7 +213,7 @@ function Find-GameDir {
 }
 
 function Get-UpdateConfig {
-    return (Read-JsonFile (Join-Path $RootDir "update_source.json"))
+    return (Read-JsonFileSafe (Join-Path $RootDir "update_source.json"))
 }
 
 function Is-RemoteConfigured($cfg) {
@@ -157,13 +232,13 @@ function Get-LatestRef($cfg) {
     try {
         $apiUrl = "https://api.github.com/repos/$($cfg.repo)/commits/$($cfg.branch)"
         $req = [System.Net.HttpWebRequest]::Create($apiUrl)
-        $req.UserAgent = "WhiteKnuckleCN-Manager/1.1"
+        $req.UserAgent = "WhiteKnuckleCN-Manager/1.2"
         $req.Timeout = 3000
         $resp = $req.GetResponse()
         $ms = New-Object System.IO.MemoryStream
         $resp.GetResponseStream().CopyTo($ms)
         $resp.Close()
-        $obj = Parse-JsonStrict (Decode-Utf8Text $ms.ToArray())
+        $obj = Parse-JsonStrict (Decode-Utf8Strict $ms.ToArray())
         if ($obj -and $obj.sha -and ($obj.sha -match '^[0-9a-fA-F]{40}$')) {
             $script:ResolvedRef = $obj.sha
             return $script:ResolvedRef
@@ -185,7 +260,7 @@ function Fetch-RemoteBytes($relPath, [scriptblock]$Validator = $null) {
         $url = $tpl.Replace("{repo}", $cfg.repo).Replace("{branch}", $ref).Replace("{path}", $relPath)
         try {
             $req = [System.Net.HttpWebRequest]::Create($url)
-            $req.UserAgent = "WhiteKnuckleCN-Manager/1.1"
+            $req.UserAgent = "WhiteKnuckleCN-Manager/1.2"
             $req.Timeout = 6000
             $req.ReadWriteTimeout = 10000
             $resp = $req.GetResponse()
@@ -211,11 +286,17 @@ function Fetch-RemoteBytes($relPath, [scriptblock]$Validator = $null) {
 function Validate-ManifestObj($m) {
     if (-not $m) { throw "manifest.json 为空" }
     if (-not (Try-ParseVersion $m.version)) { throw "manifest.json 版本号格式无效：$($m.version)" }
-    if (-not $m.files -or $m.files.Count -eq 0) { throw "manifest.json 缺少 files 清单" }
-    $allowedNames = @('WhiteKnuckleCN.dll', 'zh_ui.json', 'zh_loc.json', 'zh_lore.json', 'zh_regex.json')
-    foreach ($f in $m.files) {
-        if (-not $f.name -or ($f.name -notin $allowedNames)) {
-            throw "manifest.json 包含未授权文件名：$($f.name)"
+    $fileList = @($m.files)
+    if ($fileList.Count -ne $RequiredCnFiles.Count) {
+        throw "manifest.json 文件数量异常（预期 $($RequiredCnFiles.Count) 个，实际 $($fileList.Count) 个）"
+    }
+    $seen = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::Ordinal)
+    foreach ($f in $fileList) {
+        if (-not $f -or -not $f.name -or ($f.name -notin $RequiredCnFiles)) {
+            throw "manifest.json 包含未授权或缺失的文件名：$($f.name)"
+        }
+        if (-not $seen.Add($f.name)) {
+            throw "manifest.json 包含重复文件条目：$($f.name)"
         }
         $expectedPath = "payload/WhiteKnuckleCN/$($f.name)"
         if ($f.path -ne $expectedPath) {
@@ -228,38 +309,69 @@ function Validate-ManifestObj($m) {
             throw "manifest.json 文件大小异常：$($f.name)"
         }
     }
+    foreach ($reqName in $RequiredCnFiles) {
+        if (-not $seen.Contains($reqName)) {
+            throw "manifest.json 缺少必需文件：$reqName"
+        }
+    }
     return $true
 }
 
 function Get-ConflictItems($gameDir) {
-    # Only flag known conflicting loaders/auto-translators; NEVER auto-delete user's Mods/UserData/UserLibs
-    $items = @()
-    if (-not $gameDir -or -not (Test-Path -LiteralPath $gameDir)) { return $items }
+    $items = New-Object 'System.Collections.Generic.List[string]'
+    if (-not $gameDir -or -not (Test-Path -LiteralPath $gameDir)) { return $items.ToArray() }
     foreach ($c in @("version.dll", "MelonLoader", "AutoTranslator", "BepInEx\plugins\XUnity.AutoTranslator")) {
         $p = Join-Path $gameDir $c
-        if (Test-Path -LiteralPath $p) { $items += $c }
+        if (Test-Path -LiteralPath $p) { $items.Add($c) }
     }
-    return $items
+    return $items.ToArray()
 }
 
 function Get-ThirdPartyBepInExPlugins($gameDir) {
-    $others = @()
+    $others = New-Object 'System.Collections.Generic.List[string]'
     $plugRoot = Join-Path $gameDir "BepInEx\plugins"
-    if (-not (Test-Path -LiteralPath $plugRoot)) { return $others }
+    if (-not (Test-Path -LiteralPath $plugRoot)) { return $others.ToArray() }
     $managed = @("WhiteKnuckleCN", "WK_Simple_Multi-Simple_Multi_Player")
     foreach ($item in (Get-ChildItem -LiteralPath $plugRoot -ErrorAction SilentlyContinue)) {
         if ($item.Name -notin $managed) {
-            $others += $item.Name
+            $others.Add($item.Name)
         }
     }
-    return $others
+    return $others.ToArray()
+}
+
+function Get-BepInExState($gameDir) {
+    $bepCore = Join-Path $gameDir "BepInEx\core\BepInEx.dll"
+    $winhttp = Join-Path $gameDir "winhttp.dll"
+    $hasCore = Test-Path -LiteralPath $bepCore
+    $hasWinhttp = Test-Path -LiteralPath $winhttp
+
+    if (-not $hasCore -and -not $hasWinhttp) {
+        return @{ state = "missing"; message = "未安装 BepInEx" }
+    }
+    if ($hasWinhttp -and -not $hasCore) {
+        return @{ state = "unknown_loader"; message = "检测到未知来源的 winhttp.dll（但缺少 BepInEx\core\BepInEx.dll），为防覆盖其他加载器已停止自动写入，请先手动备份或移走 winhttp.dll。" }
+    }
+    if ($hasCore -and -not $hasWinhttp) {
+        return @{ state = "partial"; message = "检测到残缺的 BepInEx（有 BepInEx.dll 但缺少 winhttp.dll），请先检查或重装 BepInEx 5。" }
+    }
+    try {
+        $fvi = (Get-Item -LiteralPath $bepCore).VersionInfo
+        $verStr = $fvi.FileVersion
+        if ($verStr -and ($verStr -notmatch '^5\.')) {
+            return @{ state = "incompatible"; message = "检测到非 BepInEx 5.x 版本（当前：$verStr），本汉化仅适配 BepInEx 5。" }
+        }
+        return @{ state = "ready"; version = $verStr; message = "BepInEx 已就绪" }
+    } catch {
+        return @{ state = "ready"; version = ""; message = "BepInEx 已就绪" }
+    }
 }
 
 function Get-StatusObj {
     $gameDir = Find-GameDir
     $gameFound = Test-ValidGameDir $gameDir
     $running = [bool](Get-Process -Name 'White Knuckle' -ErrorAction SilentlyContinue)
-    $localManifest = Read-JsonFile (Join-Path $RootDir "manifest.json")
+    $localManifest = Read-JsonFileSafe (Join-Path $RootDir "manifest.json")
     $cfg = Get-UpdateConfig
 
     $bepInstalled = $false
@@ -272,13 +384,17 @@ function Get-StatusObj {
     $otherPlugins = @()
 
     if ($gameFound) {
-        $bepInstalled = (Test-Path -LiteralPath (Join-Path $gameDir "winhttp.dll")) -and (Test-Path -LiteralPath (Join-Path $gameDir "BepInEx\core\BepInEx.dll"))
+        $bepSt = Get-BepInExState $gameDir
+        $bepInstalled = ($bepSt.state -eq "ready")
         $cnDir = Join-Path $gameDir "BepInEx\plugins\WhiteKnuckleCN"
         if (Test-Path -LiteralPath (Join-Path $cnDir "WhiteKnuckleCN.dll")) {
             $cnInstalled = $true
-            $verFile = Read-JsonFile (Join-Path $cnDir "version.json")
+            $verPath = Join-Path $cnDir "version.json"
+            $verFile = Read-JsonFileSafe $verPath
             if ($verFile -and $verFile.version) {
                 $cnVersion = $verFile.version
+            } elseif (Test-Path -LiteralPath $verPath) {
+                $cnVersion = "未知（version.json 损坏）"
             } else {
                 $cnVersion = "已安装 (未知小版本)"
             }
@@ -288,16 +404,17 @@ function Get-StatusObj {
         }
         $plugRoot = Join-Path $gameDir "BepInEx\plugins"
         if (Test-Path -LiteralPath $plugRoot) {
-            $mpDirs = Get-ChildItem -LiteralPath $plugRoot -Recurse -Filter "WKMultiPlayerMod.dll" -ErrorAction SilentlyContinue
-            if ($mpDirs) {
+            $mpDirs = @(Get-ChildItem -LiteralPath $plugRoot -Recurse -Filter "WKMultiPlayerMod.dll" -ErrorAction SilentlyContinue)
+            if ($mpDirs.Count -gt 0) {
                 $mpInstalled = $true
                 $mpFolder = Split-Path -Parent $mpDirs[0].FullName
-                $mjson = Read-JsonFile (Join-Path $mpFolder "manifest.json")
+                $mjson = Read-JsonFileSafe (Join-Path $mpFolder "manifest.json")
                 $mpVersion = if ($mjson -and $mjson.version_number) { $mjson.version_number } else { "已安装" }
+                if ($mpDirs.Count -gt 1) { $mpVersion = "$mpVersion (警告: 存在 $($mpDirs.Count) 份重复副本)" }
             }
         }
-        $conflicts = Get-ConflictItems $gameDir
-        $otherPlugins = Get-ThirdPartyBepInExPlugins $gameDir
+        $conflicts = @(Get-ConflictItems $gameDir)
+        $otherPlugins = @(Get-ThirdPartyBepInExPlugins $gameDir)
     }
 
     return @{
@@ -310,11 +427,11 @@ function Get-StatusObj {
         mpInstalled      = $mpInstalled
         mpVersion        = $mpVersion
         fontMode         = $fontMode
-        conflicts        = $conflicts
-        otherPlugins     = $otherPlugins
+        conflicts        = @($conflicts)
+        otherPlugins     = @($otherPlugins)
         bundledVersion   = if ($localManifest) { $localManifest.version } else { "未知" }
-        bundledChangelog = if ($localManifest) { $localManifest.changelog } else { @() }
-        bundledHistory   = if ($localManifest -and $localManifest.history) { $localManifest.history } else { @() }
+        bundledChangelog = if ($localManifest) { @($localManifest.changelog) } else { @() }
+        bundledHistory   = if ($localManifest -and $localManifest.history) { @($localManifest.history) } else { @() }
         remoteConfigured = (Is-RemoteConfigured $cfg)
         remoteRepo       = if ($cfg -and (Test-ValidRepoSlug $cfg.repo)) { $cfg.repo } else { "" }
         remoteBranch     = if ($cfg -and $cfg.branch) { $cfg.branch } else { "main" }
@@ -323,27 +440,28 @@ function Get-StatusObj {
 
 function Invoke-CheckUpdate {
     $cfg = Get-UpdateConfig
-    $localManifest = Read-JsonFile (Join-Path $RootDir "manifest.json")
+    $localManifest = Read-JsonFileSafe (Join-Path $RootDir "manifest.json")
     $st = Get-StatusObj
     if (-not (Is-RemoteConfigured $cfg)) {
-        $cmp = Compare-SemVer $localManifest.version $st.cnVersion
+        $localVer = if ($localManifest) { $localManifest.version } else { "未知" }
+        $cmp = Compare-SemVer $localVer $st.cnVersion
         $hasUpd = (-not $st.cnInstalled) -or ($null -eq $cmp) -or ($cmp -gt 0)
         return @{
             ok        = $true
             source    = "local"
-            latest    = $localManifest.version
+            latest    = $localVer
             current   = $st.cnVersion
             hasUpdate = $hasUpd
-            updatedAt = $localManifest.updatedAt
-            changelog = $localManifest.changelog
-            history   = if ($localManifest.history) { $localManifest.history } else { @() }
-            message   = "尚未配置 GitHub 远端仓库，当前对比本地内置包 v$($localManifest.version)。"
+            updatedAt = if ($localManifest) { $localManifest.updatedAt } else { "" }
+            changelog = if ($localManifest) { @($localManifest.changelog) } else { @() }
+            history   = if ($localManifest -and $localManifest.history) { @($localManifest.history) } else { @() }
+            message   = "尚未配置 GitHub 远端仓库，当前对比本地内置包 v$localVer。"
         }
     }
     $res = Fetch-RemoteBytes "manifest.json" {
         param($b)
         try {
-            $m = Parse-JsonStrict (Decode-Utf8Text $b)
+            $m = Parse-JsonStrict (Decode-Utf8Strict $b)
             return (Validate-ManifestObj $m)
         } catch { return $false }
     }
@@ -355,18 +473,20 @@ function Invoke-CheckUpdate {
             current   = $st.cnVersion
             hasUpdate = $false
             changelog = @()
-            history   = if ($localManifest -and $localManifest.history) { $localManifest.history } else { @() }
+            history   = if ($localManifest -and $localManifest.history) { @($localManifest.history) } else { @() }
             message   = "无法连接 GitHub 及国内镜像线路（或远端清单校验未通过），可先使用本地离线包。"
         }
     }
-    $remote = Parse-JsonStrict (Decode-Utf8Text $res.bytes)
+    $remote = Parse-JsonStrict (Decode-Utf8Strict $res.bytes)
     $cmp = Compare-SemVer $remote.version $st.cnVersion
     $hasUpd = (-not $st.cnInstalled) -or ($null -eq $cmp) -or ($cmp -gt 0)
     $msg = if (-not $st.cnInstalled) {
         "尚未安装汉化，云端最新为 v$($remote.version)（$($remote.updatedAt)）"
-    } elseif ($null -ne $cmp -and $cmp -gt 0) {
+    } elseif ($null -eq $cmp) {
+        "本地版本状态无法识别（$($st.cnVersion)），可点更新修复至 v$($remote.version)"
+    } elseif ($cmp -gt 0) {
         "发现新版 v$($remote.version)（$($remote.updatedAt)）"
-    } elseif ($null -ne $cmp -and $cmp -lt 0) {
+    } elseif ($cmp -lt 0) {
         "当前本地版本 v$($st.cnVersion) 高于云端 v$($remote.version)（不会自动降级）"
     } else {
         "当前已是最新版本 v$($remote.version)"
@@ -379,16 +499,19 @@ function Invoke-CheckUpdate {
         current   = $st.cnVersion
         hasUpdate = $hasUpd
         updatedAt = $remote.updatedAt
-        changelog = $remote.changelog
-        history   = if ($remote.history) { $remote.history } else { @() }
+        changelog = @($remote.changelog)
+        history   = if ($remote.history) { @($remote.history) } else { @() }
         message   = $msg
     }
 }
 
 function Ensure-BepInEx($gameDir) {
-    $bepCore = Join-Path $gameDir "BepInEx\core\BepInEx.dll"
-    $winhttp = Join-Path $gameDir "winhttp.dll"
-    if ((Test-Path -LiteralPath $bepCore) -and (Test-Path -LiteralPath $winhttp)) { return "BepInEx 已就绪" }
+    $bepSt = Get-BepInExState $gameDir
+    if ($bepSt.state -eq "ready") { return $bepSt.message }
+    if ($bepSt.state -ne "missing") {
+        throw $bepSt.message
+    }
+
     $localBase = Join-Path $RootDir "payload\bepinex_base"
     if (Test-Path -LiteralPath $localBase) {
         Copy-Item -Path (Join-Path $localBase "*") -Destination $gameDir -Recurse -Force
@@ -432,149 +555,191 @@ function Invoke-InstallOrUpdateCN([bool]$preferRemote, [bool]$allowDowngrade = $
     if (-not (Test-ValidGameDir $gameDir)) {
         return @{ ok = $false; message = "未检测到 White Knuckle 游戏目录，请先在页面上方指定游戏路径。" }
     }
-    if (Get-Process -Name 'White Knuckle' -ErrorAction SilentlyContinue) {
-        return @{ ok = $false; message = "检测到游戏正在运行，请先完全退出 White Knuckle 再点更新（避免 DLL 文件被占用）。" }
-    }
-
-    $logs = @()
-    $cfg = Get-UpdateConfig
-    $useRemote = $preferRemote -and (Is-RemoteConfigured $cfg)
-    $manifest = $null
-    $usedSource = "本地内置包"
-
-    if ($useRemote) {
-        $script:ResolvedRef = $null
-        $script:RefAttempted = $false
-        $mRes = Fetch-RemoteBytes "manifest.json" {
-            param($b)
-            try {
-                $m = Parse-JsonStrict (Decode-Utf8Text $b)
-                return (Validate-ManifestObj $m)
-            } catch { return $false }
-        }
-        if ($mRes) {
-            $manifest = Parse-JsonStrict (Decode-Utf8Text $mRes.bytes)
-            $usedSource = "云端仓库 ($($cfg.repo))"
-        } else {
-            $logs += "云端线路不可达，自动回退到本地内置包检查。"
-            $useRemote = $false
-        }
-    }
-    if (-not $manifest) {
-        $manifest = Read-JsonFile (Join-Path $RootDir "manifest.json")
-        Validate-ManifestObj $manifest | Out-Null
-    }
-
-    # Anti-downgrade check when falling back to an older offline bundle
-    $curStatus = Get-StatusObj
-    if ($curStatus.cnInstalled -and -not $allowDowngrade) {
-        $cmp = Compare-SemVer $manifest.version $curStatus.cnVersion
-        if ($null -ne $cmp -and $cmp -lt 0) {
-            return @{
-                ok      = $false
-                logs    = $logs
-                message = "已阻止降级：当前已安装 v$($curStatus.cnVersion)，而当前可用包（$usedSource）为较旧的 v$($manifest.version)。"
-            }
-        }
-    }
-
-    # Stage & verify ALL payload files before touching the game directory
-    $guid = [System.Guid]::NewGuid().ToString("N")
-    $stageDir = Join-Path $env:TEMP "wkcn_stage_$guid"
-    $backupDir = Join-Path $env:TEMP "wkcn_backup_$guid"
-    $targetDir = Join-Path $gameDir "BepInEx\plugins\WhiteKnuckleCN"
-    $switched = $false
-
-    try {
-        New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
-        foreach ($f in $manifest.files) {
-            $stageFile = Join-Path $stageDir $f.name
-            $expectedSha = $f.sha256.ToUpper()
-            $expectedSize = [long]$f.size
-
-            if ($useRemote) {
-                $fRes = Fetch-RemoteBytes $f.path {
-                    param($b)
-                    if ($b.Length -ne $expectedSize) { return $false }
-                    $sha = [System.Security.Cryptography.SHA256]::Create()
-                    try {
-                        $h = ([System.BitConverter]::ToString($sha.ComputeHash($b)) -replace '-', '').ToUpper()
-                        return ($h -eq $expectedSha)
-                    } finally { $sha.Dispose() }
-                }
-                if (-not $fRes) {
-                    throw "下载或校验 $($f.name) 失败（所有镜像均未通过大小/SHA-256 校验），已中止更新，原版本未改动。"
-                }
-                [System.IO.File]::WriteAllBytes($stageFile, $fRes.bytes)
-            } else {
-                $srcFile = Join-Path $RootDir ($f.path -replace '/', '\')
-                if (-not (Test-Path -LiteralPath $srcFile)) { throw "缺少本地文件：$srcFile" }
-                Copy-Item -LiteralPath $srcFile -Destination $stageFile -Force
-            }
-
-            $actualSize = (Get-Item -LiteralPath $stageFile).Length
-            $actualSha  = Get-FileSha256 $stageFile
-            if ($actualSize -ne $expectedSize -or $actualSha -ne $expectedSha) {
-                throw "$($f.name) 完整性校验失败（预期 $expectedSize B / $expectedSha），已中止更新，原版本未改动。"
-            }
-            if ($f.name -like "*.json") {
-                # Ensure JSON syntax is valid before swap (case-sensitive safe)
-                Test-JsonFileSyntax $stageFile
-            }
-            $logs += "校验通过 $($f.name) ($([Math]::Round($actualSize / 1KB, 1)) KB)"
-        }
-
-        # Re-check game process right before touching game files
+    return (Invoke-WithGameLock $gameDir {
         if (Get-Process -Name 'White Knuckle' -ErrorAction SilentlyContinue) {
-            throw "更新准备完成前检测到游戏已启动，已中止写入。"
+            return @{ ok = $false; message = "检测到游戏正在运行，请先完全退出 White Knuckle 再点更新（避免 DLL 文件被占用）。" }
         }
 
-        $logs += (Ensure-BepInEx $gameDir)
+        $logs = @()
+        $cfg = Get-UpdateConfig
+        $useRemote = $preferRemote -and (Is-RemoteConfigured $cfg)
+        $manifest = $null
+        $usedSource = "本地内置包"
 
-        # Backup current plugin dir for rollback
-        if (Test-Path -LiteralPath $targetDir) {
-            Copy-Item -LiteralPath $targetDir -Destination $backupDir -Recurse -Force
-        } else {
-            New-Item -ItemType Directory -Force -Path $targetDir | Out-Null
-        }
-
-        $switched = $true
-        foreach ($f in $manifest.files) {
-            Copy-Item -LiteralPath (Join-Path $stageDir $f.name) -Destination (Join-Path $targetDir $f.name) -Force
-        }
-
-        Write-JsonFile (Join-Path $targetDir "version.json") @{
-            version   = $manifest.version
-            updatedAt = $manifest.updatedAt
-            source    = $usedSource
-        }
-
-        return @{
-            ok      = $true
-            version = $manifest.version
-            source  = $usedSource
-            logs    = $logs
-            message = "汉化已成功更新至 v$($manifest.version)（来源：$usedSource）"
-        }
-    } catch {
-        if ($switched -and (Test-Path -LiteralPath $backupDir)) {
-            try {
-                if (Test-Path -LiteralPath $targetDir) {
-                    Remove-Item -LiteralPath $targetDir -Recurse -Force -ErrorAction SilentlyContinue
-                }
-                Copy-Item -LiteralPath $backupDir -Destination $targetDir -Recurse -Force
-                $logs += "写入失败，已自动回滚至更新前的备份版本。"
-            } catch {
-                $logs += "回滚失败，备份留存在：$backupDir"
+        if ($useRemote) {
+            $script:ResolvedRef = $null
+            $script:RefAttempted = $false
+            $mRes = Fetch-RemoteBytes "manifest.json" {
+                param($b)
+                try {
+                    $m = Parse-JsonStrict (Decode-Utf8Strict $b)
+                    return (Validate-ManifestObj $m)
+                } catch { return $false }
+            }
+            if ($mRes) {
+                $manifest = Parse-JsonStrict (Decode-Utf8Strict $mRes.bytes)
+                $usedSource = "云端仓库 ($($cfg.repo))"
+            } else {
+                $logs += "云端线路不可达，自动回退到本地内置包检查。"
+                $useRemote = $false
             }
         }
-        throw
-    } finally {
-        Remove-Item -LiteralPath $stageDir -Recurse -Force -ErrorAction SilentlyContinue
-        if (Test-Path -LiteralPath $backupDir) {
-            Remove-Item -LiteralPath $backupDir -Recurse -Force -ErrorAction SilentlyContinue
+        if (-not $manifest) {
+            $manifest = Read-JsonFile (Join-Path $RootDir "manifest.json")
+            Validate-ManifestObj $manifest | Out-Null
         }
-    }
+
+        $curStatus = Get-StatusObj
+        if ($curStatus.cnInstalled -and -not $allowDowngrade) {
+            $cmp = Compare-SemVer $manifest.version $curStatus.cnVersion
+            if ($null -ne $cmp -and $cmp -lt 0) {
+                return @{
+                    ok      = $false
+                    logs    = $logs
+                    message = "已阻止降级：当前已安装 v$($curStatus.cnVersion)，而当前可用包（$usedSource）为较旧的 v$($manifest.version)。"
+                }
+            }
+        }
+
+        # Check BepInEx compatibility BEFORE writing anything
+        $bepPre = Get-BepInExState $gameDir
+        if ($bepPre.state -ne "ready" -and $bepPre.state -ne "missing") {
+            return @{ ok = $false; logs = $logs; message = $bepPre.message }
+        }
+
+        # Stage & verify ALL payload files before touching the game directory
+        $guid = [System.Guid]::NewGuid().ToString("N")
+        $stageDir = Join-Path $env:TEMP "wkcn_stage_$guid"
+        $backupDir = Join-Path $env:TEMP "wkcn_backup_$guid"
+        $targetDir = Join-Path $gameDir "BepInEx\plugins\WhiteKnuckleCN"
+        $hadExistingDir = Test-Path -LiteralPath $targetDir
+        $createdTargetDir = $false
+        $writtenFiles = @()
+        $switched = $false
+        $keepBackup = $false
+
+        try {
+            New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
+            foreach ($f in $manifest.files) {
+                $stageFile = Join-Path $stageDir $f.name
+                $expectedSha = $f.sha256.ToUpper()
+                $expectedSize = [long]$f.size
+
+                if ($useRemote) {
+                    $fRes = Fetch-RemoteBytes $f.path {
+                        param($b)
+                        if ($b.Length -ne $expectedSize) { return $false }
+                        $sha = [System.Security.Cryptography.SHA256]::Create()
+                        try {
+                            $h = ([System.BitConverter]::ToString($sha.ComputeHash($b)) -replace '-', '').ToUpper()
+                            return ($h -eq $expectedSha)
+                        } finally { $sha.Dispose() }
+                    }
+                    if (-not $fRes) {
+                        throw "下载或校验 $($f.name) 失败（所有镜像均未通过大小/SHA-256 校验），已中止更新，原版本未改动。"
+                    }
+                    [System.IO.File]::WriteAllBytes($stageFile, $fRes.bytes)
+                } else {
+                    $srcFile = Join-Path $RootDir ($f.path -replace '/', '\')
+                    if (-not (Test-Path -LiteralPath $srcFile)) { throw "缺少本地文件：$srcFile" }
+                    Copy-Item -LiteralPath $srcFile -Destination $stageFile -Force
+                }
+
+                $actualSize = (Get-Item -LiteralPath $stageFile).Length
+                $actualSha  = Get-FileSha256 $stageFile
+                if ($actualSize -ne $expectedSize -or $actualSha -ne $expectedSha) {
+                    throw "$($f.name) 完整性校验失败（预期 $expectedSize B / $expectedSha），已中止更新，原版本未改动。"
+                }
+                if ($f.name -like "*.json") {
+                    Test-JsonFileSyntax $stageFile
+                }
+                $logs += "校验通过 $($f.name) ($([Math]::Round($actualSize / 1KB, 1)) KB)"
+            }
+
+            if (Get-Process -Name 'White Knuckle' -ErrorAction SilentlyContinue) {
+                throw "更新准备完成前检测到游戏已启动，已中止写入。"
+            }
+
+            $logs += (Ensure-BepInEx $gameDir)
+
+            if ($hadExistingDir) {
+                Copy-Item -LiteralPath $targetDir -Destination $backupDir -Recurse -Force
+            } else {
+                New-Item -ItemType Directory -Force -Path $targetDir | Out-Null
+                $createdTargetDir = $true
+            }
+
+            $switched = $true
+            foreach ($f in $manifest.files) {
+                $dst = Join-Path $targetDir $f.name
+                Copy-Item -LiteralPath (Join-Path $stageDir $f.name) -Destination $dst -Force
+                $writtenFiles += $dst
+            }
+
+            # Post-write integrity verification before updating version.json
+            foreach ($f in $manifest.files) {
+                $dst = Join-Path $targetDir $f.name
+                if (-not (Test-Path -LiteralPath $dst)) { throw "写入后复查缺失：$($f.name)" }
+                if ((Get-Item -LiteralPath $dst).Length -ne [long]$f.size -or (Get-FileSha256 $dst) -ne $f.sha256.ToUpper()) {
+                    throw "写入后复查校验失败：$($f.name)"
+                }
+            }
+
+            Write-JsonFile (Join-Path $targetDir "version.json") @{
+                version   = $manifest.version
+                updatedAt = $manifest.updatedAt
+                source    = $usedSource
+            }
+
+            return @{
+                ok      = $true
+                version = $manifest.version
+                source  = $usedSource
+                logs    = $logs
+                message = "汉化已成功更新至 v$($manifest.version)（来源：$usedSource）"
+            }
+        } catch {
+            $origErr = $_.Exception.Message
+            if ($switched) {
+                if ($hadExistingDir -and (Test-Path -LiteralPath $backupDir)) {
+                    try {
+                        if (Test-Path -LiteralPath $targetDir) {
+                            Remove-Item -LiteralPath $targetDir -Recurse -Force
+                        }
+                        Copy-Item -LiteralPath $backupDir -Destination $targetDir -Recurse -Force
+                        if (-not (Test-Path -LiteralPath (Join-Path $targetDir "WhiteKnuckleCN.dll"))) {
+                            throw "回滚后未检测到原 WhiteKnuckleCN.dll"
+                        }
+                        throw "$origErr（已自动回滚恢复更新前的旧版本）"
+                    } catch {
+                        $rbErr = $_.Exception.Message
+                        if ($rbErr -like "*已自动回滚恢复更新前的旧版本*") { throw }
+                        # NEVER delete backup if rollback failed!
+                        $keepBackup = $true
+                        throw "$origErr；自动回滚也失败（$rbErr），已永久保留原版本备份于：$backupDir"
+                    }
+                } else {
+                    # First-time install failed: clean up partial files created by this attempt
+                    try {
+                        if ($createdTargetDir -and (Test-Path -LiteralPath $targetDir)) {
+                            Remove-Item -LiteralPath $targetDir -Recurse -Force -ErrorAction SilentlyContinue
+                        } else {
+                            foreach ($wf in $writtenFiles) {
+                                Remove-Item -LiteralPath $wf -Force -ErrorAction SilentlyContinue
+                            }
+                        }
+                    } catch {}
+                    throw "$origErr（首次安装失败，已清理本次写入的残留文件）"
+                }
+            }
+            throw
+        } finally {
+            Remove-Item -LiteralPath $stageDir -Recurse -Force -ErrorAction SilentlyContinue
+            if (-not $keepBackup -and (Test-Path -LiteralPath $backupDir)) {
+                Remove-Item -LiteralPath $backupDir -Recurse -Force -ErrorAction SilentlyContinue
+            }
+        }
+    })
 }
 
 function Invoke-InstallMP {
@@ -582,139 +747,207 @@ function Invoke-InstallMP {
     if (-not (Test-ValidGameDir $gameDir)) {
         return @{ ok = $false; message = "未检测到游戏目录。" }
     }
-    if (Get-Process -Name 'White Knuckle' -ErrorAction SilentlyContinue) {
-        return @{ ok = $false; message = "请先退出游戏再安装联机 Mod。" }
-    }
-
-    $cfg = Get-UpdateConfig
-    $dst = Join-Path $gameDir "BepInEx\plugins\WK_Simple_Multi-Simple_Multi_Player"
-    $guid = [System.Guid]::NewGuid().ToString("N")
-    $tmpZip = Join-Path $env:TEMP "wk_smp_$guid.zip"
-    $stageDir = Join-Path $env:TEMP "wk_smp_stage_$guid"
-    $backupDir = Join-Path $env:TEMP "wk_smp_backup_$guid"
-    $logs = @()
-    $switched = $false
-
-    try {
-        Invoke-WebRequest -Uri $cfg.multiplayerModUrl -OutFile $tmpZip -UseBasicParsing -TimeoutSec 30
-        if (-not (Test-Path -LiteralPath $tmpZip) -or (Get-Item -LiteralPath $tmpZip).Length -lt 10000) {
-            throw "联机 Mod 下载文件异常，已中止安装。"
-        }
-        New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
-        Expand-Archive -LiteralPath $tmpZip -DestinationPath $stageDir -Force
-        $dllHit = Get-ChildItem -LiteralPath $stageDir -Recurse -Filter "WKMultiPlayerMod.dll" -ErrorAction SilentlyContinue
-        if (-not $dllHit) {
-            throw "压缩包中未检测到 WKMultiPlayerMod.dll，已中止安装，原联机 Mod 未改动。"
-        }
-
+    return (Invoke-WithGameLock $gameDir {
         if (Get-Process -Name 'White Knuckle' -ErrorAction SilentlyContinue) {
-            throw "安装前检测到游戏已启动，已中止写入。"
+            return @{ ok = $false; message = "请先退出游戏再安装联机 Mod。" }
         }
 
-        $logs += (Ensure-BepInEx $gameDir)
+        $bepPre = Get-BepInExState $gameDir
+        if ($bepPre.state -ne "ready" -and $bepPre.state -ne "missing") {
+            return @{ ok = $false; message = $bepPre.message }
+        }
 
-        if (Test-Path -LiteralPath $dst) {
-            Copy-Item -LiteralPath $dst -Destination $backupDir -Recurse -Force
+        $cfg = Get-UpdateConfig
+        $targetVer = $cfg.multiplayerModVersion
+        $dst = Join-Path $gameDir "BepInEx\plugins\WK_Simple_Multi-Simple_Multi_Player"
+        $plugRoot = Join-Path $gameDir "BepInEx\plugins"
+        if (Test-Path -LiteralPath $plugRoot) {
+            $existingDlls = @(Get-ChildItem -LiteralPath $plugRoot -Recurse -Filter "WKMultiPlayerMod.dll" -ErrorAction SilentlyContinue)
+            if ($existingDlls.Count -gt 1) {
+                $paths = ($existingDlls | ForEach-Object { $_.FullName }) -join "；"
+                return @{ ok = $false; message = "检测到游戏目录中已存在 $($existingDlls.Count) 份联机 Mod（$paths），请先手动清理重复副本后再安装。" }
+            }
+            if ($existingDlls.Count -eq 1) {
+                $existingDir = Split-Path -Parent $existingDlls[0].FullName
+                $em = Read-JsonFileSafe (Join-Path $existingDir "manifest.json")
+                if ($em -and $em.version_number) {
+                    $cmp = Compare-SemVer $targetVer $em.version_number
+                    if ($null -ne $cmp -and $cmp -lt 0) {
+                        return @{ ok = $false; message = "已阻止降级：当前已安装更高版本联机 Mod v$($em.version_number)，配置目标版本为 v$targetVer。" }
+                    }
+                }
+                # Update existing directory in-place to avoid duplicate copies
+                $dst = $existingDir
+            }
         }
-        $switched = $true
-        if (Test-Path -LiteralPath $dst) {
-            Remove-Item -LiteralPath $dst -Recurse -Force
-        }
-        New-Item -ItemType Directory -Force -Path $dst | Out-Null
-        Copy-Item -Path (Join-Path $stageDir "*") -Destination $dst -Recurse -Force
 
-        $logs += "已校验并安装 Simple Multi Player v$($cfg.multiplayerModVersion)"
-        return @{ ok = $true; logs = $logs; message = "联机 Mod (v$($cfg.multiplayerModVersion)) 已安装完成。" }
-    } catch {
-        if ($switched -and (Test-Path -LiteralPath $backupDir)) {
-            try {
-                if (Test-Path -LiteralPath $dst) { Remove-Item -LiteralPath $dst -Recurse -Force -ErrorAction SilentlyContinue }
-                Copy-Item -LiteralPath $backupDir -Destination $dst -Recurse -Force
-            } catch {}
+        $guid = [System.Guid]::NewGuid().ToString("N")
+        $tmpZip = Join-Path $env:TEMP "wk_smp_$guid.zip"
+        $stageDir = Join-Path $env:TEMP "wk_smp_stage_$guid"
+        $backupDir = Join-Path $env:TEMP "wk_smp_backup_$guid"
+        $hadExistingDir = Test-Path -LiteralPath $dst
+        $logs = @()
+        $switched = $false
+        $keepBackup = $false
+
+        try {
+            Invoke-WebRequest -Uri $cfg.multiplayerModUrl -OutFile $tmpZip -UseBasicParsing -TimeoutSec 30
+            if (-not (Test-Path -LiteralPath $tmpZip)) { throw "联机 Mod 下载失败。" }
+            $zipLen = (Get-Item -LiteralPath $tmpZip).Length
+            if ($cfg.multiplayerModSize -and $zipLen -ne [long]$cfg.multiplayerModSize) {
+                throw "联机 Mod 压缩包大小不匹配（预期 $($cfg.multiplayerModSize) B，实际 $zipLen B），已中止安装。"
+            }
+            if ($cfg.multiplayerModSha256) {
+                $actualSha = Get-FileSha256 $tmpZip
+                if ($actualSha -ne $cfg.multiplayerModSha256.ToUpper()) {
+                    throw "联机 Mod 压缩包 SHA-256 校验不匹配，已中止安装。"
+                }
+                $logs += "联机 Mod 压缩包 SHA-256 校验通过"
+            }
+
+            New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
+            Expand-Archive -LiteralPath $tmpZip -DestinationPath $stageDir -Force
+            $dllHit = @(Get-ChildItem -LiteralPath $stageDir -Recurse -Filter "WKMultiPlayerMod.dll" -ErrorAction SilentlyContinue)
+            if ($dllHit.Count -eq 0) {
+                throw "压缩包中未检测到 WKMultiPlayerMod.dll，已中止安装，原联机 Mod 未改动。"
+            }
+
+            if (Get-Process -Name 'White Knuckle' -ErrorAction SilentlyContinue) {
+                throw "安装前检测到游戏已启动，已中止写入。"
+            }
+
+            $logs += (Ensure-BepInEx $gameDir)
+
+            if ($hadExistingDir) {
+                Copy-Item -LiteralPath $dst -Destination $backupDir -Recurse -Force
+            }
+            $switched = $true
+            if (Test-Path -LiteralPath $dst) {
+                Remove-Item -LiteralPath $dst -Recurse -Force
+            }
+            New-Item -ItemType Directory -Force -Path $dst | Out-Null
+            Copy-Item -Path (Join-Path $stageDir "*") -Destination $dst -Recurse -Force
+
+            $postHit = @(Get-ChildItem -LiteralPath $dst -Recurse -Filter "WKMultiPlayerMod.dll" -ErrorAction SilentlyContinue)
+            if ($postHit.Count -eq 0) { throw "写入后复查未找到 WKMultiPlayerMod.dll" }
+
+            $logs += "已校验并安装 Simple Multi Player v$targetVer"
+            return @{ ok = $true; logs = $logs; message = "联机 Mod (v$targetVer) 已校验并安装完成。" }
+        } catch {
+            $origErr = $_.Exception.Message
+            if ($switched) {
+                if ($hadExistingDir -and (Test-Path -LiteralPath $backupDir)) {
+                    try {
+                        if (Test-Path -LiteralPath $dst) { Remove-Item -LiteralPath $dst -Recurse -Force }
+                        Copy-Item -LiteralPath $backupDir -Destination $dst -Recurse -Force
+                        throw "$origErr（已自动回滚恢复旧版联机 Mod）"
+                    } catch {
+                        $rbErr = $_.Exception.Message
+                        if ($rbErr -like "*已自动回滚恢复旧版联机 Mod*") { throw }
+                        $keepBackup = $true
+                        throw "$origErr；回滚联机 Mod 失败（$rbErr），已保留原备份于：$backupDir"
+                    }
+                } else {
+                    Remove-Item -LiteralPath $dst -Recurse -Force -ErrorAction SilentlyContinue
+                    throw "$origErr（首次安装失败，已清理本次写入残留）"
+                }
+            }
+            throw
+        } finally {
+            Remove-Item -LiteralPath $tmpZip -Force -ErrorAction SilentlyContinue
+            Remove-Item -LiteralPath $stageDir -Recurse -Force -ErrorAction SilentlyContinue
+            if (-not $keepBackup -and (Test-Path -LiteralPath $backupDir)) {
+                Remove-Item -LiteralPath $backupDir -Recurse -Force -ErrorAction SilentlyContinue
+            }
         }
-        throw
-    } finally {
-        Remove-Item -LiteralPath $tmpZip -Force -ErrorAction SilentlyContinue
-        Remove-Item -LiteralPath $stageDir -Recurse -Force -ErrorAction SilentlyContinue
-        Remove-Item -LiteralPath $backupDir -Recurse -Force -ErrorAction SilentlyContinue
-    }
+    })
 }
 
 function Move-ToQuarantine($gameDir, [string]$category, [string[]]$relPaths) {
     $ts = (Get-Date).ToString("yyyyMMdd_HHmmss")
-    $qRoot = Join-Path $gameDir "_WhiteKnuckleCN_Backup\${category}_${ts}"
+    $shortId = [System.Guid]::NewGuid().ToString("N").Substring(0, 6)
+    $qRoot = Join-Path $gameDir "_WhiteKnuckleCN_Backup\${category}_${ts}_${shortId}"
     $moved = @()
-    foreach ($rel in $relPaths) {
-        $src = Join-Path $gameDir $rel
-        if (Test-Path -LiteralPath $src) {
-            $dst = Join-Path $qRoot $rel
-            $dstParent = Split-Path -Parent $dst
-            if (-not (Test-Path -LiteralPath $dstParent)) {
-                New-Item -ItemType Directory -Force -Path $dstParent | Out-Null
+    try {
+        foreach ($rel in $relPaths) {
+            $src = Join-Path $gameDir $rel
+            if (Test-Path -LiteralPath $src) {
+                $dst = Join-Path $qRoot $rel
+                $dstParent = Split-Path -Parent $dst
+                if (-not (Test-Path -LiteralPath $dstParent)) {
+                    New-Item -ItemType Directory -Force -Path $dstParent | Out-Null
+                }
+                Move-Item -LiteralPath $src -Destination $dst -Force
+                $moved += $rel
             }
-            Move-Item -LiteralPath $src -Destination $dst -Force
-            $moved += $rel
         }
+    } catch {
+        $already = if ($moved.Count -gt 0) { "（此前已移入备份目录 $qRoot 的项目：" + ($moved -join ", ") + "）" } else { "" }
+        throw "移动项目失败：$($_.Exception.Message)$already"
     }
-    return @{ moved = $moved; backupDir = $qRoot }
+    return @{ moved = @($moved); backupDir = $qRoot }
 }
 
 function Invoke-CleanConflicts {
     $gameDir = Find-GameDir
     if (-not (Test-ValidGameDir $gameDir)) { return @{ ok = $false; message = "未检测到游戏目录。" } }
-    if (Get-Process -Name 'White Knuckle' -ErrorAction SilentlyContinue) {
-        return @{ ok = $false; message = "请先退出游戏再清理冲突文件。" }
-    }
-    $targets = Get-ConflictItems $gameDir
-    if ($targets.Count -eq 0) {
-        return @{ ok = $true; removed = @(); message = "目录很干净，没有发现已知冲突文件。" }
-    }
-    $res = Move-ToQuarantine $gameDir "conflicts" $targets
-    return @{
-        ok        = $true
-        removed   = $res.moved
-        backupDir = $res.backupDir
-        message   = "已将 $($res.moved.Count) 项冲突文件移入可恢复备份目录（不直接删除，未触碰 Mods/UserData）：" + ($res.moved -join ", ") + "。备份位置：$($res.backupDir)"
-    }
+    return (Invoke-WithGameLock $gameDir {
+        if (Get-Process -Name 'White Knuckle' -ErrorAction SilentlyContinue) {
+            return @{ ok = $false; message = "请先退出游戏再清理冲突文件。" }
+        }
+        $targets = @(Get-ConflictItems $gameDir)
+        if ($targets.Count -eq 0) {
+            return @{ ok = $true; removed = @(); message = "目录很干净，没有发现已知冲突文件。" }
+        }
+        $res = Move-ToQuarantine $gameDir "conflicts" $targets
+        return @{
+            ok        = $true
+            removed   = @($res.moved)
+            backupDir = $res.backupDir
+            message   = "已将 $($res.moved.Count) 项冲突文件移入可恢复备份目录（不直接删除，未触碰 Mods/UserData）：" + ($res.moved -join ", ") + "。备份位置：$($res.backupDir)"
+        }
+    })
 }
 
 function Invoke-Uninstall([bool]$removeAll) {
     $gameDir = Find-GameDir
     if (-not (Test-ValidGameDir $gameDir)) { return @{ ok = $false; message = "未检测到游戏目录。" } }
-    if (Get-Process -Name 'White Knuckle' -ErrorAction SilentlyContinue) {
-        return @{ ok = $false; message = "请先退出游戏再执行卸载。" }
-    }
-    if ($removeAll) {
-        $others = Get-ThirdPartyBepInExPlugins $gameDir
-        if ($others.Count -gt 0) {
+    return (Invoke-WithGameLock $gameDir {
+        if (Get-Process -Name 'White Knuckle' -ErrorAction SilentlyContinue) {
+            return @{ ok = $false; message = "请先退出游戏再执行卸载。" }
+        }
+        if ($removeAll) {
+            $others = @(Get-ThirdPartyBepInExPlugins $gameDir)
+            if ($others.Count -gt 0) {
+                return @{
+                    ok      = $false
+                    message = "检测到 BepInEx\plugins 中存在其他非本工具管理的 Mod（" + ($others -join ", ") + "），为避免误删已拦截整体移除。请先使用「仅卸载汉化」或手动处理其他 Mod 后再试。"
+                }
+            }
+            $res = Move-ToQuarantine $gameDir "uninstall_all" @("BepInEx", "winhttp.dll", "doorstop_config.ini", ".doorstop_version")
+            if ($res.moved.Count -eq 0) {
+                return @{ ok = $true; message = "游戏目录中未检测到 BepInEx 或本工具文件。" }
+            }
             return @{
-                ok      = $false
-                message = "检测到 BepInEx\plugins 中存在其他非本工具管理的 Mod（" + ($others -join ", ") + "），为避免误删已拦截整体移除。请先使用「仅卸载汉化」或手动处理其他 Mod 后再试。"
+                ok      = $true
+                message = "已将 BepInEx、汉化与本工具安装的联机 Mod 移入可恢复备份目录：$($res.backupDir)（如需彻底释放空间可手动删除该备份目录）。"
+            }
+        } else {
+            $res = Move-ToQuarantine $gameDir "uninstall_cn" @("BepInEx\plugins\WhiteKnuckleCN")
+            if ($res.moved.Count -eq 0) {
+                return @{ ok = $true; message = "当前未安装中文汉化插件。" }
+            }
+            return @{
+                ok      = $true
+                message = "已卸载中文汉化插件并备份至 $($res.backupDir)（BepInEx 与其他 Mod 保持完好）。"
             }
         }
-        $res = Move-ToQuarantine $gameDir "uninstall_all" @("BepInEx", "winhttp.dll", "doorstop_config.ini", ".doorstop_version")
-        if ($res.moved.Count -eq 0) {
-            return @{ ok = $true; message = "游戏目录中未检测到 BepInEx 或本工具文件。" }
-        }
-        return @{
-            ok      = $true
-            message = "已将 BepInEx、汉化与本工具安装的联机 Mod 移入可恢复备份目录：$($res.backupDir)（如需彻底释放空间可手动删除该备份目录）。"
-        }
-    } else {
-        $res = Move-ToQuarantine $gameDir "uninstall_cn" @("BepInEx\plugins\WhiteKnuckleCN")
-        if ($res.moved.Count -eq 0) {
-            return @{ ok = $true; message = "当前未安装中文汉化插件。" }
-        }
-        return @{
-            ok      = $true
-            message = "已卸载中文汉化插件并备份至 $($res.backupDir)（BepInEx 与其他 Mod 保持完好）。"
-        }
-    }
+    })
 }
 
 function Read-CaseSensitiveDict($path) {
     $bytes = [System.IO.File]::ReadAllBytes($path)
-    $raw = Decode-Utf8Text $bytes
+    $raw = Decode-Utf8Strict $bytes
     $ser = New-Object System.Web.Script.Serialization.JavaScriptSerializer
     $ser.MaxJsonLength = 67108864
     return $ser.Deserialize($raw, [System.Collections.Generic.Dictionary[string, string]])
@@ -759,7 +992,7 @@ function Invoke-SearchDict($query) {
             if ($hits.Count -ge 40) { break }
         }
     }
-    return @{ ok = $true; items = $hits; file = $uiPath }
+    return @{ ok = $true; items = @($hits); file = $uiPath }
 }
 
 function Invoke-EditDict($key, $newVal) {
@@ -768,15 +1001,16 @@ function Invoke-EditDict($key, $newVal) {
     if (-not (Test-ValidGameDir $gameDir)) {
         return @{ ok = $false; message = "未检测到游戏目录，无法写入词库（请先安装汉化）。" }
     }
-    $target = Join-Path $gameDir "BepInEx\plugins\WhiteKnuckleCN\zh_ui.json"
-    if (-not (Test-Path -LiteralPath $target)) {
-        return @{ ok = $false; message = "游戏目录中未找到 zh_ui.json，请先安装汉化。" }
-    }
-    # Only modify the installed game dictionary; never mutate bundled payload/ (keeps offline manifest SHA-256 intact)
-    $dict = Read-CaseSensitiveDict $target
-    $dict[$key] = ($newVal -replace "`r`n", "`n" -replace "`r", "`n")
-    Write-CaseSensitiveDict $target $dict
-    return @{ ok = $true; message = "已保存到游戏目录词库（未改动离线内置包；注意下次在线更新汉化时官方词库会覆盖，自定义修改建议备份）。重启游戏后生效。" }
+    return (Invoke-WithGameLock $gameDir {
+        $target = Join-Path $gameDir "BepInEx\plugins\WhiteKnuckleCN\zh_ui.json"
+        if (-not (Test-Path -LiteralPath $target)) {
+            return @{ ok = $false; message = "游戏目录中未找到 zh_ui.json，请先安装汉化。" }
+        }
+        $dict = Read-CaseSensitiveDict $target
+        $dict[$key] = ($newVal -replace "`r`n", "`n" -replace "`r", "`n")
+        Write-CaseSensitiveDict $target $dict
+        return @{ ok = $true; message = "已保存到游戏目录词库（未改动离线内置包；注意下次在线更新汉化时官方词库会覆盖，自定义修改建议备份）。重启游戏后生效。" }
+    })
 }
 
 # === CLI one-click update mode ===
@@ -784,10 +1018,10 @@ if ($CliUpdateOnly) {
     Write-Host "====================================================="
     Write-Host "  White Knuckle 简体中文汉化 - 一键更新程序"
     Write-Host "====================================================="
-    $st = Get-StatusObj
-    Write-Host "游戏目录: $($st.gameDir)"
-    Write-Host "当前版本: $($st.cnVersion)"
     try {
+        $st = Get-StatusObj
+        Write-Host "游戏目录: $($st.gameDir)"
+        Write-Host "当前版本: $($st.cnVersion)"
         $res = Invoke-InstallOrUpdateCN $true $false
         if ($res.ok) {
             foreach ($l in $res.logs) { Write-Host "  [OK] $l" }
@@ -854,9 +1088,21 @@ function Assert-AuthorizedPost($req) {
 }
 
 function Read-BodyLimited($req) {
-    if ($req.ContentLength64 -gt 1048576) { throw "请求体超过 1 MB 上限" }
-    $sr = New-Object System.IO.StreamReader($req.InputStream, [System.Text.Encoding]::UTF8)
-    try { return $sr.ReadToEnd() } finally { $sr.Dispose() }
+    $maxBytes = 1048576
+    $ms = New-Object System.IO.MemoryStream
+    $buf = New-Object byte[] 8192
+    $total = 0
+    try {
+        while (($read = $req.InputStream.Read($buf, 0, $buf.Length)) -gt 0) {
+            $total += $read
+            if ($total -gt $maxBytes) { throw "请求体超过 1 MB 上限" }
+            $ms.Write($buf, 0, $read)
+        }
+        if ($total -eq 0) { return "" }
+        return (Decode-Utf8Strict $ms.ToArray())
+    } finally {
+        $ms.Dispose()
+    }
 }
 
 $htmlPath = Join-Path $ScriptDir "index.html"
@@ -896,8 +1142,8 @@ try {
                     $allowDowngrade = $false
                     if ($body) {
                         $jb = Parse-JsonStrict $body
-                        if ($null -ne $jb.preferRemote) { $preferRemote = [bool]$jb.preferRemote }
-                        if ($null -ne $jb.allowDowngrade) { $allowDowngrade = [bool]$jb.allowDowngrade }
+                        $preferRemote = To-StrictBool $jb.preferRemote $true
+                        $allowDowngrade = To-StrictBool $jb.allowDowngrade $false
                     }
                     Send-Response $ctx ((Invoke-InstallOrUpdateCN $preferRemote $allowDowngrade) | ConvertTo-Json -Depth 6)
                 }

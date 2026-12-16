@@ -1,134 +1,134 @@
 [
   {
-    "pattern": "^Hired into (.+?)'s game - (\\d+/\\d+)\\nid:\\s*(\\d+)$",
+    "pattern": "^Hired into (.+?)'s game - (\\d+/\\d+)\\nid:[ \\t]*(\\d+)$",
     "replacement": "已加入 $1 的房间 - $2\n房间ID: $3"
   },
   {
-    "pattern": "^(.+?)\\s+has been invited to the facility$",
+    "pattern": "^(.+?)[ \\t]+has been invited to the facility$",
     "replacement": "$1 已被邀请进入设施"
   },
   {
-    "pattern": "^Timer:\\s*(.+)$",
+    "pattern": "^Timer:[ \\t]*(.+)$",
     "replacement": "计时: $1"
   },
   {
-    "pattern": "^Run Time:\\s*(.+)$",
+    "pattern": "^Run Time:[ \\t]*(.+)$",
     "replacement": "本局用时: $1"
   },
   {
-    "pattern": "^Run Playtime:\\s*(.+)$",
+    "pattern": "^Run Playtime:[ \\t]*(.+)$",
     "replacement": "本局时长: $1"
   },
   {
-    "pattern": "^Total Items Used:\\s*(.+)$",
+    "pattern": "^Total Items Used:[ \\t]*(.+)$",
     "replacement": "累计使用道具: $1"
   },
   {
-    "pattern": "^Rope Placed:\\s*(.+)$",
+    "pattern": "^Rope Placed:[ \\t]*(.+)$",
     "replacement": "布置绳索: $1"
   },
   {
-    "pattern": "^Rebar Thrown:\\s*(.+)$",
+    "pattern": "^Rebar Thrown:[ \\t]*(.+)$",
     "replacement": "投掷钢筋: $1"
   },
   {
-    "pattern": "^Pitons Placed:\\s*(.+)$",
+    "pattern": "^Pitons Placed:[ \\t]*(.+)$",
     "replacement": "打入岩钉: $1"
   },
   {
-    "pattern": "^Food Eaten:\\s*(.+)$",
+    "pattern": "^Food Eaten:[ \\t]*(.+)$",
     "replacement": "消耗食物: $1"
   },
   {
-    "pattern": "^Wins:\\s*(.+)$",
+    "pattern": "^Wins:[ \\t]*(.+)$",
     "replacement": "通关次数: $1"
   },
   {
-    "pattern": "^Total Deaths:\\s*(.+)$",
+    "pattern": "^Total Deaths:[ \\t]*(.+)$",
     "replacement": "累计死亡: $1"
   },
   {
-    "pattern": "^Deaths:\\s*(.+)$",
+    "pattern": "^Deaths:[ \\t]*(.+)$",
     "replacement": "死亡次数: $1"
   },
   {
-    "pattern": "^Kills\\s*(<color=[^>]+>)\\((\\d+)\\)$",
+    "pattern": "^Kills[ \\t]*(<color=[^>]+>)\\((\\d+)\\)$",
     "replacement": "击杀 $1($2)"
   },
   {
-    "pattern": "^Roaches Smashed\\s*(<color=[^>]+>)\\((\\d+)\\)$",
+    "pattern": "^Roaches Smashed[ \\t]*(<color=[^>]+>)\\((\\d+)\\)$",
     "replacement": "碾碎蟑螂 $1($2)"
   },
   {
-    "pattern": "^Roaches Crushed:\\s*(.+)$",
+    "pattern": "^Roaches Crushed:[ \\t]*(.+)$",
     "replacement": "踩死蟑螂: $1"
   },
   {
-    "pattern": "^Roaches Banked\\s*(<color=[^>]+>)\\((\\d+)\\)$",
+    "pattern": "^Roaches Banked[ \\t]*(<color=[^>]+>)\\((\\d+)\\)$",
     "replacement": "存入蟑螂 $1($2)"
   },
   {
-    "pattern": "^Roaches Banked:\\s*(.+)$",
+    "pattern": "^Roaches Banked:[ \\t]*(.+)$",
     "replacement": "存入蟑螂: $1"
   },
   {
-    "pattern": "^Lifetime Roaches Stored:\\s*(.+)$",
+    "pattern": "^Lifetime Roaches Stored:[ \\t]*(.+)$",
     "replacement": "累计存储蟑螂: $1"
   },
   {
-    "pattern": "^Current Roaches Stored:\\s*(.+)$",
+    "pattern": "^Current Roaches Stored:[ \\t]*(.+)$",
     "replacement": "当前存储蟑螂: $1"
   },
   {
-    "pattern": "^BANK:\\s*(.+)$",
+    "pattern": "^BANK:[ \\t]*(.+)$",
     "replacement": "银行: $1"
   },
   {
-    "pattern": "^Death Height:\\s*(.+?)\\s*Meters?$",
+    "pattern": "^Death Height:[ \\t]*(.+?)[ \\t]*Meters?$",
     "replacement": "死亡高度: $1 米"
   },
   {
-    "pattern": "^Highest Ascent:\\s*(.+?)\\s*Meters?$",
+    "pattern": "^Highest Ascent:[ \\t]*(.+?)[ \\t]*Meters?$",
     "replacement": "最高攀升: $1 米"
   },
   {
-    "pattern": "^Distance:\\s*(.+?)\\s*Meters?$",
+    "pattern": "^Distance:[ \\t]*(.+?)[ \\t]*Meters?$",
     "replacement": "距离: $1 米"
   },
   {
-    "pattern": "^Distance Climbed:\\s*(.+?)\\s*Meters?$",
+    "pattern": "^Distance Climbed:[ \\t]*(.+?)[ \\t]*Meters?$",
     "replacement": "攀爬距离: $1 米"
   },
   {
-    "pattern": "^Best Distance:\\s*(.+?)\\s*Meters?$",
+    "pattern": "^Best Distance:[ \\t]*(.+?)[ \\t]*Meters?$",
     "replacement": "最佳距离: $1 米"
   },
   {
-    "pattern": "^Average Travel Speed:\\s*(.+?)\\s*m/s$",
+    "pattern": "^Average Travel Speed:[ \\t]*(.+?)[ \\t]*m/s$",
     "replacement": "平均行进速度: $1 米/秒"
   },
   {
-    "pattern": "^Average Speed:\\s*(.+?)\\s*m/s$",
+    "pattern": "^Average Speed:[ \\t]*(.+?)[ \\t]*m/s$",
     "replacement": "平均速度: $1 米/秒"
   },
   {
-    "pattern": "^Average Ascent Rate:\\s*(.+?)\\s*m/s$",
+    "pattern": "^Average Ascent Rate:[ \\t]*(.+?)[ \\t]*m/s$",
     "replacement": "平均攀升速率: $1 米/秒"
   },
   {
-    "pattern": "^BEST CLIMB\\s*-\\s*(\\d+(?:\\.\\d+)?)\\s+METERS?\\s+AT\\s+(.+?)M/S$",
+    "pattern": "^BEST CLIMB[ \\t]*-[ \\t]*(\\d+(?:\\.\\d+)?)[ \\t]+METERS?[ \\t]+AT[ \\t]+(.+?)M/S$",
     "replacement": "最佳攀升 - $1 米（$2 米/秒）"
   },
   {
-    "pattern": "^CLIMBED\\s+(\\d+(?:\\.\\d+)?)\\s+METERS?$",
+    "pattern": "^CLIMBED[ \\t]+(\\d+(?:\\.\\d+)?)[ \\t]+METERS?$",
     "replacement": "已攀升 $1 米"
   },
   {
-    "pattern": "^DISTANCE:\\s*(\\.+)\\s*(\\d+(?:\\.\\d+)?)M$",
+    "pattern": "^DISTANCE:[ \\t]*(\\.+)[ \\t]*(\\d+(?:\\.\\d+)?)M$",
     "replacement": "距离: $1$2米"
   },
   {
-    "pattern": "^((?:<[^>]+>)*)FINAL:\\s*(.+?)((?:</[^>]+>)*)$",
+    "pattern": "^((?:<[^>]+>)*)FINAL:[ \\t]*(.+?)((?:</[^>]+>)*)$",
     "replacement": "$1最终得分: $2$3"
   },
   {
@@ -208,211 +208,211 @@
     "replacement": "参数 $1 无效, 请输入 true 或 false"
   },
   {
-    "pattern": "^Total Playtime:\\s*(.+)$",
+    "pattern": "^Total Playtime:[ \\t]*(.+)$",
     "replacement": "累计游玩时间: $1"
   },
   {
-    "pattern": "^Total Climbed:\\s*(.+?)\\s*Meters?$",
+    "pattern": "^Total Climbed:[ \\t]*(.+?)[ \\t]*Meters?$",
     "replacement": "累计攀爬: $1 米"
   },
   {
-    "pattern": "^Runs:\\s*(.+)$",
+    "pattern": "^Runs:[ \\t]*(.+)$",
     "replacement": "游玩局数: $1"
   },
   {
-    "pattern": "^Regions\\s*\\((\\d+/\\d+)\\)$",
+    "pattern": "^Regions[ \\t]*\\((\\d+/\\d+)\\)$",
     "replacement": "区域 ($1)"
   },
   {
-    "pattern": "^Voices\\s*\\((\\d+/\\d+)\\)$",
+    "pattern": "^Voices[ \\t]*\\((\\d+/\\d+)\\)$",
     "replacement": "语音外观 ($1)"
   },
   {
-    "pattern": "^Items\\s*\\((\\d+/\\d+)\\)$",
+    "pattern": "^Items[ \\t]*\\((\\d+/\\d+)\\)$",
     "replacement": "道具外观 ($1)"
   },
   {
-    "pattern": "^Hands\\s*\\((\\d+/\\d+)\\)$",
+    "pattern": "^Hands[ \\t]*\\((\\d+/\\d+)\\)$",
     "replacement": "手部外观 ($1)"
   },
   {
-    "pattern": "^ASCENT:\\s*(.+)$",
+    "pattern": "^ASCENT:[ \\t]*(.+)$",
     "replacement": "攀升高度: $1"
   },
   {
-    "pattern": "^ASCENT RATE:\\s*(.+)$",
+    "pattern": "^ASCENT RATE:[ \\t]*(.+)$",
     "replacement": "攀升速率: $1"
   },
   {
-    "pattern": "^HIGH ?SCORE:\\s*(.+)$",
+    "pattern": "^HIGH ?SCORE:[ \\t]*(.+)$",
     "replacement": "最高分: $1"
   },
   {
-    "pattern": "^BEST SCORE:\\s*(.+)$",
+    "pattern": "^BEST SCORE:[ \\t]*(.+)$",
     "replacement": "最佳得分: $1"
   },
   {
-    "pattern": "^BEST TIME:\\s*(.+)$",
+    "pattern": "^BEST TIME:[ \\t]*(.+)$",
     "replacement": "最佳用时: $1"
   },
   {
-    "pattern": "^BEST:\\s*(.+)$",
+    "pattern": "^BEST:[ \\t]*(.+)$",
     "replacement": "最佳: $1"
   },
   {
-    "pattern": "^SCORE:\\s*(.+)$",
+    "pattern": "^SCORE:[ \\t]*(.+)$",
     "replacement": "分数: $1"
   },
   {
-    "pattern": "^TIME:\\s*(.+)$",
+    "pattern": "^TIME:[ \\t]*(.+)$",
     "replacement": "用时: $1"
   },
   {
-    "pattern": "^HEIGHT:\\s*(.+)$",
+    "pattern": "^HEIGHT:[ \\t]*(.+)$",
     "replacement": "高度: $1"
   },
   {
-    "pattern": "^DEPTH:\\s*(.+)$",
+    "pattern": "^DEPTH:[ \\t]*(.+)$",
     "replacement": "深度: $1"
   },
   {
-    "pattern": "^SPEED:\\s*(.+)$",
+    "pattern": "^SPEED:[ \\t]*(.+)$",
     "replacement": "速度: $1"
   },
   {
-    "pattern": "^COST:\\s*(.+)$",
+    "pattern": "^COST:[ \\t]*(.+)$",
     "replacement": "花费: $1"
   },
   {
-    "pattern": "^ROACHES:\\s*(.+)$",
+    "pattern": "^ROACHES:[ \\t]*(.+)$",
     "replacement": "蟑螂: $1"
   },
   {
-    "pattern": "^STAMINA:\\s*(.+)$",
+    "pattern": "^STAMINA:[ \\t]*(.+)$",
     "replacement": "体力: $1"
   },
   {
-    "pattern": "^HEALTH:\\s*(.+)$",
+    "pattern": "^HEALTH:[ \\t]*(.+)$",
     "replacement": "生命: $1"
   },
   {
-    "pattern": "^WEIGHT:\\s*(.+)$",
+    "pattern": "^WEIGHT:[ \\t]*(.+)$",
     "replacement": "负重: $1"
   },
   {
-    "pattern": "^SEED:\\s*(.+)$",
+    "pattern": "^SEED:[ \\t]*(.+)$",
     "replacement": "种子: $1"
   },
   {
-    "pattern": "^VERSION\\s+(.+)$",
+    "pattern": "^VERSION[ \\t]+(.+)$",
     "replacement": "版本 $1"
   },
   {
-    "pattern": "^VER\\.?\\s*(.+)$",
+    "pattern": "^VER\\.?[ \\t]*(.+)$",
     "replacement": "版本 $1"
   },
   {
-    "pattern": "^LEVEL:\\s*(.+)$",
+    "pattern": "^LEVEL:[ \\t]*(.+)$",
     "replacement": "关卡: $1"
   },
   {
-    "pattern": "^REGION:\\s*(.+)$",
+    "pattern": "^REGION:[ \\t]*(.+)$",
     "replacement": "区域: $1"
   },
   {
-    "pattern": "^SECTOR:\\s*(.+)$",
+    "pattern": "^SECTOR:[ \\t]*(.+)$",
     "replacement": "扇区: $1"
   },
   {
-    "pattern": "^SUBREGION:\\s*(.+)$",
+    "pattern": "^SUBREGION:[ \\t]*(.+)$",
     "replacement": "子区: $1"
   },
   {
-    "pattern": "^PAGE\\s+(\\d+)\\s*/\\s*(\\d+)$",
+    "pattern": "^PAGE[ \\t]+(\\d+)[ \\t]*/[ \\t]*(\\d+)$",
     "replacement": "第 $1 / $2 页"
   },
   {
-    "pattern": "^(\\d+)\\s+ROACHES$",
+    "pattern": "^(\\d+)[ \\t]+ROACHES$",
     "replacement": "$1 只蟑螂"
   },
   {
-    "pattern": "^(\\d+)\\s+ROACH$",
+    "pattern": "^(\\d+)[ \\t]+ROACH$",
     "replacement": "$1 只蟑螂"
   },
   {
-    "pattern": "^ACHIEVEMENT UNLOCKED:?\\s*(.+)$",
+    "pattern": "^ACHIEVEMENT UNLOCKED:?[ \\t]*(.+)$",
     "replacement": "成就解锁: $1"
   },
   {
-    "pattern": "^UNLOCKED:?\\s*(.+)$",
+    "pattern": "^UNLOCKED:?[ \\t]*(.+)$",
     "replacement": "已解锁: $1"
   },
   {
-    "pattern": "^LOCKED:?\\s*(.+)$",
+    "pattern": "^LOCKED:?[ \\t]*(.+)$",
     "replacement": "未解锁: $1"
   },
   {
-    "pattern": "^KILLED BY\\s+(.+)$",
+    "pattern": "^KILLED BY[ \\t]+(.+)$",
     "replacement": "死于：$1"
   },
   {
-    "pattern": "^CAUSE OF DEATH:\\s*(.+)$",
+    "pattern": "^CAUSE OF DEATH:[ \\t]*(.+)$",
     "replacement": "死因: $1"
   },
   {
-    "pattern": "^CURRENT JUMPS:\\s*(.+)$",
+    "pattern": "^CURRENT JUMPS:[ \\t]*(.+)$",
     "replacement": "当前额外跳跃: $1"
   },
   {
-    "pattern": "^\\[\\$Current Jumps:\\s*(.+)\\]$",
+    "pattern": "^\\[\\$Current Jumps:[ \\t]*(.+)\\]$",
     "replacement": "[$$当前额外跳跃: $1]"
   },
   {
-    "pattern": "^PRESS\\s+(.+)\\s+TO\\s+CONTINUE$",
+    "pattern": "^PRESS[ \\t]+(.+)[ \\t]+TO[ \\t]+CONTINUE$",
     "replacement": "按 $1 继续"
   },
   {
-    "pattern": "^PRESS\\s+(.+)\\s+TO\\s+SKIP$",
+    "pattern": "^PRESS[ \\t]+(.+)[ \\t]+TO[ \\t]+SKIP$",
     "replacement": "按 $1 跳过"
   },
   {
-    "pattern": "^PRESS\\s+(.+)\\s+TO\\s+START$",
+    "pattern": "^PRESS[ \\t]+(.+)[ \\t]+TO[ \\t]+START$",
     "replacement": "按 $1 开始"
   },
   {
-    "pattern": "^HOLD\\s+(.+)\\s+TO\\s+SKIP$",
+    "pattern": "^HOLD[ \\t]+(.+)[ \\t]+TO[ \\t]+SKIP$",
     "replacement": "长按 $1 跳过"
   },
   {
-    "pattern": "^(\\d+)\\s*/\\s*(\\d+)\\s+UNLOCKED$",
+    "pattern": "^(\\d+)[ \\t]*/[ \\t]*(\\d+)[ \\t]+UNLOCKED$",
     "replacement": "已解锁 $1 / $2"
   },
   {
-    "pattern": "^(\\d+)\\s*/\\s*(\\d+)\\s+ACHIEVEMENTS$",
+    "pattern": "^(\\d+)[ \\t]*/[ \\t]*(\\d+)[ \\t]+ACHIEVEMENTS$",
     "replacement": "成就 $1 / $2"
   },
   {
-    "pattern": "^RANK:\\s*(.+)$",
+    "pattern": "^RANK:[ \\t]*(.+)$",
     "replacement": "评级: $1"
   },
   {
-    "pattern": "^MEDAL:\\s*(.+)$",
+    "pattern": "^MEDAL:[ \\t]*(.+)$",
     "replacement": "奖牌: $1"
   },
   {
-    "pattern": "^TOTAL SCORE:\\s*(.+)$",
+    "pattern": "^TOTAL SCORE:[ \\t]*(.+)$",
     "replacement": "总分: $1"
   },
   {
-    "pattern": "^FINAL SCORE:\\s*(.+)$",
+    "pattern": "^FINAL SCORE:[ \\t]*(.+)$",
     "replacement": "最终得分: $1"
   },
   {
-    "pattern": "^TIME BONUS:\\s*(.+)$",
+    "pattern": "^TIME BONUS:[ \\t]*(.+)$",
     "replacement": "时间奖励: $1"
   },
   {
-    "pattern": "^ASCENT BONUS:\\s*(.+)$",
+    "pattern": "^ASCENT BONUS:[ \\t]*(.+)$",
     "replacement": "攀升奖励: $1"
   },
   {
@@ -736,59 +736,59 @@
     "replacement": "当你的体力即将耗尽时，会自动消耗背包中的一份食物。\n最大体力提升 $1%"
   },
   {
-    "pattern": "^Crimes Committed:\\s*(.+)$",
+    "pattern": "^Crimes Committed:[ \\t]*(.+)$",
     "replacement": "犯罪次数: $1"
   },
   {
-    "pattern": "^Explosives Detonated:\\s*(.+)$",
+    "pattern": "^Explosives Detonated:[ \\t]*(.+)$",
     "replacement": "引爆次数: $1"
   },
   {
-    "pattern": "^Injectors Used:\\s*(.+)$",
+    "pattern": "^Injectors Used:[ \\t]*(.+)$",
     "replacement": "注射器使用次数: $1"
   },
   {
-    "pattern": "^Pills Taken:\\s*(.+)$",
+    "pattern": "^Pills Taken:[ \\t]*(.+)$",
     "replacement": "服药次数: $1"
   },
   {
-    "pattern": "^Eyes Squished:\\s*(.+)$",
+    "pattern": "^Eyes Squished:[ \\t]*(.+)$",
     "replacement": "捏碎眼球数: $1"
   },
   {
-    "pattern": "^Flares Shot:\\s*(.+)$",
+    "pattern": "^Flares Shot:[ \\t]*(.+)$",
     "replacement": "发射信号弹数: $1"
   },
   {
-    "pattern": "^Roaches Stored:\\s*(.+)$",
+    "pattern": "^Roaches Stored:[ \\t]*(.+)$",
     "replacement": "已存蟑螂: $1"
   },
   {
-    "pattern": "^Ascent:\\s*(.+?)\\s*Meters?$",
+    "pattern": "^Ascent:[ \\t]*(.+?)[ \\t]*Meters?$",
     "replacement": "攀升高度: $1 米"
   },
   {
-    "pattern": "^Ascent Rate:\\s*(.+?)\\s*m/s$",
+    "pattern": "^Ascent Rate:[ \\t]*(.+?)[ \\t]*m/s$",
     "replacement": "攀升速率: $1 米/秒"
   },
   {
-    "pattern": "^Rate of Ascent:\\s*(.+?)\\s*m/s$",
+    "pattern": "^Rate of Ascent:[ \\t]*(.+?)[ \\t]*m/s$",
     "replacement": "攀升速率: $1 米/秒"
   },
   {
-    "pattern": "^Average Rate of Ascent:\\s*(.+?)\\s*m/s$",
+    "pattern": "^Average Rate of Ascent:[ \\t]*(.+?)[ \\t]*m/s$",
     "replacement": "平均攀升速率: $1 米/秒"
   },
   {
-    "pattern": "^Fastest Rate of Ascent:\\s*(.+?)\\s*m/s$",
+    "pattern": "^Fastest Rate of Ascent:[ \\t]*(.+?)[ \\t]*m/s$",
     "replacement": "最快攀升速率: $1 米/秒"
   },
   {
-    "pattern": "^Height At Death:\\s*(.+?)\\s*Meters?$",
+    "pattern": "^Height At Death:[ \\t]*(.+?)[ \\t]*Meters?$",
     "replacement": "阵亡时高度: $1 米"
   },
   {
-    "pattern": "^Progress:\\s*(.+)$",
+    "pattern": "^Progress:[ \\t]*(.+)$",
     "replacement": "进度: $1"
   }
 ]

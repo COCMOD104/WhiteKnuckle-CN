@@ -20,7 +20,7 @@ using Febucci.UI.Core;
 
 namespace WhiteKnuckleCN
 {
-    [BepInPlugin("com.kiminei.whiteknuckle.cn", "White Knuckle Simplified Chinese", "1.0.23")]
+    [BepInPlugin("com.kiminei.whiteknuckle.cn", "White Knuckle Simplified Chinese", "1.0.24")]
     public class Plugin : BaseUnityPlugin
     {
         public static Plugin Instance;
@@ -86,6 +86,12 @@ namespace WhiteKnuckleCN
             TranslationEnabled = cfgEnabled.Value;
             dumpUntranslated = cfgDumpUntranslated.Value;
 
+            if (!TranslationEnabled)
+            {
+                Log.LogInfo("WhiteKnuckleCN v1.0.24 is disabled in config; skipping dictionary/font/Harmony initialization.");
+                return;
+            }
+
             LoadAllDictionaries();
             InitCjkFonts();
 
@@ -94,7 +100,7 @@ namespace WhiteKnuckleCN
 
             SceneManager.sceneLoaded += OnSceneLoaded;
 
-            Log.LogInfo("WhiteKnuckleCN v1.0.23 loaded. Exact=" + ExactMap.Count +
+            Log.LogInfo("WhiteKnuckleCN v1.0.24 loaded. Exact=" + ExactMap.Count +
                         ", LocGroups=" + LocGroupMap.Count +
                         ", LoreDocs=" + LoreDocMap.Count +
                         ", Regex=" + RegexRules.Count +
@@ -559,7 +565,8 @@ namespace WhiteKnuckleCN
                 PatchFieldOnAll<Perk>("description", "flavorText");
                 PatchFieldOnAll<FacilityUpgrade>("description", "unlockDesc");
                 PatchFieldOnAll<Trinket>("description", "flavorText");
-                PatchFieldOnAll<M_Gamemode>("introText", "modeDescription", "newGameText", "unlockHint");
+                // Do NOT mutate M_Gamemode.newGameText in-place (default is "Play", read by multiplayer mod before UI finishes setup)
+                PatchFieldOnAll<M_Gamemode>("introText", "modeDescription", "unlockHint");
                 PatchFieldOnAll<M_Region>("introText");
                 PatchFieldOnAll<M_Subregion>("introText");
                 PatchFieldOnAll<ProgressionUnlock>("unlockDescription", "unlockLogDescription", "unlockHint");
@@ -759,7 +766,8 @@ namespace WhiteKnuckleCN
             string trail = end < input.Length - 1 ? input.Substring(end + 1) : "";
             string core = NormalizeNewlines(input.Substring(start, end - start + 1));
 
-            // If string already has CJK + ASCII (e.g. "Hired into 小明's game - 2/4"), only try dynamic regexes
+            // If string already has CJK + ASCII (e.g. "Hired into 小明's game - 2/4" or "小明\nScore: 42"),
+            // try full dynamic regex first, then fall through to line-by-line fallback if multi-line
             if (hasCjk)
             {
                 string regMixed;
@@ -768,6 +776,28 @@ namespace WhiteKnuckleCN
                     string full = lead + regMixed + trail;
                     CacheHit(input, full);
                     return full;
+                }
+                if (core.IndexOf('\n') >= 0)
+                {
+                    string[] lines = core.Split('\n');
+                    bool anyChanged = false;
+                    for (int i = 0; i < lines.Length; i++)
+                    {
+                        string ln = lines[i];
+                        if (string.IsNullOrWhiteSpace(ln) || !HasAsciiLetter(ln)) continue;
+                        string lnTr = TranslateSingleLineNoLog(ln);
+                        if (lnTr != ln)
+                        {
+                            lines[i] = lnTr;
+                            anyChanged = true;
+                        }
+                    }
+                    if (anyChanged)
+                    {
+                        string full = lead + string.Join("\n", lines) + trail;
+                        CacheHit(input, full);
+                        return full;
+                    }
                 }
                 CacheMiss(input);
                 return input;
@@ -1006,13 +1036,13 @@ namespace WhiteKnuckleCN
         public static bool ShouldSkipTextComponent(TMP_Text t, string incomingText = null)
         {
             if (t == null) return true;
-            // 1. Never tamper with editable input field text (console, terminal commands, lobby name, etc.)
-            var inp = t.GetComponentInParent<TMP_InputField>();
+            // 1. Never tamper with editable input field text (includeInactive=true covers hidden tabs/panels)
+            var inp = t.GetComponentInParent<TMP_InputField>(true);
             if (inp != null && inp.textComponent == t) return true;
             // 2. Preserve "Play" label inside Gamemode_Info_Screen until MP mod creates Multi Play button
             if (t.transform.parent != null && t.transform.parent.name == "Play")
             {
-                var panel = t.GetComponentInParent<UI_GamemodeScreen_Panel>();
+                var panel = t.GetComponentInParent<UI_GamemodeScreen_Panel>(true);
                 if (panel != null && panel.transform.Find("Pages/Gamemode_Info_Screen/Tab Selection Hor/Multi Play") == null &&
                     panel.transform.Find("Pages/Gamemode_NewGame_Screen/Tab Selection Hor/Multi Play") == null)
                 {
@@ -1026,7 +1056,7 @@ namespace WhiteKnuckleCN
         public static bool ShouldSkipLegacyText(Text t)
         {
             if (t == null) return true;
-            var inp = t.GetComponentInParent<InputField>();
+            var inp = t.GetComponentInParent<InputField>(true);
             if (inp != null && inp.textComponent == t) return true;
             return false;
         }
@@ -1064,15 +1094,14 @@ namespace WhiteKnuckleCN
                 if (!TranslationEnabled || __instance == null) return;
                 try
                 {
-                    var tmps = __instance.GetComponentsInChildren<TMP_Text>(true);
+                    var tmps = __instance.GetComponentsInChildren<TMP_Text>(false);
                     if (tmps == null) return;
                     foreach (var t in tmps)
                     {
                         if (t == null) continue;
-                        var inp = t.GetComponentInParent<TMP_InputField>();
-                        if (inp != null && inp.textComponent == t) continue;
                         string cur = t.text;
                         if (string.IsNullOrEmpty(cur)) continue;
+                        if (ShouldSkipTextComponent(t, cur)) continue;
                         if (ContainsCjk(cur) && !HasAsciiLetter(cur)) continue;
                         string tr = TranslateText(cur, false);
                         if (tr != cur)
