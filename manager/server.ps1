@@ -792,8 +792,14 @@ function Test-MpInstallTargetSafe([string]$gameDir, $cfg) {
         return @{ ok = $false; message = "update_source.json 缺少必填的联机包大小或 SHA-256 校验摘要，请重新下载最新版完整控制中心后再试。" }
     }
 
+    # 1. Global scan for any WKMultiPlayerMod.dll (including hidden items; abort on enumeration error)
+    $existingDlls = @()
     if (Test-Path -LiteralPath $plugRoot) {
-        $existingDlls = @(Get-ChildItem -LiteralPath $plugRoot -Recurse -Filter "WKMultiPlayerMod.dll" -ErrorAction SilentlyContinue)
+        try {
+            $existingDlls = @(Get-ChildItem -LiteralPath $plugRoot -Recurse -Force -Filter "WKMultiPlayerMod.dll" -ErrorAction Stop)
+        } catch {
+            return @{ ok = $false; message = "无法完整枚举 BepInEx\plugins 目录（$($_.Exception.Message)），为防误删已停止自动安装。" }
+        }
         if ($existingDlls.Count -gt 1) {
             $paths = ($existingDlls | ForEach-Object { $_.FullName }) -join "；"
             return @{ ok = $false; message = "检测到游戏目录中已存在 $($existingDlls.Count) 份联机 Mod（$paths），请先手动清理重复副本后再安装。" }
@@ -801,25 +807,40 @@ function Test-MpInstallTargetSafe([string]$gameDir, $cfg) {
         if ($existingDlls.Count -eq 1) {
             $existingDir = Split-Path -Parent $existingDlls[0].FullName
             $existingNorm = [System.IO.Path]::GetFullPath($existingDir).TrimEnd('\')
-            # STRICT ownership rule: NEVER wipe plugins root or any non-dedicated directory!
             if (-not $existingNorm.Equals($expectedNorm, [System.StringComparison]::OrdinalIgnoreCase)) {
                 return @{
                     ok      = $false
                     message = "检测到联机 Mod 安装在非本工具专属目录（$($existingDlls[0].FullName)）。为防止误删同目录下的其他插件或汉化，已拦截自动替换；请先手动移走或整理到专属目录后再点安装。"
                 }
             }
-            # Verify no unknown third-party DLLs share our dedicated directory
+        }
+    }
+
+    # 2. Independent content ownership check whenever the dedicated folder exists (even if main DLL is missing!)
+    if (Test-Path -LiteralPath $expectedDst) {
+        $allEntries = @()
+        try {
+            $allEntries = @(Get-ChildItem -LiteralPath $expectedDst -Recurse -Force -ErrorAction Stop)
+        } catch {
+            return @{ ok = $false; message = "无法完整枚举联机 Mod 专属目录（$($_.Exception.Message)），为防误删已停止自动覆盖。" }
+        }
+        if ($allEntries.Count -gt 0) {
+            $mainInDst = @($allEntries | Where-Object { -not $_.PSIsContainer -and $_.Name.Equals("WKMultiPlayerMod.dll", [System.StringComparison]::OrdinalIgnoreCase) })
+            if ($mainInDst.Count -eq 0) {
+                return @{
+                    ok      = $false
+                    message = "联机 Mod 专属目录非空但缺少主程序 WKMultiPlayerMod.dll，可能包含残缺文件或用户自存内容；为防误删已拦截自动覆盖，请先手动检查该目录：$expectedDst"
+                }
+            }
             $allowedMpDlls = @("WKMultiPlayerMod.dll", "WKMultiPlayerMod.Shared.dll")
-            $allDllsInDst = @(Get-ChildItem -LiteralPath $expectedDst -Recurse -Filter "*.dll" -ErrorAction SilentlyContinue)
-            $unknownDlls = @($allDllsInDst | Where-Object { $_.Name -notin $allowedMpDlls })
+            $unknownDlls = @($allEntries | Where-Object { -not $_.PSIsContainer -and $_.Extension.Equals(".dll", [System.StringComparison]::OrdinalIgnoreCase) -and ($_.Name -notin $allowedMpDlls) })
             if ($unknownDlls.Count -gt 0) {
                 $uNames = ($unknownDlls | ForEach-Object { $_.Name }) -join ", "
                 return @{
                     ok      = $false
-                    message = "检测到联机 Mod 专属目录中混有未知 DLL（$uNames），为避免误删已拦截整体替换，请手动检查该目录。"
+                    message = "检测到联机 Mod 专属目录中混有未知 DLL（含隐藏项检查：$uNames），为避免误删已拦截整体替换，请手动检查该目录。"
                 }
             }
-            # Require readable manifest.json version to prevent blind downgrade
             $em = Read-JsonFileSafe (Join-Path $expectedDst "manifest.json")
             if (-not $em -or -not $em.version_number -or -not (Try-ParseVersion $em.version_number)) {
                 return @{
@@ -894,6 +915,9 @@ function Invoke-InstallMP {
             }
 
             $logs += (Ensure-BepInEx $gameDir)
+
+            $recheck = Test-MpInstallTargetSafe $gameDir $cfg
+            if (-not $recheck.ok) { throw $recheck.message }
 
             if ($hadExistingDir) {
                 Copy-Item -LiteralPath $dst -Destination $backupDir -Recurse -Force
