@@ -2,6 +2,11 @@
 
 本文件记录 **White Knuckle 简体中文汉化与控制中心** 的历史版本变更，与 `manifest.json` 保持同步。
 
+## v1.0.23 (2026-12-16)
+
+- 精简核心插件（v1.0.23）：移除 F9 热重载与 F10 运行时中英切换热键，一并删除 Update() 每帧轮询、RefreshToggleState 与实例原文缓存表（OrigTextByInstance / LastTransByInstance），减少不必要的内存占用与状态隐患
+- 同步更新控制中心与 README 说明：词库修改后改为重启游戏生效
+
 ## v1.0.22 (2026-12-16)
 
 - 控制中心安全加固（P0）：清理冲突与卸载不再直接删除，统一移入 _WhiteKnuckleCN_Backup 可恢复备份目录；清理冲突不再触碰 Mods/UserData/UserLibs，整体移除 BepInEx 前自动检测并保护第三方 Mod

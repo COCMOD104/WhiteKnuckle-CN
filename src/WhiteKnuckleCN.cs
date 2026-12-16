@@ -20,7 +20,7 @@ using Febucci.UI.Core;
 
 namespace WhiteKnuckleCN
 {
-    [BepInPlugin("com.kiminei.whiteknuckle.cn", "White Knuckle Simplified Chinese", "1.0.22")]
+    [BepInPlugin("com.kiminei.whiteknuckle.cn", "White Knuckle Simplified Chinese", "1.0.23")]
     public class Plugin : BaseUnityPlugin
     {
         public static Plugin Instance;
@@ -48,15 +48,12 @@ namespace WhiteKnuckleCN
             TimeSpan.FromMilliseconds(100)
         );
 
-        // Untranslated capture (flushed on Quit or F9)
+        // Untranslated capture (flushed on Quit)
         private static readonly HashSet<string> UntranslatedSeen = new HashSet<string>(StringComparer.Ordinal);
         private static readonly object UntranslatedLock = new object();
         private static bool untranslatedDirty = false;
         private static bool dumpUntranslated = true;
 
-        // Latest original English and last translated text per UI component for F10 toggle
-        private static readonly Dictionary<int, string> OrigTextByInstance = new Dictionary<int, string>();
-        private static readonly Dictionary<int, string> LastTransByInstance = new Dictionary<int, string>();
         private static readonly HashSet<int> PatchedFontIds = new HashSet<int>();
         private static readonly HashSet<int> PatchedAssetIds = new HashSet<int>();
 
@@ -67,8 +64,6 @@ namespace WhiteKnuckleCN
         private ConfigEntry<bool> cfgEnabled;
         private ConfigEntry<bool> cfgDumpUntranslated;
         private ConfigEntry<string> cfgFontPath;
-        private ConfigEntry<KeyCode> cfgReloadKey;
-        private ConfigEntry<KeyCode> cfgToggleKey;
 
         public class RegexRule
         {
@@ -84,11 +79,9 @@ namespace WhiteKnuckleCN
             Log = Logger;
             PluginDir = Path.GetDirectoryName(Info.Location);
 
-            cfgEnabled = Config.Bind("General", "Enabled", true, "Enable Simplified Chinese translation.");
-            cfgDumpUntranslated = Config.Bind("General", "LogUntranslated", true, "Write untranslated English UI strings to untranslated.log on exit/F9.");
+            cfgEnabled = Config.Bind("General", "Enabled", true, "Enable Simplified Chinese translation on startup.");
+            cfgDumpUntranslated = Config.Bind("General", "LogUntranslated", true, "Write untranslated English UI strings to untranslated.log on exit.");
             cfgFontPath = Config.Bind("Font", "FontPath", "", "Optional custom .ttf/.otf font path. Leave empty to auto-use plugin font.ttf or Windows DengXian/MSYH/SimHei.");
-            cfgReloadKey = Config.Bind("Hotkeys", "ReloadKey", KeyCode.F9, "Hot-reload translation JSON files.");
-            cfgToggleKey = Config.Bind("Hotkeys", "ToggleKey", KeyCode.F10, "Toggle between Chinese and original English.");
 
             TranslationEnabled = cfgEnabled.Value;
             dumpUntranslated = cfgDumpUntranslated.Value;
@@ -101,7 +94,7 @@ namespace WhiteKnuckleCN
 
             SceneManager.sceneLoaded += OnSceneLoaded;
 
-            Log.LogInfo("WhiteKnuckleCN v1.0.22 loaded. Exact=" + ExactMap.Count +
+            Log.LogInfo("WhiteKnuckleCN v1.0.23 loaded. Exact=" + ExactMap.Count +
                         ", LocGroups=" + LocGroupMap.Count +
                         ", LoreDocs=" + LoreDocMap.Count +
                         ", Regex=" + RegexRules.Count +
@@ -228,38 +221,10 @@ namespace WhiteKnuckleCN
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            if (OrigTextByInstance.Count > 4096)
-            {
-                OrigTextByInstance.Clear();
-                LastTransByInstance.Clear();
-            }
             InjectFontsIntoAllLoadedTMPFonts();
             PatchLoadedScriptableAssets();
             PatchActiveSceneTexts();
             TryPatchCurrentLocalization();
-        }
-
-        private void Update()
-        {
-            // Zero per-frame heap scans! Only lightweight key checks.
-            if (Input.GetKeyDown(cfgReloadKey.Value))
-            {
-                LoadAllDictionaries();
-                PatchedAssetIds.Clear();
-                InjectFontsIntoAllLoadedTMPFonts();
-                TryPatchCurrentLocalization();
-                PatchLoadedScriptableAssets();
-                PatchActiveSceneTexts();
-                if (untranslatedDirty) FlushUntranslatedLog();
-                Log.LogInfo("[F9] Reloaded WhiteKnuckleCN dictionaries & refreshed UI.");
-            }
-
-            if (Input.GetKeyDown(cfgToggleKey.Value))
-            {
-                TranslationEnabled = !TranslationEnabled;
-                RefreshToggleState();
-                Log.LogInfo("[F10] TranslationEnabled = " + TranslationEnabled);
-            }
         }
 
         private void OnApplicationQuit()
@@ -655,17 +620,6 @@ namespace WhiteKnuckleCN
             }
         }
 
-        private static void RecordOriginalAndTranslated(int id, string orig, string translated)
-        {
-            if (OrigTextByInstance.Count >= 8192 && !OrigTextByInstance.ContainsKey(id))
-            {
-                OrigTextByInstance.Clear();
-                LastTransByInstance.Clear();
-            }
-            OrigTextByInstance[id] = orig;
-            LastTransByInstance[id] = translated;
-        }
-
         public static void PatchActiveSceneTexts()
         {
             if (!TranslationEnabled) return;
@@ -684,7 +638,6 @@ namespace WhiteKnuckleCN
                         string tr = TranslateText(cur, true);
                         if (tr != cur)
                         {
-                            RecordOriginalAndTranslated(t.GetInstanceID(), cur, tr);
                             _inTranslate = true;
                             try { t.text = tr; } finally { _inTranslate = false; }
                         }
@@ -704,7 +657,6 @@ namespace WhiteKnuckleCN
                         string tr = TranslateText(cur, true);
                         if (tr != cur)
                         {
-                            RecordOriginalAndTranslated(t.GetInstanceID(), cur, tr);
                             if (CjkLegacyFont != null) t.font = CjkLegacyFont;
                             _inTranslate = true;
                             try { t.text = tr; } finally { _inTranslate = false; }
@@ -738,81 +690,6 @@ namespace WhiteKnuckleCN
             catch (Exception ex)
             {
                 Log.LogWarning("PatchActiveSceneTexts warning: " + ex.Message);
-            }
-        }
-
-        private static void RefreshToggleState()
-        {
-            try
-            {
-                var tmps = Resources.FindObjectsOfTypeAll<TMP_Text>();
-                if (tmps != null)
-                {
-                    foreach (var t in tmps)
-                    {
-                        if (t == null || !t.gameObject.scene.IsValid()) continue;
-                        string cur = t.text;
-                        if (ShouldSkipTextComponent(t, cur)) continue;
-                        int id = t.GetInstanceID();
-                        string orig, lastTr;
-                        if (!TranslationEnabled)
-                        {
-                            if (OrigTextByInstance.TryGetValue(id, out orig) &&
-                                (!LastTransByInstance.TryGetValue(id, out lastTr) || cur == lastTr))
-                            {
-                                _inTranslate = true;
-                                try { t.text = orig; } finally { _inTranslate = false; }
-                            }
-                        }
-                        else
-                        {
-                            string tr = TranslateText(cur, false);
-                            if (tr != cur)
-                            {
-                                RecordOriginalAndTranslated(id, cur, tr);
-                                _inTranslate = true;
-                                try { t.text = tr; } finally { _inTranslate = false; }
-                            }
-                        }
-                    }
-                }
-
-                var legs = Resources.FindObjectsOfTypeAll<Text>();
-                if (legs != null)
-                {
-                    foreach (var t in legs)
-                    {
-                        if (t == null || !t.gameObject.scene.IsValid()) continue;
-                        if (ShouldSkipLegacyText(t)) continue;
-                        string cur = t.text;
-                        int id = t.GetInstanceID();
-                        string orig, lastTr;
-                        if (!TranslationEnabled)
-                        {
-                            if (OrigTextByInstance.TryGetValue(id, out orig) &&
-                                (!LastTransByInstance.TryGetValue(id, out lastTr) || cur == lastTr))
-                            {
-                                _inTranslate = true;
-                                try { t.text = orig; } finally { _inTranslate = false; }
-                            }
-                        }
-                        else
-                        {
-                            string tr = TranslateText(cur, false);
-                            if (tr != cur)
-                            {
-                                RecordOriginalAndTranslated(id, cur, tr);
-                                if (CjkLegacyFont != null) t.font = CjkLegacyFont;
-                                _inTranslate = true;
-                                try { t.text = tr; } finally { _inTranslate = false; }
-                            }
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Log.LogWarning("RefreshToggleState warning: " + ex.Message);
             }
         }
 
@@ -1163,10 +1040,6 @@ namespace WhiteKnuckleCN
                 string tr = TranslateText(__0, true);
                 if (tr != __0)
                 {
-                    if (__instance != null)
-                    {
-                        RecordOriginalAndTranslated(__instance.GetInstanceID(), __0, tr);
-                    }
                     __0 = tr;
                 }
             }
@@ -1181,7 +1054,6 @@ namespace WhiteKnuckleCN
                 string tr = TranslateText(cur, true);
                 if (tr != cur)
                 {
-                    RecordOriginalAndTranslated(__instance.GetInstanceID(), cur, tr);
                     _inTranslate = true;
                     try { __instance.text = tr; } finally { _inTranslate = false; }
                 }
@@ -1205,7 +1077,6 @@ namespace WhiteKnuckleCN
                         string tr = TranslateText(cur, false);
                         if (tr != cur)
                         {
-                            RecordOriginalAndTranslated(t.GetInstanceID(), cur, tr);
                             _inTranslate = true;
                             try { t.text = tr; } finally { _inTranslate = false; }
                         }
@@ -1227,11 +1098,8 @@ namespace WhiteKnuckleCN
                 string tr = TranslateText(__0, true);
                 if (tr != __0)
                 {
-                    if (__instance != null)
-                    {
-                        RecordOriginalAndTranslated(__instance.GetInstanceID(), __0, tr);
-                        if (CjkLegacyFont != null) __instance.font = CjkLegacyFont;
-                    }
+                    if (__instance != null && CjkLegacyFont != null)
+                        __instance.font = CjkLegacyFont;
                     __0 = tr;
                 }
             }
@@ -1246,7 +1114,6 @@ namespace WhiteKnuckleCN
                 string tr = TranslateText(cur, true);
                 if (tr != cur)
                 {
-                    RecordOriginalAndTranslated(__instance.GetInstanceID(), cur, tr);
                     if (CjkLegacyFont != null) __instance.font = CjkLegacyFont;
                     _inTranslate = true;
                     try { __instance.text = tr; } finally { _inTranslate = false; }
@@ -1263,10 +1130,9 @@ namespace WhiteKnuckleCN
                     string tr = TranslateText(rawName, false);
                     if (tr != rawName)
                     {
-                        if (__instance.nameText.textComponent != null)
+                        if (__instance.nameText.textComponent != null && CjkLegacyFont != null)
                         {
-                            if (CjkLegacyFont != null) __instance.nameText.textComponent.font = CjkLegacyFont;
-                            RecordOriginalAndTranslated(__instance.nameText.textComponent.GetInstanceID(), rawName, tr);
+                            __instance.nameText.textComponent.font = CjkLegacyFont;
                         }
                         _inTranslate = true;
                         try

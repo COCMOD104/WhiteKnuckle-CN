@@ -776,7 +776,7 @@ function Invoke-EditDict($key, $newVal) {
     $dict = Read-CaseSensitiveDict $target
     $dict[$key] = ($newVal -replace "`r`n", "`n" -replace "`r", "`n")
     Write-CaseSensitiveDict $target $dict
-    return @{ ok = $true; message = "已保存到游戏目录词库（未改动离线内置包；注意下次在线更新汉化时官方词库会覆盖，自定义修改建议备份）。进游戏按 F9 热重载即可生效。" }
+    return @{ ok = $true; message = "已保存到游戏目录词库（未改动离线内置包；注意下次在线更新汉化时官方词库会覆盖，自定义修改建议备份）。重启游戏后生效。" }
 }
 
 # === CLI one-click update mode ===
