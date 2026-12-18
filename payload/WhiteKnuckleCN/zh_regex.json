@@ -5,7 +5,407 @@
   },
   {
     "pattern": "^(.+?)[ \\t]+has been invited to the facility$",
-    "replacement": "$1 已被邀请进入设施"
+    "replacement": "「$1」已被邀请进入设施"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) has been drawn into this world due to a Delta anomaly$",
+    "replacement": "受德尔塔异常影响，$1 被卷入了这个世界"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) has been hired at the facility$",
+    "replacement": "「$1」已被设施录用"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) has emerged from the mass$",
+    "replacement": "「$1」从黑潮中现身"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) has been summoned by Rho$",
+    "replacement": "「$1」响应了 ρ 的召唤"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) has been brought by local slugcats$",
+    "replacement": "当地的蛞蝓猫把 $1 带来了"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) has joined the Delta gang$",
+    "replacement": "「$1」加入了德尔塔帮"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) has joined$",
+    "replacement": "「$1」加入了游戏"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) came back from Delta\\-0004$",
+    "replacement": "「$1」从德尔塔-0004 回来了"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) came over to say hi$",
+    "replacement": "「$1」过来打了个招呼"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) has joined the grub family$",
+    "replacement": "「$1」加入了蛆虫大家庭"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) has been detached from this world due to a Delta anomaly$",
+    "replacement": "受德尔塔异常影响，$1 脱离了这个世界"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) has been fired from the facility$",
+    "replacement": "「$1」被设施解雇了"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) has been mysteriously eaten by substructure$",
+    "replacement": "「$1」被底层结构神秘地吞噬了"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) has been sacrificed to Rho$",
+    "replacement": "「$1」被献祭给了 ρ"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) has been eaten by local slugcats$",
+    "replacement": "「$1」被当地的蛞蝓猫吃掉了"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) has left the Delta gang$",
+    "replacement": "「$1」离开了德尔塔帮"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) has left$",
+    "replacement": "「$1」离开了游戏"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) went back to Delta\\-0004$",
+    "replacement": "「$1」回德尔塔-0004 去了"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) came over to say bye$",
+    "replacement": "「$1」过来道了声别"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) has left the grub family$",
+    "replacement": "「$1」离开了蛆虫大家庭"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) has escaped the Delta gang$",
+    "replacement": "「$1」逃出了德尔塔帮"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) has saved the grub family$",
+    "replacement": "「$1」拯救了蛆虫大家庭"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) has escaped the mass$",
+    "replacement": "「$1」逃出了黑潮"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) escaped back to home$",
+    "replacement": "「$1」成功逃回了家"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) was eaten by a barnacle$",
+    "replacement": "「$1」被藤壶吃掉了"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) was swarmed for invading bloodbug territory$",
+    "replacement": "「$1」闯入血虫领地，遭到虫群围攻"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) got dissolved by acid$",
+    "replacement": "「$1」被酸液溶解了"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) got swarmed to death$",
+    "replacement": "「$1」被虫群活活咬死"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) was part of management, pushing wages so low that even the worker bloodbugs revolted\\. Today, \\1 was recognized and beaten to death by an angry swarm of worker bloodbugs\\.$",
+    "replacement": "「$1」当管理层时把工资压得连工役血虫都造了反。今天，愤怒的虫群认出了 $1，当场将其围殴致死。"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) got turned into kebab for local bloodbugs by bloodbug worker as a revenge for annoying it's fellow co\\-workers$",
+    "replacement": "「$1」惹恼了工役血虫的同事，结果被串成烤串，给当地血虫加了餐"
+  },
+  {
+    "pattern": "^Bloodbug worker took a flight with ([^\\r\\n]{1,128}?) to another Nuclear Failsafe Device instead of SB07$",
+    "replacement": "工役血虫带着 $1 飞错了地方，没到 SB07，倒是到了另一台核保险装置旁"
+  },
+  {
+    "pattern": "^A team of worker bloodbugs lured ([^\\r\\n]{1,128}?) into Vern's basement$",
+    "replacement": "一队工役血虫将 $1 诱进了弗恩的地下室"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) was crushed into a pulp$",
+    "replacement": "「$1」被压成了肉泥"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) died in a bizarre, niche, comedic way — killed by Delta\\-0019$",
+    "replacement": "「$1」死得离奇、冷门又好笑——凶手是德尔塔-0019"
+  },
+  {
+    "pattern": "^You heard something funny there, ([^\\r\\n]{1,128}?)\\?$",
+    "replacement": "听到什么好笑的了，$1？"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) got terminated by Pentagon themselves for listening to their private talks via Delta\\-0019$",
+    "replacement": "「$1」用德尔塔-0019 窃听五角大楼的秘密谈话，被对方亲自灭了口"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) was frozen forever in sb12$",
+    "replacement": "「$1」永远冻在了 SB12"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) became part of the MASS$",
+    "replacement": "「$1」成了黑潮的一部分"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) died due to ([^\\r\\n]{1,128}?)$",
+    "replacement": "「$1」的死因是 $2"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) was rammed to death by a roach$",
+    "replacement": "「$1」被蟑螂撞死了"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) was rammed to death by a drone$",
+    "replacement": "「$1」被无人机撞死了"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) drowned$",
+    "replacement": "「$1」溺亡了"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) was swallowed by Mother$",
+    "replacement": "「$1」被母体吞了"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) became Mother's dinner$",
+    "replacement": "「$1」成了母体的晚餐"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) may have passed through that door to another world$",
+    "replacement": "「$1」也许穿过了那扇门，去了另一个世界"
+  },
+  {
+    "pattern": "^Even Delta\\-0045 couldn't lure ([^\\r\\n]{1,128}?) into the party like engraved door into the death\\.$",
+    "replacement": "雕花门引诱 $1 赴死的本事，连德尔塔-0045 拉人参加派对都比不上。"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) snuggled with Jack$",
+    "replacement": "「$1」和杰克来了个亲密拥抱"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) accidentally stepped on an explosive roach$",
+    "replacement": "「$1」不小心踩到了一只爆炸蟑螂"
+  },
+  {
+    "pattern": "^In today's local news, ([^\\r\\n]{1,128}?) got bullied to death by exploding roaches\\.$",
+    "replacement": "今日地方新闻，$1 被一群爆炸蟑螂欺负死了。"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) was blown to pieces$",
+    "replacement": "「$1」被炸得粉身碎骨"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) had their P\\-axis devoured by a face$",
+    "replacement": "「$1」的 P 轴被一张脸吞掉了"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) fell to their death$",
+    "replacement": "「$1」摔死了"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) was shredded by a fan$",
+    "replacement": "「$1」被风扇绞碎了"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) was burned to ashes$",
+    "replacement": "「$1」被烧成了灰"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) was crushed by a large piece of garbage — damn management$",
+    "replacement": "「$1」被一大块垃圾砸死了——该死的管理层"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) died in a gasbag explosion$",
+    "replacement": "「$1」死于气囊怪爆炸"
+  },
+  {
+    "pattern": "^I have no idea how you enjoy the disgusting fart smell of these gasbags, ([^\\r\\n]{1,128}?)\\.$",
+    "replacement": "真搞不懂，$1 怎么会喜欢气囊怪那股臭屁味。"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) tried to find intergalactic ganja in gasbags$",
+    "replacement": "「$1」试图在气囊怪里寻找星际大麻"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) was ground into meat paste by a crusher$",
+    "replacement": "「$1」被粉碎机绞成了肉酱"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) loved touching electrical sockets as a child, now they've become neutrinos$",
+    "replacement": "「$1」从小就爱摸插座，现在变成了中微子"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) decided to try an alternative for Gympie\\-Gympie\\.$",
+    "replacement": "「$1」决定试试别的东西，看看能不能比得上金皮树的刺痛。"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?): Please save this child, they've starved to death$",
+    "replacement": "救救 $1 这孩子吧，都饿死了"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) got hunted down$",
+    "replacement": "「$1」被猎杀了"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) was devoured by a nightmare for refusing to climb another ladder$",
+    "replacement": "「$1」不肯再爬梯子，被噩梦吞噬了"
+  },
+  {
+    "pattern": "^Someone called it cookie dough, and ([^\\r\\n]{1,128}?) decided to try and get it for baking cookies in the wrong place\\.$",
+    "replacement": "听说那是饼干面团，$1 想弄点来烤饼干。可惜找错了地方。"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) was incinerated by a laser grid$",
+    "replacement": "「$1」被激光网烧成了灰"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) was struck by a lightning generator$",
+    "replacement": "「$1」被闪电发生器击中"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) was part of management, pushing wages so low that even the moth revolted\\. Today, \\1 was recognized and beaten to death by an angry swarm of moth\\.$",
+    "replacement": "「$1」当管理层时把工资压得连飞蛾都造了反。今天，愤怒的蛾群认出了 $1，当场将其围殴致死。"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) got turned into kebab for local bloodbugs by moth as a revenge for annoying it's fellow co\\-workers$",
+    "replacement": "「$1」惹恼了飞蛾的同事，结果被串成烤串，给当地血虫加了餐"
+  },
+  {
+    "pattern": "^moth took a flight with ([^\\r\\n]{1,128}?) to another Nuclear Failsafe Device instead of SB07$",
+    "replacement": "飞蛾带着 $1 飞错了地方，没到 SB07，倒是到了另一台核保险装置旁"
+  },
+  {
+    "pattern": "^A team of moth lured ([^\\r\\n]{1,128}?) into Vern's basement$",
+    "replacement": "一群飞蛾将 $1 诱进了弗恩的地下室"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) tried to test Mother's nerves$",
+    "replacement": "「$1」试探了一下母体的耐心"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) was a bait for local fish in infested labs$",
+    "replacement": "「$1」在受侵染的实验室里当了鱼饵"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) was corroded by toxic water$",
+    "replacement": "「$1」被毒水腐蚀了"
+  },
+  {
+    "pattern": "^Ew, you're nasty, ([^\\r\\n]{1,128}?)\\.$",
+    "replacement": "咦，$1，你真恶心。"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) \\?as l\\?st i\\? \\?\\?\\?\\?\\?hery D\\?\\?ta\\.\\.\\.$",
+    "replacement": "「$1」在？？？德尔？中迷失了……"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) was paralyzed by neurotoxin$",
+    "replacement": "「$1」被神经毒素麻痹了"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) killed ([^\\r\\n]{1,128}?) with ([^\\r\\n]{1,128}?)$",
+    "replacement": "「$1」用 $3 杀死了 $2"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) smashed ([^\\r\\n]{1,128}?) with a hammer$",
+    "replacement": "「$1」一锤砸死了 $2"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) got headshot from ([^\\r\\n]{1,128}?)$",
+    "replacement": "「$1」被 $2 爆了头"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) blew ([^\\r\\n]{1,128}?) to pieces$",
+    "replacement": "「$1」把 $2 炸得粉碎"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) set ([^\\r\\n]{1,128}?) on fire with a flare gun$",
+    "replacement": "「$1」用信号枪点燃了 $2"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) turned ([^\\r\\n]{1,128}?) into an ice sculpture$",
+    "replacement": "「$1」把 $2 冻成了冰雕"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) was drilled full of holes by ([^\\r\\n]{1,128}?)$",
+    "replacement": "「$1」被 $2 钻得千疮百孔"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) impaled ([^\\r\\n]{1,128}?) to death with a rebar$",
+    "replacement": "「$1」用钢筋刺死了 $2"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) blew ([^\\r\\n]{1,128}?) to pieces with an explosive rebar$",
+    "replacement": "「$1」用爆炸钢筋把 $2 炸得粉碎"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) sacrificed ([^\\r\\n]{1,128}?) with an artifact spear$",
+    "replacement": "「$1」用异常长矛献祭了 $2"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) got impaled by Ravelin for kebab$",
+    "replacement": "「$1」被棱堡串成了烤串"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) blew themselves up with an explosive rebar$",
+    "replacement": "「$1」用爆炸钢筋炸死了自己"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) recycled themselves, account points \\+1$",
+    "replacement": "「$1」把自己回收了，账户积分 +1"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) tried to recycle themselves to pay off the debt owed to local management\\.$",
+    "replacement": "「$1」试图回收自己，偿还欠当地管理层的债务。"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) was crushed in half by a silo door$",
+    "replacement": "「$1」被筒仓门夹成了两截"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) haven't played DRG$",
+    "replacement": "「$1」没玩过《深岩银河》"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) was scalded to death by steam$",
+    "replacement": "「$1」被蒸汽烫死了"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) was impaled by a sturge$",
+    "replacement": "「$1」被鲟怪刺穿了"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) became dinner for teeth$",
+    "replacement": "「$1」成了利齿的晚餐"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) got dragged into Vern's basement to be never seen again\\.\\.\\.$",
+    "replacement": "「$1」被拖进了弗恩的地下室，从此再也没人见过……"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) became food for the ticks$",
+    "replacement": "「$1」成了蜱虫的口粮"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) was riddled with bullets by a turret$",
+    "replacement": "「$1」被炮塔打成了筛子"
+  },
+  {
+    "pattern": "^([^\\r\\n]{1,128}?) became food for the vent blood hand$",
+    "replacement": "「$1」成了通风管里那只血手的口粮"
   },
   {
     "pattern": "^Timer:[ \\t]*(.+)$",
@@ -14,6 +414,14 @@
   {
     "pattern": "^Run Time:[ \\t]*(.+)$",
     "replacement": "本局用时: $1"
+  },
+  {
+    "pattern": "^Run Playtime:[ \\t]*D:(\\d+) H:(\\d+) M:(\\d+) S:(\\d+)\\.(\\d+)$",
+    "replacement": "本局时长：$1天 $2时 $3分 $4.$5秒"
+  },
+  {
+    "pattern": "^Run Playtime:[ \\t]*H:(\\d+) M:(\\d+) S:(\\d+)\\.(\\d+)$",
+    "replacement": "本局时长：$1时 $2分 $3.$4秒"
   },
   {
     "pattern": "^Run Playtime:[ \\t]*(.+)$",
@@ -206,6 +614,14 @@
   {
     "pattern": "^Invalid\\ argument\\ (.+?),\\ expected\\ true\\ or\\ false$",
     "replacement": "参数 $1 无效, 请输入 true 或 false"
+  },
+  {
+    "pattern": "^Total Playtime:[ \\t]*D:(\\d+) H:(\\d+) M:(\\d+) S:(\\d+)\\.(\\d+)$",
+    "replacement": "累计游玩时间：$1天 $2时 $3分 $4.$5秒"
+  },
+  {
+    "pattern": "^Total Playtime:[ \\t]*H:(\\d+) M:(\\d+) S:(\\d+)\\.(\\d+)$",
+    "replacement": "累计游玩时间：$1时 $2分 $3.$4秒"
   },
   {
     "pattern": "^Total Playtime:[ \\t]*(.+)$",
@@ -790,5 +1206,49 @@
   {
     "pattern": "^Progress:[ \\t]*(.+)$",
     "replacement": "进度: $1"
+  },
+  {
+    "pattern": "^Hired into ([^\\r\\n]{1,128}?) - (\\d+/\\d+)\\nid:[ \\t]*(\\d+)$",
+    "replacement": "已加入房间 $1 - $2\n房间ID: $3"
+  },
+  {
+    "pattern": "^Endless Region (\\d+)$",
+    "replacement": "无尽区域 $1"
+  },
+  {
+    "pattern": "^BNK:[ \\t]*(\\d+)$",
+    "replacement": "存款：$1"
+  },
+  {
+    "pattern": "^SAVES \\| <mspace=5>((?:(?:CORE|PIPE|NEST|HABY|DUCT|TRAM|PSI):<color=red>\\d+</color>[ \\t]*)+)$",
+    "replacement": "存档 | <mspace=5>$1"
+  },
+  {
+    "pattern": "^Climber \\((\\d+/\\d+)\\)$",
+    "replacement": "攀爬者 ($1)"
+  },
+  {
+    "pattern": "^Global \\((\\d+/\\d+)\\)$",
+    "replacement": "全局 ($1)"
+  },
+  {
+    "pattern": "^Sector \\((\\d+/\\d+)\\)$",
+    "replacement": "扇区 ($1)"
+  },
+  {
+    "pattern": "^White \\((\\d+/\\d+)\\)$",
+    "replacement": "白色 ($1)"
+  },
+  {
+    "pattern": "^White Knuckle \\((\\d+/\\d+)\\)$",
+    "replacement": "白色关节 ($1)"
+  },
+  {
+    "pattern": "^<color=yellow>Your Save has Been Upgraded:</color>\\nVersion <color=red>([\\w.-]+)</color> --> <color=green>([\\w.-]+)</color>!$",
+    "replacement": "<color=yellow>存档已升级</color>\n版本 <color=red>$1</color> --> <color=green>$2</color>！"
+  },
+  {
+    "pattern": "^D:(\\d+) H:(\\d+) M:(\\d+) S:(\\d+)\\.(\\d+)$",
+    "replacement": "$1天 $2时 $3分 $4.$5秒"
   }
 ]

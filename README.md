@@ -1,6 +1,8 @@
 # White Knuckle（白色关节）简体中文汉化与一键控制中心
 
-> **快速下载（推荐小白直接点这里）**：前往 [Releases 最新发行版页面](https://github.com/COCMOD104/WhiteKnuckle-CN/releases/latest) 下载 `WhiteKnuckle_CN_Manager_v1.0.25.zip`（不到 1 MB），解压到任意文件夹后双击 **`打开汉化控制中心.bat`** 即可。
+> **快速下载（推荐小白直接点这里）**：前往 [Releases 最新发行版页面](https://github.com/COCMOD104/WhiteKnuckle-CN/releases/latest) 下载 `WhiteKnuckle_CN_Manager_v1.0.26.zip`（不到 1 MB），解压到任意文件夹后双击 **`打开汉化控制中心.bat`** 即可。
+
+已安装 v1.0.25 控制中心的玩家可直接点击 **一键安装 / 更新汉化**。本次更新适配游戏 0.71a 的新增文本，详见[更新日志](CHANGELOG.md)。
 
 ## 叠甲声明
 
@@ -13,6 +15,8 @@
 
 ## 联机 Mod 兼容说明
 
+玩家已在 v1.0.25 实测多人联机成功。v1.0.26 沿用同一份汉化插件 DLL，新增联机提示已通过离线文本测试，尚未在多人游戏中逐一验证。
+
 - **已实测兼容的联机 Mod**：**`Simple Multi Player`**（作者 `Shen-X-L` / `WK_Simple_Multi`，实测版本 **`v1.8.8` / `1.8.8.2`**）
   - Thunderstore 主页：https://thunderstore.io/c/white-knuckle/p/WK_Simple_Multi/Simple_Multi_Player/
   - GitHub 开源仓库：https://github.com/Shen-X-L/WKMultiMod
@@ -22,7 +26,7 @@
 ### 专项兼容设计
 1. **同框架兼容**：同属 `BepInEx 5` 插件生态，避免 MelonLoader 汉化与 BepInEx 联机双加载器混装引发冲突。
 2. **隔离游戏底层逻辑 Key**：不篡改内存中区域名（`regionName` / `subregionName`）与模式名（`gamemodeName`），避免影响联机地图/模式同步及跨大区过渡楼层生成。
-3. **保护联机界面触发词**：保留联机 Mod 内部用于生成「创建大厅」按钮与刷新房间名的触发词（`Play`、`Fetching...`、`Loading Name...`），当前实测 `0.70k` + `Simple Multi Player 1.8.8` 大厅列表与开房按钮工作正常。
+3. **保护联机界面触发词**：保留联机 Mod 内部用于生成「创建大厅」按钮与刷新房间名的触发词（`Play`、`Fetching...`、`Loading Name...`），此前实测 `0.70k` + `Simple Multi Player 1.8.8` 大厅列表与开房按钮工作正常。
 4. **保护控制台指令输入**：自动跳过所有可编辑输入框组件，按 `~` 输入 `host`、`join`、`invite`、`leave`、`playermodel slugcat` 等联机命令不会被误翻。
 5. **联机 UI 同步汉化 + 中文聊天气泡防方块**：补齐联机界面英文按钮与进房提示；联机 Mod 的 `talk` / `subtitletalk` 发送中文时直接共享本插件的 Unity 6 动态中文字体回退，不再显示方块字。
 

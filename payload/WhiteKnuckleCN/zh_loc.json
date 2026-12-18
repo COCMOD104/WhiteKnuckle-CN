@@ -710,7 +710,8 @@
     "radioactive-water": "电离致死",
     "electric": "变身人体火线",
     "elevator-wire": "这也行？",
-    "handhold-sharp": "嘶——好扎手"
+    "handhold-sharp": "嘶——好扎手",
+    "woolly": "被嚼了个稀烂"
   },
   "roachtrader": {
     "bark": "{rand:有什么能帮你的？:祝你好运，朋友。:需要点啥？:物美价廉！:有啥问题尽管问？:干净卫生，全是新鲜货！:生点锈碍不着事儿。:只卖顶格好货。:看上什么了吗？:那玩意儿可不赖。:抄底价，专为你留的。:别担心，他不咬人。:别担心，我不咬人。}",
@@ -885,7 +886,10 @@
     "i4-attemptstealgrub": "{rand:你……带着属于我的东西……:把孩子们还给我:别带走我所守护之物。}",
     "i4-attemptadoptgrub": "{rand:照顾好这些小家伙:保护好它们。}",
     "i4-notupthere": "{rand:出路就在我面前，孩子。:孩子……路在我前方，不在上面。}",
-    "noshops": "你身负束缚……即便如此，仍万分感谢，孩子。"
+    "noshops": "你身负束缚……即便如此，仍万分感谢，孩子。",
+    "ex:Denizen_Roach_Woolly": "我可以……吃了它吗？",
+    "ex:Item_ClimbingPick": "真巧妙……就是费力了些。",
+    "ex:Item_Ammo_Cryocell": "四肢族究竟触及过多少个世界？"
   },
   "recordings": {
     "turnoff": "[录音滋滋中断]",
