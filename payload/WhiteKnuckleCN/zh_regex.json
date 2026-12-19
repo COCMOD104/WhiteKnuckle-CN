@@ -1250,5 +1250,21 @@
   {
     "pattern": "^D:(\\d+) H:(\\d+) M:(\\d+) S:(\\d+)\\.(\\d+)$",
     "replacement": "$1天 $2时 $3分 $4.$5秒"
+  },
+  {
+    "pattern": "^(\\(\\+\\)|<color=\"grey\">\\+ </color>)Your melee weapons deal more damage\\.$",
+    "replacement": "$1近战武器造成更高伤害。"
+  },
+  {
+    "pattern": "^(\\(\\+\\)|<color=\"grey\">\\+ </color>)Gain a temporary ([+-]?(?:\\d+(?:[.,]\\d+)?|\\?))% movement buff when you kill most denizens\\.$",
+    "replacement": "$1击杀大多数原住民时，获得临时 $2% 移动增益。"
+  },
+  {
+    "pattern": "^(\\(\\+\\)|<color=\"grey\">\\+ </color>)Gain a ([+-]?(?:\\d+(?:[.,]\\d+)?|\\?))% secondary permanent movement buff that increases for each denizen you kill\\.$",
+    "replacement": "$1每击杀一名原住民，额外获得 $2% 永久移动增益（可叠加）。"
+  },
+  {
+    "pattern": "^(<color=red>)Current: \\+([+-]?(?:\\d+(?:[.,]\\d+)?|\\?))% Kills: (\\d+|\\?)(</color>)?$",
+    "replacement": "$1当前：+$2% 击杀：$3$4"
   }
 ]

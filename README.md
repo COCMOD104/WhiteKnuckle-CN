@@ -1,8 +1,8 @@
 # White Knuckle（白色关节）简体中文汉化与一键控制中心
 
-> **快速下载（推荐小白直接点这里）**：前往 [Releases 最新发行版页面](https://github.com/COCMOD104/WhiteKnuckle-CN/releases/latest) 下载 `WhiteKnuckle_CN_Manager_v1.0.26.zip`（不到 1 MB），解压到任意文件夹后双击 **`打开汉化控制中心.bat`** 即可。
+> **快速下载（推荐小白直接点这里）**：前往 [Releases 最新发行版页面](https://github.com/COCMOD104/WhiteKnuckle-CN/releases/latest) 下载汉化控制中心 ZIP 包（不到 1 MB），解压到任意文件夹后双击 **`打开汉化控制中心.bat`** 即可。
 
-已安装 v1.0.25 控制中心的玩家可直接点击 **一键安装 / 更新汉化**。本次更新适配游戏 0.71a 的新增文本，详见[更新日志](CHANGELOG.md)。
+v1.0.27 修复了游戏 0.71e 中“血肉嗜杀”的说明和“代为抚育”联动提示。使用本地压缩包时，解压后打开控制中心，点击 **仅用本地内置包离线安装**。已发布的版本也可用 **一键安装 / 更新汉化** 获取。详见[更新日志](CHANGELOG.md)。
 
 ## 叠甲声明
 
