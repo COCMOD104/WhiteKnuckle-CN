@@ -3056,5 +3056,8 @@
   "(+)Your melee weapons deal more damage.\n(+)Gain a temporary {%bfs_increase_addClimb}% movement buff when you kill most denizens.\n(+)Gain a {%bfs_stat_addSpeed}% secondary permanent movement buff that increases for each denizen you kill.\n[$<color=red>Current: +{%bfs_stat_current_addSpeed}% Kills: {bfs_stat}]\n\n\ndm{perk:Perk_AlloparentalCare:<color=#6fa8dc>Alloparental Care - Substantially increases the damage your Woolly Hoppers deal when thrown.:}": "(+)近战武器造成更高伤害。\n(+)击杀大多数原住民时，获得临时 {%bfs_increase_addClimb}% 移动增益。\n(+)每击杀一名原住民，额外获得 {%bfs_stat_addSpeed}% 永久移动增益（可叠加）。\n[$<color=red>当前：+{%bfs_stat_current_addSpeed}% 击杀：{bfs_stat}]\n\n\ndm{perk:Perk_AlloparentalCare:<color=#6fa8dc>代为抚育 - 投掷长毛跳虫造成的伤害大幅提高。:}",
   "dm{perk:Perk_AlloparentalCare:<color=#6fa8dc>Alloparental Care - Substantially increases the damage your Woolly Hoppers deal when thrown.:}": "dm{perk:Perk_AlloparentalCare:<color=#6fa8dc>代为抚育 - 投掷长毛跳虫造成的伤害大幅提高。:}",
   "<color=#6fa8dc>Alloparental Care - Substantially increases the damage your Woolly Hoppers deal when thrown.": "<color=#6fa8dc>代为抚育 - 投掷长毛跳虫造成的伤害大幅提高。",
-  "Alloparental Care - Substantially increases the damage your Woolly Hoppers deal when thrown.": "代为抚育 - 投掷长毛跳虫造成的伤害大幅提高。"
+  "Alloparental Care - Substantially increases the damage your Woolly Hoppers deal when thrown.": "代为抚育 - 投掷长毛跳虫造成的伤害大幅提高。",
+  "Name: {0} Id: {1} Distance: {2} Position: {3}": "玩家：{0} ID：{1} 距离：{2} 坐标：{3}",
+  "Found lobby Id: {0} Name: {1} Owner: {2} GameMode: {3}": "发现大厅 ID：{0} 名称：{1} 房主：{2} 游戏模式：{3}",
+  "Error Team Name": "队伍名称有误"
 }

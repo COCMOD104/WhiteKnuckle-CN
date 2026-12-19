@@ -7,8 +7,8 @@
     "https://raw.githubusercontent.com/{repo}/{branch}/{path}",
     "https://cdn.jsdelivr.net/gh/{repo}@{branch}/{path}"
   ],
-  "multiplayerModUrl": "https://thunderstore.io/package/download/WK_Simple_Multi/Simple_Multi_Player/1.8.8/",
-  "multiplayerModVersion": "1.8.8",
-  "multiplayerModSize": 1126765,
-  "multiplayerModSha256": "189BAB08667DF59E7509E0CE13DBBCAE4FB3A41E0E30C1A9B72C89A9A5E12A26"
+  "multiplayerModUrl": "https://thunderstore.io/package/download/WK_Simple_Multi/Simple_Multi_Player/1.8.9/",
+  "multiplayerModVersion": "1.8.9",
+  "multiplayerModSize": 1127421,
+  "multiplayerModSha256": "7B9F903AAA65DF3FE58D038C01A57E2D6572550B3949111A60086C3961F75E7D"
 }

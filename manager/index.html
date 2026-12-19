@@ -314,13 +314,14 @@
       <span id="remoteTag" class="badge">检查更新源...</span>
     </div>
     <div class="btn-row">
-      <button class="primary" id="btnCheck" onclick="checkUpdate()">检查更新</button>
-      <button class="primary" id="btnUpdate" onclick="updateCN(true)">一键安装 / 更新汉化</button>
-      <button id="btnMP" onclick="installMP()">安装 / 同步联机 Mod</button>
-      <button id="btnClean" onclick="cleanConflicts()">清理冲突文件</button>
+      <button id="btnCheck" onclick="checkUpdate()">检查更新</button>
+      <button class="primary" id="btnBoth" onclick="updatePackages(true, true)">一键更新汉化和联机 Mod</button>
+      <button class="primary" id="btnUpdate" onclick="updatePackages(true, false)">一键安装 / 更新汉化</button>
+      <button id="btnMP" onclick="updatePackages(false, true)">安装 / 更新联机 Mod</button>
     </div>
     <div class="btn-row" style="margin-top:10px;">
-      <button class="sm" onclick="updateCN(false)">仅用本地内置包离线安装</button>
+      <button class="sm" onclick="updatePackages(true, false, false)">仅用本地内置包离线安装</button>
+      <button class="sm" id="btnClean" onclick="cleanConflicts()">清理冲突文件</button>
       <button class="sm danger" onclick="uninstall(false)">仅卸载汉化（备份移除）</button>
       <button class="sm danger" onclick="uninstall(true)">移除本工具及 BepInEx</button>
     </div>
@@ -544,8 +545,12 @@ async function checkUpdate(silent = false) {
     const info = document.getElementById('updateInfo');
     const cl = document.getElementById('changelogList');
     info.style.display = 'block';
-    info.className = 'alert ' + (r.ok ? (r.hasUpdate ? 'warn' : 'ok') : 'err');
+    info.className = 'alert ' + (r.ok ? (r.hasUpdate || r.mpUpdate || r.mpError ? 'warn' : 'ok') : 'err');
     info.textContent = r.message + (r.mirrorUrl ? '（线路已连通）' : '');
+    if (r.mpError) info.textContent += ' · ' + r.mpError;
+    if (r.mpTarget) {
+      info.textContent += (r.mpUpdate ? ' · 联机 Mod 可更新至 v' : ' · 联机 Mod 目标版本 v') + r.mpTarget;
+    }
     if (r.changelog && r.changelog.length > 0) {
       cl.style.display = 'block';
       cl.innerHTML = r.changelog.map(x => '<li>' + escapeHtml(x) + '</li>').join('');
@@ -565,38 +570,32 @@ async function checkUpdate(silent = false) {
   }
 }
 
-async function updateCN(preferRemote) {
+async function updatePackages(withCN, withMP, preferRemote = true) {
   setBusy(true);
-  addLog(preferRemote ? '开始拉取并安装最新汉化...' : '开始使用本地内置包安装汉化...');
+  let cnDone = false;
   try {
-    const r = await api('/api/update-cn', 'POST', { preferRemote });
-    if (r.logs) r.logs.forEach(addLog);
-    addLog((r.ok ? '[成功] ' : '[提示] ') + r.message);
-    await (async () => {
-  await refreshStatus();
-  await checkUpdate(true);
-})();
+    if (withCN) {
+      addLog(preferRemote ? '正在更新汉化…' : '正在使用内置包安装汉化…');
+      const cn = await api('/api/update-cn', 'POST', { preferRemote });
+      (cn.logs || []).forEach(addLog);
+      if (!cn.ok) throw new Error(cn.message);
+      cnDone = true;
+      addLog('[成功] ' + cn.message);
+    }
+    if (withMP) {
+      addLog('正在从 Thunderstore 下载并校验 Simple Multi Player…');
+      const mp = await api('/api/install-mp', 'POST', {});
+      (mp.logs || []).forEach(addLog);
+      if (!mp.ok) throw new Error(mp.message);
+      addLog('[成功] ' + mp.message);
+    }
   } catch (e) {
-    addLog('更新失败：' + e.message);
+    const step = cnDone ? '汉化已完成，联机 Mod 更新失败' :
+      (withCN && withMP ? '汉化更新失败，未开始安装联机 Mod' : '更新失败');
+    addLog('[提示] ' + step + '。' + e.message);
   } finally {
-    setBusy(false);
-  }
-}
-
-async function installMP() {
-  setBusy(true);
-  addLog('正在从 Thunderstore 下载并安装 Simple Multi Player 联机 Mod...');
-  try {
-    const r = await api('/api/install-mp', 'POST', {});
-    if (r.logs) r.logs.forEach(addLog);
-    addLog((r.ok ? '[成功] ' : '[提示] ') + r.message);
-    await (async () => {
-  await refreshStatus();
-  await checkUpdate(true);
-})();
-  } catch (e) {
-    addLog('安装联机 Mod 失败：' + e.message);
-  } finally {
+    await refreshStatus();
+    await checkUpdate(true);
     setBusy(false);
   }
 }

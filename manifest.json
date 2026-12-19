@@ -1,11 +1,11 @@
 {
-  "version": "1.0.27",
+  "version": "1.0.28",
   "gameVersion": "0.71e",
   "updatedAt": "2026-12-20",
   "changelog": [
-    "修复《白色关节》0.71e 中“血肉嗜杀”的说明漏翻。近战伤害、击杀加速、当前移速加成和击杀数均可显示中文。",
-    "补上与“代为抚育”的联动说明。两项特质同时生效时，投掷长毛跳虫造成的伤害大幅提高。",
-    "本次只更新汉化词库，保留旧版说明，不改变特质效果，无需重装联机 Mod。"
+    "还在用 v1.0.27 或更早的控制中心？要更新联机 Mod，请先从 GitHub Releases 下载新版控制中心完整 ZIP。旧版只更新汉化无法升级控制中心。",
+    "新增“一键更新汉化和联机 Mod”，可一次安装汉化和 Simple Multi Player 1.8.9。保留单独更新按钮，联机包需联网下载。",
+    "补译联机玩家列表、大厅搜索结果、队伍名称错误和加入 Steam 大厅失败提示，保留玩家昵称、ID、坐标和错误码。"
   ],
   "files": [
     {
@@ -17,8 +17,8 @@
     {
       "name": "zh_ui.json",
       "path": "payload/WhiteKnuckleCN/zh_ui.json",
-      "size": 428736,
-      "sha256": "F6E3AEF1CD9F672CDAAEF0DFD2D9F6BDD020422EF02C5EB5A839509BED28D235"
+      "size": 429011,
+      "sha256": "0CF887B172A481FC89513FD653F5B645ED2359BB4B0D068001966DF30021145F"
     },
     {
       "name": "zh_loc.json",
@@ -35,11 +35,20 @@
     {
       "name": "zh_regex.json",
       "path": "payload/WhiteKnuckleCN/zh_regex.json",
-      "size": 49901,
-      "sha256": "6928756AD783244C7A77B6FEFECEB75694BB1058AB39845A14E97567AC2F342E"
+      "size": 50455,
+      "sha256": "FF7C6BF774ADA8F827BAF0D2328A331E19518D8277C1E14ACD7F8E5F45707441"
     }
   ],
   "history": [
+    {
+      "version": "1.0.28",
+      "date": "2026-12-20",
+      "notes": [
+        "还在用 v1.0.27 或更早的控制中心？要更新联机 Mod，请先从 GitHub Releases 下载新版控制中心完整 ZIP。旧版只更新汉化无法升级控制中心。",
+        "新增“一键更新汉化和联机 Mod”，可一次安装汉化和 Simple Multi Player 1.8.9。保留单独更新按钮，联机包需联网下载。",
+        "补译联机玩家列表、大厅搜索结果、队伍名称错误和加入 Steam 大厅失败提示，保留玩家昵称、ID、坐标和错误码。"
+      ]
+    },
     {
       "version": "1.0.27",
       "date": "2026-12-20",

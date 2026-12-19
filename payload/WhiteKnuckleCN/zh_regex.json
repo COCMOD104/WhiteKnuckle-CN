@@ -1266,5 +1266,17 @@
   {
     "pattern": "^(<color=red>)Current: \\+([+-]?(?:\\d+(?:[.,]\\d+)?|\\?))% Kills: (\\d+|\\?)(</color>)?$",
     "replacement": "$1当前：+$2% 击杀：$3$4"
+  },
+  {
+    "pattern": "^Name: ([^\\r\\n]{0,128}?) Id: ([0-9]{1,20}) Distance: ([^\\r\\n]{1,48}) Position: ([^\\r\\n]{1,128})$",
+    "replacement": "玩家：$1 ID：$2 距离：$3 坐标：$4"
+  },
+  {
+    "pattern": "^Found lobby Id: ([0-9]{1,20}) Name: ([^\\r\\n]{0,256}?) Owner: ([^\\r\\n]{0,128}?) GameMode: ([^\\r\\n]{0,128})$",
+    "replacement": "发现大厅 ID：$1 名称：$2 房主：$3 游戏模式：$4"
+  },
+  {
+    "pattern": "^Failed to join Steam lobby: ([A-Za-z0-9_-]{1,64})$",
+    "replacement": "加入 Steam 大厅失败（$1）"
   }
 ]

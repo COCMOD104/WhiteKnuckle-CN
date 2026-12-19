@@ -778,6 +778,37 @@ function Invoke-InstallOrUpdateCN([bool]$preferRemote, [bool]$allowDowngrade = $
     })
 }
 
+# Only the project release channel may advance the bundled multiplayer pin.
+# A custom translation repo or a translation mirror must not select executable packages.
+function Test-MpPin($cfg) {
+    $v = $cfg.multiplayerModVersion
+    if ($v -isnot [string] -or $v -cnotmatch '\A[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}\z') { return $false }
+    $url = "https://thunderstore.io/package/download/WK_Simple_Multi/Simple_Multi_Player/$v/"
+    return ($cfg.multiplayerModUrl -is [string] -and $cfg.multiplayerModUrl -ceq $url -and
+        $cfg.multiplayerModSha256 -is [string] -and $cfg.multiplayerModSha256 -match '\A[0-9a-fA-F]{64}\z' -and
+        ($cfg.multiplayerModSize -is [int] -or $cfg.multiplayerModSize -is [long]) -and $cfg.multiplayerModSize -gt 0 -and $cfg.multiplayerModSize -le 52428800)
+}
+
+$script:MpPin = $null
+function Get-MpTarget([switch]$Refresh) {
+    if ($script:MpPin -and -not $Refresh) { return $script:MpPin }
+    $pin = Get-UpdateConfig
+    if (-not (Test-MpPin $pin)) { throw "联机包配置无效，请重新下载完整控制中心。" }
+    if ($script:MpPin) { $pin = $script:MpPin }
+    try {
+        $url = 'https://raw.githubusercontent.com/COCMOD104/WhiteKnuckle-CN/main/update_source.json'
+        $res = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 5 -MaximumRedirection 0
+        $remote = Parse-JsonStrict $res.Content
+        if ((Test-MpPin $remote) -and (Compare-SemVer $remote.multiplayerModVersion $pin.multiplayerModVersion) -gt 0) {
+            $pin = $remote
+        }
+    } catch {
+        # Keep the last validated version when GitHub is unreachable.
+    }
+    $script:MpPin = $pin
+    return $pin
+}
+
 function Test-MpInstallTargetSafe([string]$gameDir, $cfg) {
     $expectedDst = Join-Path $gameDir "BepInEx\plugins\WK_Simple_Multi-Simple_Multi_Player"
     $expectedNorm = [System.IO.Path]::GetFullPath($expectedDst).TrimEnd('\')
@@ -873,7 +904,7 @@ function Invoke-InstallMP {
             return @{ ok = $false; message = $bepPre.message }
         }
 
-        $cfg = Get-UpdateConfig
+        $cfg = Get-MpTarget
         $guard = Test-MpInstallTargetSafe $gameDir $cfg
         if (-not $guard.ok) {
             return @{ ok = $false; message = $guard.message }
@@ -905,9 +936,14 @@ function Invoke-InstallMP {
 
             New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
             Expand-Archive -LiteralPath $tmpZip -DestinationPath $stageDir -Force
-            $dllHit = @(Get-ChildItem -LiteralPath $stageDir -Recurse -Filter "WKMultiPlayerMod.dll" -ErrorAction SilentlyContinue)
-            if ($dllHit.Count -eq 0) {
-                throw "压缩包中未检测到 WKMultiPlayerMod.dll，已中止安装，原联机 Mod 未改动。"
+            $package = Read-JsonFileSafe (Join-Path $stageDir "manifest.json")
+            if ($package.name -cne "Simple_Multi_Player" -or $package.version_number -cne $targetVer) {
+                throw "联机包名称或版本与目标不符，已保留原文件。"
+            }
+            foreach ($name in @("WKMultiPlayerMod.dll", "WKMultiPlayerMod.Shared.dll")) {
+                if (-not (Test-Path -LiteralPath (Join-Path $stageDir $name) -PathType Leaf)) {
+                    throw "联机包缺少 $name，已保留原文件。"
+                }
             }
 
             if (Get-Process -Name 'White Knuckle' -ErrorAction SilentlyContinue) {
@@ -929,8 +965,12 @@ function Invoke-InstallMP {
             New-Item -ItemType Directory -Force -Path $dst | Out-Null
             Copy-Item -Path (Join-Path $stageDir "*") -Destination $dst -Recurse -Force
 
-            $postHit = @(Get-ChildItem -LiteralPath $dst -Recurse -Filter "WKMultiPlayerMod.dll" -ErrorAction SilentlyContinue)
-            if ($postHit.Count -eq 0) { throw "写入后复查未找到 WKMultiPlayerMod.dll" }
+            foreach ($file in Get-ChildItem -LiteralPath $stageDir -File -Recurse -Force) {
+                $rel = $file.FullName.Substring($stageDir.Length + 1)
+                if ((Get-FileSha256 (Join-Path $dst $rel)) -ne (Get-FileSha256 $file.FullName)) {
+                    throw "联机包写入后校验失败（$rel）"
+                }
+            }
 
             $logs += "已校验并安装 Simple Multi Player v$targetVer"
             return @{ ok = $true; logs = $logs; message = "联机 Mod (v$targetVer) 已校验并安装完成。" }
@@ -1228,7 +1268,16 @@ try {
             elseif ($path -eq "/api/check-update") {
                 $script:ResolvedRef = $null
                 $script:RefAttempted = $false
-                Send-Response $ctx ((Invoke-CheckUpdate) | ConvertTo-Json -Depth 6)
+                $check = Invoke-CheckUpdate
+                try {
+                    $target = (Get-MpTarget -Refresh).multiplayerModVersion
+                    $check.mpTarget = $target
+                    $installed = Get-StatusObj
+                    $check.mpUpdate = $installed.mpInstalled -and (Compare-SemVer $target $installed.mpVersion) -gt 0
+                } catch {
+                    $check.mpError = $_.Exception.Message
+                }
+                Send-Response $ctx ($check | ConvertTo-Json -Depth 6)
             }
             elseif ($path -eq "/api/search-dict") {
                 $q = "" + $req.QueryString["q"]
