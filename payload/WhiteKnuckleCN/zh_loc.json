@@ -571,17 +571,17 @@
     "desc-Item_Trinket_Helmet": "<color=#FF8AFF>饰品：安全帽。减少握力流失，提高伤害抗性与击退抗性。\n<color=\"grey\">工人实测，OSHA 认证。",
     "desc-Item_Trinket_ClimbingShoes": "<color=#FF8AFF>饰品：攀岩鞋。降低悬挂休息时以及攀爬跳跃时的体力消耗。\n<color=\"grey\">专为轻松攀登打造。",
     "desc-Item_Trinket_PulsePump": "<color=#FF8AFF>饰品：脉冲泵。摇动曲柄可获得额外跳跃次数。\n<color=\"grey\">在 HES 通过基于 LDNA 的基因拼接解决深层巨构通行难题之前，他们曾尝试过更偏向科技路线的方案。全新未拆封。",
-    "desc-Item_Cleaver": "<color=#72e0be>次级圣物：切肉刀\n<color=\"grey\">一件饥渴的工具，能助你吞噬敌人。关于你吃下去的究竟是什么，它总不会骗你吧？",
-    "desc-Item_Beans_Periphery": "<color=#72e0be>次级圣物：Delta 0052\n<color=\"grey\">满足你想要的一切——仅限一时。",
-    "desc-Item_RhoStone": "<color=#72e0be>次级圣物：Rho 石\n<color=\"grey\">拥有暂时震慑并阻挡黑潮的力量。",
-    "desc-Item_BlinkEye": "<color=#72e0be>次级圣物：瞬目之眼\n<color=\"grey\">从某个倒霉蛋身上硬生生挖出来的。",
+    "desc-Item_Cleaver": "<color=#72e0be>次级神器：切肉刀\n<color=\"grey\">一件饥渴的工具，能助你吞噬敌人。关于你吃下去的究竟是什么，它总不会骗你吧？",
+    "desc-Item_Beans_Periphery": "<color=#72e0be>次级神器：Delta 0052\n<color=\"grey\">满足你想要的一切——仅限一时。",
+    "desc-Item_RhoStone": "<color=#72e0be>次级神器：Rho 石\n<color=\"grey\">拥有暂时震慑并阻挡黑潮的力量。",
+    "desc-Item_BlinkEye": "<color=#72e0be>次级神器：瞬目之眼\n<color=\"grey\">从某个倒霉蛋身上硬生生挖出来的。",
     "desc-Item_Floppy_T3": "<color=white>道具：T3 磁盘\n<color=\"grey\">最多可容纳 3 份存档。",
     "desc-Item_EntityScanner": "<color=white>道具：实体扫描仪\n<color=\"grey\">用于扫描周围的道具与原住民。",
     "desc-Item_Handgun": "<color=white>道具：手枪\n<color=\"grey\">德雷克防务 MD95 10mm 制式手枪。",
     "desc-Item_Flashgun": "<color=white>道具：闪光枪\n<color=\"grey\">Diligence SP-10 燃烧多功能枪。",
     "desc-Item_Crossbow": "<color=white>道具：弩\n<color=\"grey\">标准配发 SB13 型勘探弩。",
     "desc-Item_Cryogun": "<color=white>道具：冷冻枪\n<color=\"grey\">实验型抓点生成工具。可在冷冻站重新充能。",
-    "desc-Item_BarnacleHook": "<color=white>拉姆达圣物：藤壶抓钩\n<color=\"grey\">由幼年藤壶怪改造而成的工具。需要投喂才能恢复体力。"
+    "desc-Item_BarnacleHook": "<color=white>拉姆达神器：藤壶抓钩\n<color=\"grey\">由幼年藤壶怪改造而成的工具。需要投喂才能恢复体力。"
   },
   "sound": {
     "effect-fire": "[燃烧声]",
@@ -645,7 +645,7 @@
     "item_hammer_swing": "<color=grey>[挥动铁锤]",
     "item_hammer_hit": "<color=grey>[铁锤敲击]",
     "item_hammer_hit_piton": "<color=yellow>[岩钉铿锵作响]",
-    "item_artifact-recharge": "<color=yellow>[圣物充能完毕]",
+    "item_artifact-recharge": "<color=yellow>[神器充能完毕]",
     "item_artifact_remote-recharge": "<color=yellow>[遥控器充能完毕]",
     "item_artifact_translocator-recharge": "<color=yellow>[传送器充能完毕]"
   },
