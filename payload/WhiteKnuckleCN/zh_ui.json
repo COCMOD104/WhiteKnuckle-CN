@@ -3059,5 +3059,17 @@
   "Alloparental Care - Substantially increases the damage your Woolly Hoppers deal when thrown.": "代为抚育 - 投掷长毛跳虫造成的伤害大幅提高。",
   "Name: {0} Id: {1} Distance: {2} Position: {3}": "玩家：{0} ID：{1} 距离：{2} 坐标：{3}",
   "Found lobby Id: {0} Name: {1} Owner: {2} GameMode: {3}": "发现大厅 ID：{0} 名称：{1} 房主：{2} 游戏模式：{3}",
-  "Error Team Name": "队伍名称有误"
+  "Error Team Name": "队伍名称有误",
+  "LISTENING REPORT :: Sector 41 11:00:55\n    What the hell am I hearing? Amanda, when you get a chance, take a listen to the latest batch of scans from Red.\n\nDahl must be out of his damn mind.": "监听报告 :: 41 号扇区 11:00:55\n    我他妈听见的都是些什么鬼？阿曼达，有空赶紧听听从红区传回来的最新一批扫描记录。\n\n达尔绝对是彻底疯了。",
+  "text:\nLISTENING REPORT :: Sector 41 11:00:55\n    What the hell am I hearing? Amanda, when you get a chance, take a listen to the latest batch of scans from Red.\n\nDahl must be out of his damn mind.": "text:\n监听报告 :: 41 号扇区 11:00:55\n    我他妈听见的都是些什么鬼？阿曼达，有空赶紧听听从红区传回来的最新一批扫描记录。\n\n达尔绝对是彻底疯了。",
+  "LISTENING REPORT :: Sector 45 -- 53:08:22\n   We got a sampling of it, near Red. Judging by the frequencies coming off of it, it's definitely capable of slipping in and out of stable reality. Wasn't able to get a full lock, and I... lost focus before I could get the system to reapply.\n   At this point, I can basically guarantee it's the censor we're looking for. Or, part of it, at least.\n\nThe ITAA would have been salivating over this. Or, you know,\n     Before everything.": "监听报告 :: 45 号扇区 -- 53:08:22\n   我们在红区附近采到了它的样本。从它发出的频率来看，这东西绝对有能力在稳定现实之间自由穿行。当时没能完全锁定，还没等我让系统重新追踪，我……就走神了。\n   到这一步，我基本能打包票它就是我们要找的那个“审查者”。至少，是它的一部分。\n\nITAA 要是知道肯定会馋得流口水。嗯，我是说，\n     在一切崩坏之前。",
+  "text:\nLISTENING REPORT :: Sector 45 -- 53:08:22\n   We got a sampling of it, near Red. Judging by the frequencies coming off of it, it's definitely capable of slipping in and out of stable reality. Wasn't able to get a full lock, and I... lost focus before I could get the system to reapply.\n   At this point, I can basically guarantee it's the censor we're looking for. Or, part of it, at least.\n\nThe ITAA would have been salivating over this. Or, you know,\n     Before everything.": "text:\n监听报告 :: 45 号扇区 -- 53:08:22\n   我们在红区附近采到了它的样本。从它发出的频率来看，这东西绝对有能力在稳定现实之间自由穿行。当时没能完全锁定，还没等我让系统重新追踪，我……就走神了。\n   到这一步，我基本能打包票它就是我们要找的那个“审查者”。至少，是它的一部分。\n\nITAA 要是知道肯定会馋得流口水。嗯，我是说，\n     在一切崩坏之前。",
+  "Radio Dishes Prepared": "准备无线电天线",
+  "<color=green>Array Primed.": "<color=green>阵列已就绪。",
+  "Array Primed.": "阵列已就绪。",
+  "Batteries Inserted": "装入电池",
+  "<color=green>Station Powered": "<color=green>站点已通电",
+  "Station Powered": "站点已通电",
+  "Recover Fuel Cells": "回收燃料电池",
+  "<color=yellow>Escape": "<color=yellow>撤离"
 }
