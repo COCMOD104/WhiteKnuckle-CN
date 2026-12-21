@@ -988,6 +988,10 @@
     "replacement": "已获得 $1 设施信用点"
   },
   {
+    "pattern": "^(\\(\\+\\)|<color=\"grey\">\\+ </color>)Increases Encumb(?:er|r)ance Capacity by ([^\\r\\n]+?) Items$",
+    "replacement": "$1负重上限增加 $2 件物品"
+  },
+  {
     "pattern": "^([^\\r\\n]+?)\\ Items$",
     "replacement": "$1 件物品"
   },
@@ -1005,7 +1009,7 @@
   },
   {
     "pattern": "^\\(\\+\\)\\ You\\ can\\ pocket\\ Rebar\\ and\\ other\\ large\\ items\\.\\\n\\(\\+\\)\\ Your\\ pockets\\ can\\ stack\\ an\\ additional\\ ([^\\r\\n]+?)\\ of\\ any\\ regular\\ item\\ and\\ ([^\\r\\n]+?)\\ large\\ items\\.$",
-    "replacement": "(+) 你可以将钢筋及其他大型物品放入口袋。\n(+) 你的口袋可额外堆叠 $1 个常规物品与 $2 个大型物品。"
+    "replacement": "(+) 你可以将钢筋及其他大型物品放入口袋。\n(+) 口袋可额外堆叠 $1 个常规物品与 $2 个大型物品。"
   },
   {
     "pattern": "^\\(\\+\\)Buffs\\ from\\ Consumables\\ last\\ \\+([^\\r\\n]+?)%\\ longer\\.$",
@@ -1029,7 +1033,7 @@
   },
   {
     "pattern": "^\\(\\+\\)Each\\ additional\\ roach\\ in\\ your\\ inventory\\ increases\\ your\\ speed,\\ climb,\\ jump\\ height,\\ and\\ stamina\\ regen\\ by\\ ([^\\r\\n]+?)%\\\n\\[\\$<color=yellow>Current:\\ \\+([^\\r\\n]+?)%\\ Roaches:\\ ([^\\r\\n]+?)\\]$",
-    "replacement": "(+)背包中每多携带一只蟑螂，你的移动速度、攀爬速度、跳跃高度和体力恢复提高 $1%\n[$$<color=yellow>当前: +$2% 蟑螂: $3]"
+    "replacement": "(+)背包中每多携带一只蟑螂，移动速度、攀爬速度、跳跃高度和体力恢复提高 $1%\n[$$<color=yellow>当前: +$2% 蟑螂: $3]"
   },
   {
     "pattern": "^\\(\\+\\)Gain\\ \\+([^\\r\\n]+?)\\ temporary\\ midair\\ jumps\\ for\\ any\\ food\\ consumed\\.\\\n\\[\\$Current\\ Jumps:\\ ([^\\r\\n]+?)\\]$",
@@ -1045,15 +1049,11 @@
   },
   {
     "pattern": "^\\(\\+\\)Improves\\ your\\ movement,\\ jump,\\ climb,\\ and\\ stamina\\ regen\\ by\\ ([^\\r\\n]+?)%$",
-    "replacement": "(+)移动、跳跃、攀爬速度与体力恢复均提高 $1%"
+    "replacement": "(+)移动速度、跳跃高度、攀爬速度与体力恢复均提高 $1%"
   },
   {
     "pattern": "^\\(\\+\\)Increased\\ resistance\\ to\\ knockback\\.\\\n\\(\\+\\)\\-([^\\r\\n]+?)%\\ to\\ incoming\\ damage\\.\\\n\\(\\+\\)\\+([^\\r\\n]+?)%\\ jump\\ height\\ while\\ grounded\\.$",
     "replacement": "(+)提高击退抗性。\n(+)所受伤害 -$1%。\n(+)着地时跳跃高度 +$2%。"
-  },
-  {
-    "pattern": "^\\(\\+\\)Increases\\ Encumberance\\ Capacity\\ by\\ ([^\\r\\n]+?)\\ Items$",
-    "replacement": "(+)负重上限增加 $1 件物品"
   },
   {
     "pattern": "^\\(\\+\\)Increases\\ Reach\\ by\\ ([^\\r\\n]+?)%$",
@@ -1105,7 +1105,7 @@
   },
   {
     "pattern": "^\\(\\+\\)When\\ freezing,\\ increases\\ your\\ movement,\\ climb,\\ and\\ jump\\ by\\ ([^\\r\\n]+?)%$",
-    "replacement": "(+)失温受冻时，你的移动、攀爬和跳跃能力提高 $1%"
+    "replacement": "(+)失温受冻时，移动、攀爬和跳跃能力提高 $1%"
   },
   {
     "pattern": "^\\(\\+\\)When\\ you\\ would\\ ordinarily\\ run\\ out\\ of\\ stamina,\\ you\\ consume\\ a\\ food\\ item\\ in\\ your\\ inventory\\.\\\n\\(\\+\\)Decreases\\ stamina\\ usage\\ by\\ ([^\\r\\n]+?)%$",
@@ -1141,7 +1141,7 @@
   },
   {
     "pattern": "^<color=green>Increases\\ your\\ number\\ of\\ midair\\ jumps\\ by\\ ([^\\r\\n]+?)\\.</color>\\\n<color=red>Midair\\ jumps\\ drain\\ stamina\\.</color>\\\n<color=red>Regular\\ jumps\\ drain\\ stamina\\ slightly</color>$",
-    "replacement": "<color=green>空中跳跃次数增加 $1 次。</color>\n<color=red>空中跳跃会消耗体力。</color>\n<color=red>常规跳跃会轻微消耗体力</color>"
+    "replacement": "<color=green>空中跳跃次数增加 $1 次。</color>\n<color=red>空中跳跃会消耗体力。</color>\n<color=red>常规跳跃会轻微消耗体力。</color>"
   },
   {
     "pattern": "^<color=grey><i>Shattered\\.\\ Contained\\ a\\ memory,\\ Now\\ awake\\.</i></color>\\\n\\(\\+\\)Improves\\ Walking/Running\\ speed\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\+\\)Improves\\ Climbing\\ speed\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\+\\)Improves\\ Jump\\ height\\ by\\ ([^\\r\\n]+?)%\\\n<color=grey>Cannot\\ be\\ used\\ to\\ save\\.</color>$",
@@ -1366,5 +1366,33 @@
   {
     "pattern": "^(?:\\[\\$)?(<color=#a3b092>)Current: \\+([+-]?(?:\\d+(?:[.,]\\d+)?|\\?))% Food Eaten: (\\d+|\\?) / (\\d+|\\?)(</color>)?\\]?$",
     "replacement": "$1当前加成：+$2% 已喂食：$3 / $4$5"
+  },
+  {
+    "pattern": "^(\\(\\+\\)|<color=\"grey\">\\+ </color>)Grubs provide a ([+-]?(?:\\d+(?:[.,]\\d+)?|\\?))% movement speed buff when in your inventory\\.$",
+    "replacement": "$1背包中的每只蛆虫为你提供 $2% 移动速度增益。"
+  },
+  {
+    "pattern": "^(\\(\\+\\)|<color=\"grey\">\\+ </color>)Instead of crushing grubs you can pet them for a temporary buff\\.$",
+    "replacement": "$1你可以抚摸蛆虫而非捏碎它们，以获得临时增益。"
+  },
+  {
+    "pattern": "^(?:\\[\\$)?(<color=#a3b092>)Current: \\+([+-]?(?:\\d+(?:[.,]\\d+)?|\\?))% Grubs: (\\d+|\\?)(</color>)?\\]?$",
+    "replacement": "$1当前：+$2% 蛆虫：$3$4"
+  },
+  {
+    "pattern": "^(\\(\\+\\)|<color=\"grey\">\\+ </color>)Each additional roach in your inventory increases your speed, climb, jump height, and stamina regen by ([+-]?(?:\\d+(?:[.,]\\d+)?|\\?))%$",
+    "replacement": "$1背包中每多携带一只蟑螂，移动速度、攀爬速度、跳跃高度和体力恢复提高 $2%"
+  },
+  {
+    "pattern": "^(?:\\[\\$)?(<color=yellow>)Current: \\+([+-]?(?:\\d+(?:[.,]\\d+)?|\\?))% Roaches: (\\d+|\\?)(</color>)?\\]?$",
+    "replacement": "$1当前：+$2% 蟑螂：$3$4"
+  },
+  {
+    "pattern": "^(\\(\\+\\)|<color=\"grey\">\\+ </color>)Gain \\+([+-]?(?:\\d+(?:[.,]\\d+)?|\\?)) temporary midair jumps for any food consumed\\.$",
+    "replacement": "$1每食用任意食物，获得 +$2 次临时空中跳跃。"
+  },
+  {
+    "pattern": "^(?:\\[\\$)?Current Jumps: (\\d+|\\?)\\]?$",
+    "replacement": "当前跳跃次数：$1"
   }
 ]
