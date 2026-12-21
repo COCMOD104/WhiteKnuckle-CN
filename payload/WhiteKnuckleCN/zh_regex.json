@@ -1085,7 +1085,7 @@
   },
   {
     "pattern": "^\\(\\+\\)Reduced\\ grip\\ loss\\ from\\ most\\ hazards\\.\\\n\\(\\+\\)\\-([^\\r\\n]+?)%\\ to\\ incoming\\ damage\\.\\\n\\(\\+\\)\\-([^\\r\\n]+?)%\\ to\\ damage\\ knockback\\.$",
-    "replacement": "(+)降低多数危险导致的脱手风险。\n(+)所受伤害 -$1%。\n(+)受伤击退 -$2%。"
+    "replacement": "(+)降低多数危险导致的脱手风险。\n(+)所受伤害 -$1%。\n(+)受击时的击退效果 -$2%。"
   },
   {
     "pattern": "^\\(\\+\\)Reduces\\ stamina\\ drain\\ from\\ climb\\ jumping\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\+\\)Reduces\\ stamina\\ drain\\ when\\ resting\\ while\\ hanging\\ by\\ ([^\\r\\n]+?)%$",
@@ -1157,7 +1157,7 @@
   },
   {
     "pattern": "^Reality\\ is\\ too\\ much,\\ time\\ slips\\ like\\ water\\.\\\n<b><u>When\\ grounded\\ you\\ build\\ up</u></b>\\\n\\(\\+\\)Walking/Running\\ speed\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\+\\)Jump\\ by\\ ([^\\r\\n]+?)%\\\n<b><u>When\\ fully\\ charged</u></b>\\\n\\(\\+\\)Gain\\ a\\ midair\\ jump\\.$",
-    "replacement": "现实太过沉重，时间如水流逝。\n<b><u>着地时你会不断蓄积</u></b>\n(+)步行/奔跑速度提高 $1%\n(+)跳跃提高 $2%\n<b><u>完全充能时</u></b>\n(+)获得一次空中跳跃。"
+    "replacement": "现实太过沉重，时间如水流逝。\n<b><u>着地时持续蓄能：</u></b>\n(+)步行/奔跑速度提高 $1%\n(+)跳跃高度提高 $2%\n<b><u>完全充能时：</u></b>\n(+)获得一次空中跳跃。"
   },
   {
     "pattern": "^Something\\ is\\ under\\ your\\ skin\\.\\\n\\(\\+\\)Improves\\ Stamina\\ Regen\\ by\\ ([^\\r\\n]+?)%$",
@@ -1334,5 +1334,37 @@
   {
     "pattern": "^((?:<color=[^>]+>)?)(\\d+)[ \\t]+Remain\\.?$",
     "replacement": "$1剩余 $2 个"
+  },
+  {
+    "pattern": "^(\\(\\+\\)|<color=\"grey\">\\+ </color>)When reviving by disk, all items are carried with you\\.$",
+    "replacement": "$1通过磁盘复活时，随身携带所有物品。"
+  },
+  {
+    "pattern": "^(\\(\\+\\)|<color=\"grey\">\\+ </color>)Improves Walking/Running speed by ([+-]?(?:\\d+(?:[.,]\\d+)?|\\?))%$",
+    "replacement": "$1步行/奔跑速度提高 $2%"
+  },
+  {
+    "pattern": "^(\\(\\+\\)|<color=\"grey\">\\+ </color>)Improves Climbing speed by ([+-]?(?:\\d+(?:[.,]\\d+)?|\\?))%$",
+    "replacement": "$1攀爬速度提高 $2%"
+  },
+  {
+    "pattern": "^(\\(\\+\\)|<color=\"grey\">\\+ </color>)Woolly Hoppers provide temporary buffs when fed:$",
+    "replacement": "$1喂食长毛跳虫可获得临时加成："
+  },
+  {
+    "pattern": "^\\+([+-]?(?:\\d+(?:[.,]\\d+)?|\\?))% Jump$",
+    "replacement": "+$1% 跳跃高度"
+  },
+  {
+    "pattern": "^\\+([+-]?(?:\\d+(?:[.,]\\d+)?|\\?))% Movement Speed$",
+    "replacement": "+$1% 移动速度"
+  },
+  {
+    "pattern": "^(\\(\\+\\)|<color=\"grey\">\\+ </color>)You also gain a permanent movement buff when you feed Woolly Hoppers\\.$",
+    "replacement": "$1每次喂食还会永久提高移动速度。"
+  },
+  {
+    "pattern": "^(?:\\[\\$)?(<color=#a3b092>)Current: \\+([+-]?(?:\\d+(?:[.,]\\d+)?|\\?))% Food Eaten: (\\d+|\\?) / (\\d+|\\?)(</color>)?\\]?$",
+    "replacement": "$1当前加成：+$2% 已喂食：$3 / $4$5"
   }
 ]
