@@ -417,11 +417,15 @@
   },
   {
     "pattern": "^Run Playtime:[ \\t]*D:(\\d+) H:(\\d+) M:(\\d+) S:(\\d+)\\.(\\d+)$",
-    "replacement": "本局时长：$1天 $2时 $3分 $4.$5秒"
+    "replacement": "本局时长: $1天 $2时 $3分 $4.$5秒"
   },
   {
     "pattern": "^Run Playtime:[ \\t]*H:(\\d+) M:(\\d+) S:(\\d+)\\.(\\d+)$",
-    "replacement": "本局时长：$1时 $2分 $3.$4秒"
+    "replacement": "本局时长: $1时 $2分 $3.$4秒"
+  },
+  {
+    "pattern": "^Run Playtime:[ \\t]*M:(\\d+)[ \\t]+S:(\\d+)\\.(\\d+)$",
+    "replacement": "本局时长: $1分 $2.$3秒"
   },
   {
     "pattern": "^Run Playtime:[ \\t]*(.+)$",
@@ -617,11 +621,15 @@
   },
   {
     "pattern": "^Total Playtime:[ \\t]*D:(\\d+) H:(\\d+) M:(\\d+) S:(\\d+)\\.(\\d+)$",
-    "replacement": "累计游玩时间：$1天 $2时 $3分 $4.$5秒"
+    "replacement": "累计游玩时间: $1天 $2时 $3分 $4.$5秒"
   },
   {
     "pattern": "^Total Playtime:[ \\t]*H:(\\d+) M:(\\d+) S:(\\d+)\\.(\\d+)$",
-    "replacement": "累计游玩时间：$1时 $2分 $3.$4秒"
+    "replacement": "累计游玩时间: $1时 $2分 $3.$4秒"
+  },
+  {
+    "pattern": "^Total Playtime:[ \\t]*M:(\\d+)[ \\t]+S:(\\d+)\\.(\\d+)$",
+    "replacement": "累计游玩时间: $1分 $2.$3秒"
   },
   {
     "pattern": "^Total Playtime:[ \\t]*(.+)$",
@@ -668,6 +676,18 @@
     "replacement": "最佳得分: $1"
   },
   {
+    "pattern": "^BEST TIME:[ \\t]*D:(\\d+)[ \\t]+H:(\\d+)[ \\t]+M:(\\d+)[ \\t]+S:(\\d+)\\.(\\d+)$",
+    "replacement": "最佳用时: $1天 $2时 $3分 $4.$5秒"
+  },
+  {
+    "pattern": "^BEST TIME:[ \\t]*H:(\\d+)[ \\t]+M:(\\d+)[ \\t]+S:(\\d+)\\.(\\d+)$",
+    "replacement": "最佳用时: $1时 $2分 $3.$4秒"
+  },
+  {
+    "pattern": "^BEST TIME:[ \\t]*M:(\\d+)[ \\t]+S:(\\d+)\\.(\\d+)$",
+    "replacement": "最佳用时: $1分 $2.$3秒"
+  },
+  {
     "pattern": "^BEST TIME:[ \\t]*(.+)$",
     "replacement": "最佳用时: $1"
   },
@@ -680,6 +700,18 @@
     "replacement": "分数: $1"
   },
   {
+    "pattern": "^TIME:[ \\t]*D:(\\d+)[ \\t]+H:(\\d+)[ \\t]+M:(\\d+)[ \\t]+S:(\\d+)\\.(\\d+)$",
+    "replacement": "用时: $1天 $2时 $3分 $4.$5秒"
+  },
+  {
+    "pattern": "^TIME:[ \\t]*H:(\\d+)[ \\t]+M:(\\d+)[ \\t]+S:(\\d+)\\.(\\d+)$",
+    "replacement": "用时: $1时 $2分 $3.$4秒"
+  },
+  {
+    "pattern": "^TIME:[ \\t]*M:(\\d+)[ \\t]+S:(\\d+)\\.(\\d+)$",
+    "replacement": "用时: $1分 $2.$3秒"
+  },
+  {
     "pattern": "^TIME:[ \\t]*(.+)$",
     "replacement": "用时: $1"
   },
@@ -690,6 +722,10 @@
   {
     "pattern": "^DEPTH:[ \\t]*(.+)$",
     "replacement": "深度: $1"
+  },
+  {
+    "pattern": "^SPEED:[ \\t]*(.+?)[ \\t]*m/s$",
+    "replacement": "速度: $1 米/秒"
   },
   {
     "pattern": "^SPEED:[ \\t]*(.+)$",
@@ -942,10 +978,6 @@
   {
     "pattern": "^Recycle\\ ([^\\r\\n]+?)\\ disks\\?$",
     "replacement": "确认回收 $1 张磁盘？"
-  },
-  {
-    "pattern": "^Speed:\\ ([^\\r\\n]+?)m/s$",
-    "replacement": "速度: $1米/秒"
   },
   {
     "pattern": "^([^\\r\\n]+?)\\\nCapacity:\\ ([^\\r\\n]+?)x$",
