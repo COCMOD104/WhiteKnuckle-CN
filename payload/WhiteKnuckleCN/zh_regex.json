@@ -161,7 +161,7 @@
   },
   {
     "pattern": "^([^\\r\\n]{1,128}?) died due to ([^\\r\\n]{1,128}?)$",
-    "replacement": "「$1」的死因是 $2"
+    "replacement": "「$1」死于 $2"
   },
   {
     "pattern": "^([^\\r\\n]{1,128}?) was rammed to death by a roach$",
@@ -305,7 +305,7 @@
   },
   {
     "pattern": "^Ew, you're nasty, ([^\\r\\n]{1,128}?)\\.$",
-    "replacement": "咦，$1，你真恶心。"
+    "replacement": "噫，$1，你真恶心。"
   },
   {
     "pattern": "^([^\\r\\n]{1,128}?) \\?as l\\?st i\\? \\?\\?\\?\\?\\?hery D\\?\\?ta\\.\\.\\.$",
@@ -549,19 +549,19 @@
   },
   {
     "pattern": "^Version\\ incompatible\\\nnetwork\\ packets\\ are\\ out\\ of\\ sync\\\n(.+?)$",
-    "replacement": "版本不兼容\n网络包不同步\n$1"
+    "replacement": "版本不兼容\n网络数据包不同步\n$1"
   },
   {
     "pattern": "^Patch\\ version\\ mismatch\\\npossible\\ runtime\\ bugs\\\n(.+?)$",
-    "replacement": "修复版本不同\n可能存在运行时bug\n$1"
+    "replacement": "补丁版本不匹配\n可能存在运行时错误\n$1"
   },
   {
     "pattern": "^Build\\ version\\ mismatch\\\nAPI\\ may\\ be\\ unstable\\\n(.+?)$",
-    "replacement": "内建版本不同\nAPI可能不稳定\n$1"
+    "replacement": "构建版本不匹配\nAPI 可能不稳定\n$1"
   },
   {
     "pattern": "^Your\\ map\\ differs\\ from\\ the\\ host's\\ from\\ level\\ (.+?);\\ you\\ may\\ not\\ see\\ other\\ players\\ past\\ it$",
-    "replacement": "地图与房主不一致 (从第 $1 关开始), 之后可能看不见其他玩家"
+    "replacement": "自第 $1 关起地图与房主不一致，后续关卡可能无法看见其他玩家"
   },
   {
     "pattern": "^Sent\\ remote\\ command\\ to\\ everyone:\\ (.+?)$",
@@ -585,19 +585,19 @@
   },
   {
     "pattern": "^Remote\\ player\\ color\\ set\\ to\\ RGB\\((.+?),\\ (.+?),\\ (.+?)\\)\\.$",
-    "replacement": "玩家颜色已设置为 RGB($1, $2, $3)."
+    "replacement": "远程玩家颜色已设为 RGB($1, $2, $3)。"
   },
   {
     "pattern": "^Unknown\\ color\\ preset\\.\\ Available\\ presets:\\ (.+?)$",
-    "replacement": "未知颜色预设. 可用预设: $1"
+    "replacement": "未知的颜色预设。可用预设: $1"
   },
   {
     "pattern": "^Found\\ multiple\\ matching\\ IDs\\.\\ Below\\ is\\ the\\ corresponding\\ list:\\\n([\\s\\S]+?)$",
-    "replacement": "找到多个匹配的ID.以下是对应的列表:\n$1"
+    "replacement": "找到多个匹配的 ID，对应列表如下:\n$1"
   },
   {
     "pattern": "^Lobby\\ visibility\\ set\\ to:\\ (.+?)$",
-    "replacement": "大厅可见级别设置为: $1"
+    "replacement": "大厅可见性已设为: $1"
   },
   {
     "pattern": "^Lobby\\ Id:\\ (.+?)$",
@@ -609,7 +609,7 @@
   },
   {
     "pattern": "^Found\\ lobby\\ by\\ name:\\ (.+?),\\ joining\\.\\.\\.$",
-    "replacement": "通过名称找到了大厅: $1 正在加入"
+    "replacement": "已按名称找到大厅: $1，正在加入..."
   },
   {
     "pattern": "^Successfully\\ registered\\ auto\\ command\\ for\\ event\\ \\[(.+?)\\]:\\ (.+?)$",
@@ -617,7 +617,7 @@
   },
   {
     "pattern": "^Invalid\\ argument\\ (.+?),\\ expected\\ true\\ or\\ false$",
-    "replacement": "参数 $1 无效, 请输入 true 或 false"
+    "replacement": "参数 $1 无效，请输入 true 或 false"
   },
   {
     "pattern": "^Total Playtime:[ \\t]*D:(\\d+) H:(\\d+) M:(\\d+) S:(\\d+)\\.(\\d+)$",
@@ -925,11 +925,11 @@
   },
   {
     "pattern": "^<size=28>Resumed\\ Save\\.\\ ([^\\r\\n]+?)\\ Life\\ Remaining\\.$",
-    "replacement": "<size=28>已继续存档。剩余 $1 条命。"
+    "replacement": "<size=28>已载入存档。剩余 $1 条命。"
   },
   {
     "pattern": "^<size=28>Resumed\\ Save\\.\\ ([^\\r\\n]+?)\\ Lives\\ Remaining\\.$",
-    "replacement": "<size=28>已继续存档。剩余 $1 条命。"
+    "replacement": "<size=28>已载入存档。剩余 $1 条命。"
   },
   {
     "pattern": "^BANK\\ ([^\\r\\n]+?)\\ ROACHES$",
@@ -969,7 +969,7 @@
   },
   {
     "pattern": "^Purchase\\ ([^\\r\\n]+?)\\ for:\\\n<color=red><sprite=\"os_text_icons\"\\ name=\"credits\">([^\\r\\n]+?)\\ Facility\\ Credits</color>\\\n<color=yellow><sprite=\"os_text_icons\"\\ name=\"roach\">([^\\r\\n]+?)\\ Banked\\ Roaches</color>\\?$",
-    "replacement": "确认花费以下资源购买 $1？\n<color=red><sprite=\"os_text_icons\" name=\"credits\">$2 设施信用点</color>\n<color=yellow><sprite=\"os_text_icons\" name=\"roach\">$3 存款蟑螂</color>"
+    "replacement": "确认花费以下资源购买 $1？\n<color=red><sprite=\"os_text_icons\" name=\"credits\">$2 设施信用点</color>\n<color=yellow><sprite=\"os_text_icons\" name=\"roach\">$3 已存蟑螂</color>"
   },
   {
     "pattern": "^Purchase\\ ([^\\r\\n]+?)\\ for:\\\n<color=red><sprite=\"os_text_icons\"\\ name=\"credits\">([^\\r\\n]+?)\\ Facility\\ Credits</color>\\?$",
@@ -1045,7 +1045,7 @@
   },
   {
     "pattern": "^\\(\\+\\)Grubs\\ provide\\ a\\ ([^\\r\\n]+?)%\\ movement\\ speed\\ buff\\ when\\ in\\ your\\ inventory\\.\\\n\\(\\+\\)Instead\\ of\\ crushing\\ grubs\\ you\\ can\\ pet\\ them\\ for\\ a\\ temporary\\ buff\\.\\\n\\[\\$<color=\\#a3b092>Current:\\ \\+([^\\r\\n]+?)%\\ Grubs:\\ ([^\\r\\n]+?)\\]$",
-    "replacement": "(+)背包中的每只蛆虫为你提供 $1% 移动速度增益。\n(+)你可以抚摸蛆虫而非捏碎它们，以获得临时增益。\n[$$<color=#a3b092>当前: +$2% 蛆虫: $3]"
+    "replacement": "(+)背包中的每只蛆虫为你提供 $1% 移动速度增益。\n(+)使用蛆虫时不再将其捏碎，而是改为抚摸并获得临时增益。\n[$$<color=#a3b092>当前: +$2% 蛆虫: $3]"
   },
   {
     "pattern": "^\\(\\+\\)Improves\\ Walking/Running\\ speed\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\+\\)Improves\\ Climbing\\ speed\\ by\\ ([^\\r\\n]+?)%$",
@@ -1153,11 +1153,11 @@
   },
   {
     "pattern": "^For\\ your\\ <color=yellow>Left\\ Hand</color>\\\n\\(\\+\\)Increases\\ reach\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\+\\)Increases\\ climb\\ speed\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\+\\)Decreases\\ stamina\\ usage\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\-\\)You\\ can\\ only\\ hold\\ <color=red>Artifacts</color>\\ with\\ this\\ hand\\.\\\n\\\n\\\nWhen\\ held\\ in\\ your\\ <color=yellow>Left\\ Hand</color>\\\n\\(\\+\\)The\\ <color=\\#54FFBD>Scissors</color>\\ can\\ be\\ thrown\\ with\\ this\\ hand\\.\\\n\\(\\+\\)The\\ <color=\\#54FFBD>Scissors</color>\\ deal\\ more\\ damage\\.\\\n\\(\\+\\)The\\ <color=\\#54FFBD>Scissors</color>\\ must\\ be\\ fed\\.$",
-    "replacement": "作用于你的<color=yellow>左手</color>\n(+)抓取距离增加 $1%\n(+)攀爬速度提高 $2%\n(+)体力消耗降低 $3%\n(-)该手只能握持<color=red>神器</color>。\n\n\n当用<color=yellow>左手</color>握持时\n(+)可用该手投掷<color=#54FFBD>剪刀</color>。\n(+)<color=#54FFBD>剪刀</color>造成更高伤害。\n(+)<color=#54FFBD>剪刀</color>必须进食。"
+    "replacement": "作用于你的<color=yellow>左手</color>\n(+)抓取距离增加 $1%\n(+)攀爬速度提高 $2%\n(+)体力消耗降低 $3%\n(-)这只手只能握持<color=red>神器</color>。\n\n\n当用<color=yellow>左手</color>握持时\n(+)可用这只手投掷<color=#54FFBD>剪刀</color>。\n(+)<color=#54FFBD>剪刀</color>造成更高伤害。\n(+)<color=#54FFBD>剪刀</color>需要喂食。"
   },
   {
     "pattern": "^For\\ your\\ <color=yellow>Right\\ Hand</color>\\\n\\(\\+\\)Increases\\ reach\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\+\\)Increases\\ climb\\ speed\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\+\\)Decreases\\ stamina\\ usage\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\-\\)You\\ can\\ only\\ hold\\ <color=red>Artifacts</color>\\ with\\ this\\ hand\\.\\\n\\\n\\\nWhen\\ held\\ in\\ your\\ <color=yellow>Right\\ Hand</color>\\\n\\(\\+\\)The\\ <color=\\#54FFBD>Scissors</color>\\ can\\ be\\ thrown\\ with\\ this\\ hand\\.\\\n\\(\\+\\)The\\ <color=\\#54FFBD>Scissors</color>\\ deal\\ more\\ damage\\.\\\n\\(\\+\\)The\\ <color=\\#54FFBD>Scissors</color>\\ must\\ be\\ fed\\.$",
-    "replacement": "作用于你的<color=yellow>右手</color>\n(+)抓取距离增加 $1%\n(+)攀爬速度提高 $2%\n(+)体力消耗降低 $3%\n(-)该手只能握持<color=red>神器</color>。\n\n\n当用<color=yellow>右手</color>握持时\n(+)可用该手投掷<color=#54FFBD>剪刀</color>。\n(+)<color=#54FFBD>剪刀</color>造成更高伤害。\n(+)<color=#54FFBD>剪刀</color>必须进食。"
+    "replacement": "作用于你的<color=yellow>右手</color>\n(+)抓取距离增加 $1%\n(+)攀爬速度提高 $2%\n(+)体力消耗降低 $3%\n(-)这只手只能握持<color=red>神器</color>。\n\n\n当用<color=yellow>右手</color>握持时\n(+)可用这只手投掷<color=#54FFBD>剪刀</color>。\n(+)<color=#54FFBD>剪刀</color>造成更高伤害。\n(+)<color=#54FFBD>剪刀</color>需要喂食。"
   },
   {
     "pattern": "^Reality\\ is\\ too\\ much,\\ time\\ slips\\ like\\ water\\.\\\n<b><u>When\\ grounded\\ you\\ build\\ up</u></b>\\\n\\(\\+\\)Walking/Running\\ speed\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\+\\)Jump\\ by\\ ([^\\r\\n]+?)%\\\n<b><u>When\\ fully\\ charged</u></b>\\\n\\(\\+\\)Gain\\ a\\ midair\\ jump\\.$",
@@ -1181,7 +1181,7 @@
   },
   {
     "pattern": "^You've\\ given\\ up\\ so\\ much,\\ but\\ still\\ have\\ so\\ much\\ more\\ to\\ give\\.\\\n\\(\\+\\)Increases\\ reach\\ by\\ ([^\\r\\n]+?)%\\\n\\(\\+\\)The\\ <color=\\#54FFBD>Scissors</color>\\ deal\\ more\\ damage\\.\\\n\\(\\+\\)The\\ <color=\\#54FFBD>Scissors</color>\\ can\\ knock\\ you\\ back\\ more\\.$",
-    "replacement": "你已舍弃了太多，却仍有更多可以献出。\n(+)抓取距离增加 $1%\n(+)<color=#54FFBD>剪刀</color>造成更高伤害。\n(+)<color=#54FFBD>剪刀</color>对你产生的反冲击退更强。"
+    "replacement": "你已舍弃了太多，却仍有更多可以献出。\n(+)抓取距离增加 $1%\n(+)<color=#54FFBD>剪刀</color>造成更高伤害。\n(+)<color=#54FFBD>剪刀</color>的反冲推力更强。"
   },
   {
     "pattern": "^When\\ you\\ would\\ ordinarily\\ run\\ out\\ of\\ stamina,\\ you\\ consume\\ a\\ food\\ item\\ in\\ your\\ inventory\\.\\\nImproves\\ maximum\\ stamina\\ by\\ ([^\\r\\n]+?)%$",
@@ -1369,7 +1369,7 @@
   },
   {
     "pattern": "^((?:<color=[^>]+>){0,3})(\\(\\+\\)|<color=\"grey\">\\+ </color>)Instead of crushing grubs you can pet them for a temporary buff\\.((?:</color>|<color=\"grey\"><size=12><i>){0,3})$",
-    "replacement": "$1$2你可以抚摸蛆虫而非捏碎它们，以获得临时增益。$3"
+    "replacement": "$1$2使用蛆虫时不再将其捏碎，而是改为抚摸并获得临时增益。$3"
   },
   {
     "pattern": "^((?:<color=[^>]+>){0,3})(?:\\[\\$)?(<color=#a3b092>)Current: \\+([+-]?(?:\\d+(?:[.,]\\d+)?|\\?))% Grubs: (\\d+|\\?)(</color>)?\\]?((?:</color>|<color=\"grey\"><size=12><i>){0,3})$",
