@@ -20,7 +20,7 @@ using Febucci.UI.Core;
 
 namespace WhiteKnuckleCN
 {
-    [BepInPlugin("com.kiminei.whiteknuckle.cn", "White Knuckle Simplified Chinese", "1.0.24")]
+    [BepInPlugin("com.kiminei.whiteknuckle.cn", "White Knuckle Simplified Chinese", "1.0.38")]
     public class Plugin : BaseUnityPlugin
     {
         public static Plugin Instance;
@@ -29,6 +29,8 @@ namespace WhiteKnuckleCN
 
         public static string PluginDir;
         public static TMP_FontAsset CjkTmpFont;
+        public static TMP_FontAsset CjkTmpFontCompact;
+        public static TMP_FontAsset CjkTmpFontTiny;
         public static Font CjkLegacyFont;
 
         // Dictionaries
@@ -88,7 +90,7 @@ namespace WhiteKnuckleCN
 
             if (!TranslationEnabled)
             {
-                Log.LogInfo("WhiteKnuckleCN v1.0.24 is disabled in config; skipping dictionary/font/Harmony initialization.");
+                Log.LogInfo("WhiteKnuckleCN v1.0.38 is disabled in config; skipping dictionary/font/Harmony initialization.");
                 return;
             }
 
@@ -100,11 +102,13 @@ namespace WhiteKnuckleCN
 
             SceneManager.sceneLoaded += OnSceneLoaded;
 
-            Log.LogInfo("WhiteKnuckleCN v1.0.24 loaded. Exact=" + ExactMap.Count +
+            Log.LogInfo("WhiteKnuckleCN v1.0.38 loaded. Exact=" + ExactMap.Count +
                         ", LocGroups=" + LocGroupMap.Count +
                         ", LoreDocs=" + LoreDocMap.Count +
                         ", Regex=" + RegexRules.Count +
-                        ", FontOK=" + (CjkTmpFont != null));
+                        ", FontOK=" + (CjkTmpFont != null) +
+                        ", CompactFontOK=" + (CjkTmpFontCompact != null) +
+                        ", TinyFontOK=" + (CjkTmpFontTiny != null));
         }
 
         private int _patchRequested = 0;
@@ -144,6 +148,8 @@ namespace WhiteKnuckleCN
             TryPatchPostfix(harmony, typeof(Trinket), "GetDescription", Type.EmptyTypes, typeof(Patches), "Postfix_Trinket_GetDescription");
             TryPatchPostfix(harmony, typeof(Trinket), "GetLockedDescription", Type.EmptyTypes, typeof(Patches), "Postfix_Trinket_GetDescription");
             TryPatchPostfix(harmony, typeof(Perk), "GetTitle", new[] { typeof(bool) }, typeof(Patches), "Postfix_Perk_GetTitle");
+            TryPatchPostfix(harmony, typeof(HandItem_Note), "Initialize", new[] { typeof(Item), typeof(ENT_Player.Hand) }, typeof(Patches), "Postfix_HandItem_Note_Initialize");
+            TryPatchPostfix(harmony, typeof(App_DocumentReader), "UpdatePageData", Type.EmptyTypes, typeof(Patches), "Postfix_App_DocumentReader_UpdatePageData");
             // Ensure Play button translation happens AFTER multiplayer mod checks Play.text == "Play"
             TryPatchPostfixLowPriority(harmony, typeof(UI_GamemodeScreen), "Initialize", new[] { typeof(M_Gamemode) }, typeof(Patches), "Postfix_GamemodeScreen_Init");
 
@@ -337,6 +343,35 @@ namespace WhiteKnuckleCN
             }
         }
 
+        private static TMP_FontAsset CreateCjkFontVariant(string fontPath, float scale, float alignAscentRatio, string assetName)
+        {
+            var fontAsset = TMP_FontAsset.CreateFontAsset(
+                fontPath, 0, 42, 4,
+                GlyphRenderMode.SDFAA, 1024, 1024
+            );
+            if (fontAsset == null) return null;
+
+            if (Math.Abs(scale - 1f) > 0.001f || alignAscentRatio > 0f)
+            {
+                var fi = fontAsset.faceInfo;
+                if (scale > 0f && Math.Abs(scale - 1f) > 0.001f)
+                    fi.scale = scale;
+                if (alignAscentRatio > 0f && fi.pointSize > 0f && fi.scale > 0f)
+                {
+                    float targetRawAscent = fi.pointSize * alignAscentRatio / fi.scale;
+                    if (fi.ascentLine < targetRawAscent)
+                        fi.ascentLine = targetRawAscent;
+                }
+                fontAsset.faceInfo = fi;
+            }
+
+            fontAsset.isMultiAtlasTexturesEnabled = true;
+            fontAsset.name = assetName;
+            fontAsset.hideFlags = HideFlags.HideAndDontSave;
+            DontDestroyOnLoad(fontAsset);
+            return fontAsset;
+        }
+
         private void InitCjkFonts()
         {
             string[] candidates = new[]
@@ -351,22 +386,17 @@ namespace WhiteKnuckleCN
                 @"C:\Windows\Fonts\simsun.ttc"
             };
 
+            string chosenPath = null;
             foreach (string c in candidates)
             {
                 if (string.IsNullOrEmpty(c) || !File.Exists(c)) continue;
                 try
                 {
-                    var fontAsset = TMP_FontAsset.CreateFontAsset(
-                        c, 0, 42, 4,
-                        GlyphRenderMode.SDFAA, 1024, 1024
-                    );
+                    var fontAsset = CreateCjkFontVariant(c, 1f, 0f, "WhiteKnuckleCN_CJK_SDF");
                     if (fontAsset != null)
                     {
-                        fontAsset.isMultiAtlasTexturesEnabled = true;
-                        fontAsset.name = "WhiteKnuckleCN_CJK_SDF";
-                        fontAsset.hideFlags = HideFlags.HideAndDontSave;
-                        DontDestroyOnLoad(fontAsset);
                         CjkTmpFont = fontAsset;
+                        chosenPath = c;
                         Log.LogInfo("Created Dynamic CJK TMP_FontAsset from: " + c);
                         break;
                     }
@@ -374,6 +404,29 @@ namespace WhiteKnuckleCN
                 catch (Exception ex)
                 {
                     Log.LogWarning("TMP_FontAsset.CreateFontAsset failed for '" + c + "', trying next fallback: " + ex.Message);
+                }
+            }
+
+            if (!string.IsNullOrEmpty(chosenPath))
+            {
+                try
+                {
+                    // Compact variant (scale 0.62, ascent aligned to m3x6wk 0.666) for notes, document reader, QuietOS, Lookout 7, goth-byte
+                    CjkTmpFontCompact = CreateCjkFontVariant(chosenPath, 0.62f, 0.666f, "WhiteKnuckleCN_CJK_Compact_SDF");
+                }
+                catch (Exception ex)
+                {
+                    Log.LogWarning("Failed to create compact CJK fallback variant: " + ex.Message);
+                }
+
+                try
+                {
+                    // Tiny variant (scale 0.48) for low-scale handwriting and Rho glyph fonts
+                    CjkTmpFontTiny = CreateCjkFontVariant(chosenPath, 0.48f, 0f, "WhiteKnuckleCN_CJK_Tiny_SDF");
+                }
+                catch (Exception ex)
+                {
+                    Log.LogWarning("Failed to create tiny CJK fallback variant: " + ex.Message);
                 }
             }
 
@@ -394,6 +447,49 @@ namespace WhiteKnuckleCN
             InjectFontsIntoAllLoadedTMPFonts();
         }
 
+        private static bool IsOurCjkFont(TMP_FontAsset f)
+        {
+            return f != null && (f == CjkTmpFont || f == CjkTmpFontCompact || f == CjkTmpFontTiny);
+        }
+
+        private static TMP_FontAsset SelectCjkFallbackFor(TMP_FontAsset target)
+        {
+            if (target == null) return CjkTmpFont;
+            string n = target.name ?? "";
+            if (n.IndexOf("Rho SDF", StringComparison.OrdinalIgnoreCase) >= 0)
+                return CjkTmpFontTiny ?? CjkTmpFontCompact ?? CjkTmpFont;
+            if (n.IndexOf("m3x6", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                n.IndexOf("Lookout 7", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                n.IndexOf("goth-byte", StringComparison.OrdinalIgnoreCase) >= 0)
+                return CjkTmpFontCompact ?? CjkTmpFont;
+
+            var fi = target.faceInfo;
+            float pt = fi.pointSize;
+            float sc = fi.scale > 0f ? fi.scale : 1f;
+            if (pt > 0f)
+            {
+                float effCap = fi.capLine > 0f ? (fi.capLine / pt) * sc : sc * 0.67f;
+                if (effCap < 0.36f)
+                    return CjkTmpFontTiny ?? CjkTmpFontCompact ?? CjkTmpFont;
+                if (effCap < 0.48f)
+                    return CjkTmpFontCompact ?? CjkTmpFont;
+            }
+            return CjkTmpFont;
+        }
+
+        public static void EnsureFontFallback(TMP_FontAsset target)
+        {
+            if (target == null || CjkTmpFont == null || IsOurCjkFont(target)) return;
+            try
+            {
+                int id = target.GetInstanceID();
+                if (PatchedFontIds.Contains(id)) return;
+                AddFallback(target);
+                PatchedFontIds.Add(id);
+            }
+            catch { }
+        }
+
         public static void InjectFontsIntoAllLoadedTMPFonts()
         {
             if (CjkTmpFont == null) return;
@@ -407,7 +503,7 @@ namespace WhiteKnuckleCN
                         globalFallbacks.Insert(0, CjkTmpFont);
                     }
                     var defFont = TMP_Settings.defaultFontAsset;
-                    if (defFont != null) AddFallback(defFont);
+                    if (defFont != null) EnsureFontFallback(defFont);
                 }
 
                 var allFonts = Resources.FindObjectsOfTypeAll<TMP_FontAsset>();
@@ -415,7 +511,7 @@ namespace WhiteKnuckleCN
                 {
                     foreach (var f in allFonts)
                     {
-                        if (f == null || f == CjkTmpFont) continue;
+                        if (f == null || IsOurCjkFont(f)) continue;
                         int id = f.GetInstanceID();
                         if (PatchedFontIds.Contains(id)) continue;
                         AddFallback(f);
@@ -431,14 +527,22 @@ namespace WhiteKnuckleCN
 
         private static void AddFallback(TMP_FontAsset target)
         {
-            if (target == null || target == CjkTmpFont) return;
+            if (target == null || IsOurCjkFont(target)) return;
+            TMP_FontAsset chosen = SelectCjkFallbackFor(target);
+            if (chosen == null) return;
             if (target.fallbackFontAssetTable == null)
                 target.fallbackFontAssetTable = new List<TMP_FontAsset>();
-            int idx = target.fallbackFontAssetTable.IndexOf(CjkTmpFont);
+            for (int i = target.fallbackFontAssetTable.Count - 1; i >= 0; i--)
+            {
+                var item = target.fallbackFontAssetTable[i];
+                if (IsOurCjkFont(item) && item != chosen)
+                    target.fallbackFontAssetTable.RemoveAt(i);
+            }
+            int idx = target.fallbackFontAssetTable.IndexOf(chosen);
             if (idx > 0)
                 target.fallbackFontAssetTable.RemoveAt(idx);
             if (idx != 0)
-                target.fallbackFontAssetTable.Insert(0, CjkTmpFont);
+                target.fallbackFontAssetTable.Insert(0, chosen);
         }
 
         public static void TryPatchCurrentLocalization()
@@ -1066,10 +1170,16 @@ namespace WhiteKnuckleCN
             public static void Prefix_TMP_SetText(TMP_Text __instance, ref string __0)
             {
                 if (!TranslationEnabled || string.IsNullOrEmpty(__0)) return;
-                if (__instance != null && ShouldSkipTextComponent(__instance, __0)) return;
+                if (__instance != null)
+                {
+                    EnsureFontFallback(__instance.font);
+                    if (ShouldSkipTextComponent(__instance, __0)) return;
+                }
                 string tr = TranslateText(__0, true);
                 if (tr != __0)
                 {
+                    if (tr.IndexOf("<font=", StringComparison.OrdinalIgnoreCase) >= 0)
+                        InjectFontsIntoAllLoadedTMPFonts();
                     __0 = tr;
                 }
             }
@@ -1077,6 +1187,7 @@ namespace WhiteKnuckleCN
             public static void Postfix_TMP_OnEnable(TMP_Text __instance)
             {
                 if (!TranslationEnabled || __instance == null) return;
+                EnsureFontFallback(__instance.font);
                 string cur = __instance.text;
                 if (string.IsNullOrEmpty(cur)) return;
                 if (ShouldSkipTextComponent(__instance, cur)) return;
@@ -1084,9 +1195,45 @@ namespace WhiteKnuckleCN
                 string tr = TranslateText(cur, true);
                 if (tr != cur)
                 {
+                    if (tr.IndexOf("<font=", StringComparison.OrdinalIgnoreCase) >= 0)
+                        InjectFontsIntoAllLoadedTMPFonts();
                     _inTranslate = true;
                     try { __instance.text = tr; } finally { _inTranslate = false; }
                 }
+            }
+
+            public static void Postfix_HandItem_Note_Initialize(HandItem_Note __instance)
+            {
+                if (!TranslationEnabled || __instance == null || __instance.text == null) return;
+                try
+                {
+                    var t = __instance.text;
+                    EnsureFontFallback(t.font);
+                    t.enableAutoSizing = true;
+                    if (t.fontSizeMax < 12f)
+                        t.fontSizeMax = 16f;
+                    if (t.fontSizeMin > 8f || t.fontSizeMin <= 0f)
+                        t.fontSizeMin = 8f;
+                }
+                catch { }
+            }
+
+            public static void Postfix_App_DocumentReader_UpdatePageData(App_DocumentReader __instance)
+            {
+                if (!TranslationEnabled || __instance == null || __instance.text == null) return;
+                try
+                {
+                    var t = __instance.text;
+                    EnsureFontFallback(t.font);
+                    if (!t.enableAutoSizing)
+                    {
+                        float maxSz = t.fontSize > 0f ? t.fontSize : 16f;
+                        t.fontSizeMax = maxSz;
+                        t.fontSizeMin = Math.Min(9f, maxSz);
+                        t.enableAutoSizing = true;
+                    }
+                }
+                catch { }
             }
 
             public static void Postfix_GamemodeScreen_Init(UI_GamemodeScreen __instance)
